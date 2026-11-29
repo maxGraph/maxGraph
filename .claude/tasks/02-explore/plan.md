@@ -51,6 +51,8 @@ of their files says so in its description.
 
 Their **issues** are created at once in every case.
 
+Decided: B2, B3 and B4 wait, no exception for their small size. They land in the phase 6 catch-up.
+
 ## Sequence
 
 | Phase | Content | Can start |
@@ -85,7 +87,9 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 - Options: a list of files or folders, an exclusion list (the waiting files), a dry-run mode printing the planned
   change per site with its type.
 - Run Prettier on the changed files afterwards rather than formatting in the codemod.
-- Consider: the codemod is a one-off tool, kept in the task folder like the scan config. A folder PR is a branch of
+- Decided: the codemod is a one-off tool, kept in the task folder like the scan config, never in `scripts/`. The
+  task folder is removed by the last commit of this branch, so before that commit, keep a local branch at the last
+  commit carrying the folder, and run the codemod and the scan from a worktree of it until the last folder PR. A folder PR is a branch of
   its own from `main`, so run the codemod from this worktree with the target worktree as argument.
 
 ### `.claude/tasks/02-explore/nullish-scan.eslint.config.mjs`
@@ -289,5 +293,4 @@ Every folder PR follows the same procedure, so it is described once.
 
 ## Open points for the coding phase
 
-- Hosting of the codemod: task folder of this branch (planned) or a permanent `scripts/` entry. The task folder is
-  removed when this branch merges, so if the folder PRs outlive this branch, the codemod has to move.
+None left: the codemod hosting, the milestone and the waiting of B2, B3 and B4 are decided above.
