@@ -14,7 +14,24 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { constants } from '@maxgraph/core';
+import { Client, constants } from '@maxgraph/core';
 
 export const isElement = (node: ChildNode): node is Element =>
   node.nodeType === constants.NODE_TYPE.ELEMENT;
+
+/**
+ * Build the URL of an image of the stories from the image base path configured in {@link Client.imageBasePath}.
+ *
+ * @param path the path of the image relative to the images folder, for example `icons48/keys.png`
+ */
+export const getImagePath = (path: string): string => `${Client.imageBasePath}/${path}`;
+
+/**
+ * Build the CSS `url()` value of an image of the stories, for instance to set a `background` style.
+ *
+ * The URL is quoted, so that it stays valid when {@link Client.imageBasePath} contains spaces. Single quotes are used,
+ * so that the value can also be put in a double-quoted `style` attribute of an HTML string.
+ *
+ * @param path the path of the image relative to the images folder, for example `grid.gif`
+ */
+export const getImageCssUrl = (path: string): string => `url('${getImagePath(path)}')`;
