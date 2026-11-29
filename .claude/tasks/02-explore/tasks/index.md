@@ -14,7 +14,7 @@ Bugs: B1 `StylesheetCodec`, B2 `resizeWidth` / `resizeHeight`, B3 `pointerEvents
 - [ ] **Task 1**: Make the type-aware scan cover the test files - `task-01.md`
 - [ ] **Task 2**: Write the codemod classification and its dry-run report - `task-02.md`
 - [ ] **Task 3**: Add the rewrite mode to the codemod - `task-03.md` (depends on 2)
-- [ ] **Task 4**: Create the umbrella issue of the modernisation - `task-04.md`
+- [x] **Task 4**: Create the umbrella issue of the modernisation - `task-04.md` - done: #1342
 - [ ] **Task 5**: Create one issue per bug found (B1 to B5) - `task-05.md` (depends on 4)
 - [ ] **Task 6**: Open and land the PR of this branch - `task-06.md` (depends on 3, 4)
 - [ ] **Task 7**: Fix B1: keep stylesheet entries whose value is 0 - `task-07.md` (depends on 5)
