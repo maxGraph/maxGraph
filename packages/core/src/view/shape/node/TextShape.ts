@@ -531,7 +531,7 @@ class TextShape extends Shape {
       }
 
       // A size of 0 keeps the bounds, where mxGraph accepted it: in a hidden container, every HTML label measures 0x0,
-      // and a zero size would make the graph bounds and the layouts count only the origin of each label, not its size.
+      // and the graph bounds and the layouts reading the bounding box would then take 0 as the size of each label.
       if (ow > 0 && oh > 0) {
         this.boundingBox = new Rectangle(this.bounds.x, this.bounds.y, ow, oh);
       }
