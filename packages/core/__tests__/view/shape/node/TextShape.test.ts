@@ -26,7 +26,6 @@ describe('updateBoundingBox', () => {
       value: 'label',
       position: [10, 20],
       size: [80, 40],
-      style: { html: true },
     });
 
     const text = graph.getView().getState(vertex)!.text!;
