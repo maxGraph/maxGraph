@@ -490,8 +490,9 @@ class TextShape extends Shape {
       this.overflow !== 'fill' &&
       (!this.clipped || !this.ignoreClippedStringSize || h !== 'center' || v !== 'middle')
     ) {
-      let ow = null;
-      let oh = null;
+      // Measured size of an HTML label, 0 when not measured
+      let ow = 0;
+      let oh = 0;
 
       if (
         node.firstChild &&
@@ -529,7 +530,9 @@ class TextShape extends Shape {
         }
       }
 
-      if (ow && oh) {
+      // A size of 0 keeps the bounds, unlike mxGraph which used it: in a hidden container, every HTML label measures
+      // 0x0, and a zero size would leave the labels out of the graph bounds and of the layouts until the next redraw.
+      if (ow > 0 && oh > 0) {
         this.boundingBox = new Rectangle(this.bounds.x, this.bounds.y, ow, oh);
       }
     }
