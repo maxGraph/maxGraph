@@ -321,6 +321,14 @@ CI logs and needs no local build.
 - `?.` / `??`: **decided, in the same PRs as the null checks**, folder by folder.
 - Characterization tests: **decided, in separate PRs**, merged before the PR changing the folder they cover.
 - Enforce `eqeqeq` folder by folder as proposed, or only at the end?
+- **Issues for the bugs (decided, to schedule in the plan)**: every bug of section 3 (B1 to B5) gets a GitHub issue
+  carrying its full analysis: the faulty code, the mxGraph and draw.io behaviour, the origin (migration or commit, PR and
+  release), the effect, and the investigations still to do. The history behind it goes either in an attached file or in
+  a collapsible `<details>` block, so the issue stays readable. Each issue says that the bug was found by a systematic
+  analysis of the nullish and falsy checks of the code base, not by a user report. To decide in the plan: one issue
+  per bug, or a single issue listing them all, possibly as sub-issues of the umbrella "modernization" issue. The issues
+  follow `.claude/rules/git/issue-labels.md` (bug template, Issue Type, no label with write access) and propose a
+  milestone.
 - Which open PRs must be merged before the work starts on the files they touch. Already decided: the extractions of
   `AbstractGraph` members (#1132, #1134, #1135, #1136) are mandatory prerequisites for `AbstractGraph` and the mixins
   they target; #1231 and the others to decide. Order the folder PRs so the untouched folders go first.
