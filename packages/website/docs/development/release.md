@@ -20,6 +20,10 @@ The preparation is done with the `prepare-release` Claude Code skill (`.claude/s
 
 ### Version
 
+Between two releases, the `main` branch carries a development version: the next patch version of the latest release with the `-dev` suffix, for instance `0.25.3-dev` after `0.25.2`. It tells a build of `main` apart from the release it follows. The development version may never be released: when the next release is a minor one, `0.25.3-dev` is followed by `0.26.0`. See [ADR 0004](https://github.com/maxGraph/maxGraph/blob/main/docs/adr/0004-give-main-a-development-version.md) for the reasons.
+
+The latest release is therefore known twice: from the development version, `node scripts/versions.mjs previous-release` prints `0.25.2` for `0.25.3-dev`, and from the latest tag. Both must agree. If they do not, the development version was not set after the previous release, or was changed by hand: understand why before going further.
+
 Decide on the new version depending on the type of changes:
 - Follow [semver](https://semver.org/)
 - Check the new commits since the latest release to determine the types of changes included in the new version. This can be done by:
@@ -78,7 +82,7 @@ The skill is used in two phases:
   - Releases are done from the default branch, so all changes are done in the `main` branch.
   - These changes are going to be done locally and then pushed to the repository.
   - Make sure that the code is up to date with the `main` branch. Run `git pull` to get the latest changes.
-- Update the version in various files by running, from the repository root: `node scripts/update-versions.mjs <version>` (replace `<version>` with the new version).
+- Update the version in various files by running, from the repository root: `node scripts/update-versions.mjs <version>` (replace `<version>` with the new version). It replaces the development version, `0.25.3-dev` for instance, by the version being released.
 - Check the `CHANGELOG.md` entry of the new version written by the `prepare-release` skill during [Release notes preparation](#release-notes-preparation). If you write it yourself, follow the format of the previous entries:
   - Add the version heading right after the note of the `## Unreleased` section, followed by the release date.
   - Add a link to the future GitHub release, as shown below:
@@ -92,22 +96,21 @@ For more details, see the [0.1.0 Changelog](https://github.com/maxGraph/maxGraph
 
 - Make a single commit that includes the changes described above
   - Use the following template for the commit message: `chore(release): prepare version 0.2.0`
-- Push the changes
-  - The default branch is protected by a GitHub ruleset that prevents direct pushing to the branch.
-  - Update the ruleset and add a [bypass permission](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-ruleset) for your account.
-  - Run the git push command.
-  - Update the ruleset to remove the bypass permission. 
-
-- Create a git-annotated tag, prefixing the version with a `v`. For example, if the version is 0.2.0, run:
+- Create a git-annotated tag on this commit, prefixing the version with a `v`. For example, if the version is 0.2.0, run:
 ```
 git fetch --tags
 git tag -a v0.2.0 -m "chore: release version 0.2.0"
 ```
-- Push the tag
-  - As for the default branch, tags are protected by a GitHub ruleset that prevents direct pushing tags.
-  - Update the ruleset and add a [bypass permission](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-ruleset) for your account.
-  - Run the git tag push, for example `git push origin v0.2.0`
-  - Update the ruleset to remove the bypass permission.
+- Set the development version that follows the release, and commit it:
+  - Run, from the repository root: `node scripts/update-versions.mjs --next-development`. It reads the released version and sets the next patch version with the `-dev` suffix, `0.2.1-dev` for `0.2.0`.
+  - Make a second commit with these changes, using the following template for the commit message: `chore(release): start the development of 0.2.1-dev`
+  - The tag stays on the release commit, the one before. Check it with `git log --oneline --decorate -2`. The npm publication workflow fails if the version of the tagged commit differs from the tag.
+- Push the two commits and the tag, during the same bypass of the rulesets
+  - The default branch and the tags are protected by GitHub rulesets that prevent direct pushing.
+  - Update the rulesets and add a [bypass permission](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-ruleset) for your account.
+  - Push the default branch, which carries the two commits: `git push origin main`
+  - Push the tag, for example `git push origin v0.2.0`
+  - Update the rulesets to remove the bypass permissions.
 
 
 ## Publish the npm package

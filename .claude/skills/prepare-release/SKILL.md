@@ -101,7 +101,25 @@ of `packages/website/docs/development/release.md`).
 - **Release snapshot**: record the SHA phase 1 works on, `git rev-parse origin/main`, and report it. The pauses of
   phase 1 can last long enough for a pull request to be merged, so phase 2 checks that `origin/main` is still at that
   SHA.
-- **Previous version**: the latest tag reachable from `origin/main`: `git describe --tags --abbrev=0 origin/main`.
+- **Previous version**: known twice, and both must agree (see
+  [ADR 0004](../../../docs/adr/0004-give-main-a-development-version.md)):
+  - from the development version carried by `origin/main`, the next patch of the latest release with the `-dev`
+    suffix: the command below prints `0.25.2` for `0.25.3-dev`;
+  - from the latest tag reachable from `origin/main`, `v0.25.2`.
+
+  ```bash
+  DEV_VERSION=$(git show origin/main:packages/core/package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+  node scripts/versions.mjs previous-release "$DEV_VERSION"
+  git describe --tags --abbrev=0 origin/main
+  ```
+
+
+  Compare the printed release with the tag without its `v` prefix. When they are equal, that is the previous version:
+  go on. When any of the three commands fails (for instance, the version of `origin/main` is not a development
+  version, or no tag is reachable) or the two values differ, **stop** and report both values: the development version
+  was not set after the previous release, or was changed by hand. Do not go on with either value until the user
+  explains the difference. In the finalize phase below, this check does not apply: `origin/main` already carries the
+  development version following the target.
   - **Finalize phase**: if the GitHub release of that tag is still a draft
     (`gh release view <tag> --json isDraft -q .isDraft` returns `true`), the tag is the version being
     released: it is the target, and the previous version is the tag before it
@@ -568,6 +586,11 @@ reuse them later in the release procedure:
 
 Also list the existing `CHANGELOG.md` entries left unchanged although detailed (see
 [step 10](#10-changelog-entry)).
+
+Remind the user of the two version commits of the release procedure, which the skill does not make: the release commit
+sets `<target>` with `node scripts/update-versions.mjs <target>`, then, once the tag is created on it, a second commit
+sets the next development version with `node scripts/update-versions.mjs --next-development`, `0.25.3-dev` after
+`0.25.2`. Both are pushed together with the tag.
 
 Then give the media assessment of the highlights, one line per highlight and per selected fix: the media found in
 the PR and in each closed issue, those chosen and inserted, or "no media found in #NNNN, nor in the issues it closes"

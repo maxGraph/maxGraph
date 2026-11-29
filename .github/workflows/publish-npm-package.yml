@@ -11,6 +11,16 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      # The tag must point to the release commit, never to the commit setting the development version that follows it.
+      # See docs/adr/0004-give-main-a-development-version.md
+      - name: Check that the package version matches the tag
+        run: |
+          PACKAGE_VERSION=$(node -p "require('./packages/core/package.json').version")
+          TAG_VERSION=${GITHUB_REF_NAME#v}
+          if [ "$PACKAGE_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::packages/core/package.json holds version '$PACKAGE_VERSION', but the tag is '$GITHUB_REF_NAME'"
+            exit 1
+          fi
       - name: Build Setup
         uses: ./.github/actions/build-setup
         with:
