@@ -117,14 +117,15 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 
 All drafted in files at the repository root, never committed, passed to `gh` with `--body-file`, deleted once
 created. Write access is confirmed (`permissions.push` is `true`), so: Issue Type only, no label, no `[BUG]` /
-`[CHORE]` prefix, milestone proposed.
+`[CHORE]` prefix, milestone `0.26.0` for all of them (decided).
 
 #### `ISSUE_UMBRELLA.md` (scratch)
 - Template: technical request (`.github/ISSUE_TEMPLATE/03-technical-request.md`), its sections in order.
 - Content: the modernisation goal (nullish checks in conditions, `?.` / `??`, and the earlier `for...of` and default
   parameter work), the inventory table per package, the folder split and the waiting PRs, the success criteria
   (counts to zero, bundle size not growing, `eqeqeq` everywhere), the link to the coding rule.
-- Issue Type `Epic`. Milestone: propose `0.26.0` or none, the effort spans several releases.
+- Issue Type `Epic`. Milestone: `0.26.0` (decided), moved to the next milestone at release time if the work is not
+  finished.
 - Title in plain English stating the outcome, no prefix.
 
 #### `ISSUE_B1.md` to `ISSUE_B5.md` (scratch)
@@ -139,7 +140,7 @@ created. Write access is confirmed (`permissions.push` is `true`), so: Issue Typ
   collapsible `<details>` block; for B2, the comparison table and the investigations of `explore.md` go there too.
 - B2, B3, B4 state that the fix changes the behaviour for applications relying on the current one.
 - B5 links issue #1341 and says the fix must keep exporting the 0x0 overlays it is about.
-- Issue Type `Bug`. Milestone: propose `0.26.0`.
+- Issue Type `Bug`. Milestone: `0.26.0` (decided).
 - After creation: add each as a sub-issue of the umbrella issue (`gh api` on the sub-issues endpoint of the umbrella).
 - Show the exact title of each issue, read back with `python3` and printed with `repr()`, and wait for validation
   before each `gh issue create`.
@@ -290,4 +291,3 @@ Every folder PR follows the same procedure, so it is described once.
 
 - Hosting of the codemod: task folder of this branch (planned) or a permanent `scripts/` entry. The task folder is
   removed when this branch merges, so if the folder PRs outlive this branch, the codemod has to move.
-- Milestone of the umbrella issue: `0.26.0` or none.
