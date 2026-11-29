@@ -18,4 +18,5 @@ Open the PR of `refactor/improve_internal_nullish_management`. If another PR alr
 ## Success Criteria
 - The PR is merged; `main` carries the rule update exactly once (from this PR or from the first PR applying it) and no file of `.claude/tasks/02-explore/`.
 - A local branch still holds the codemod and the scan config.
+- Once the PR exists, the umbrella issue (and the bug issues) link to `explore.md` pinned to the full SHA of a pushed commit of the PR, never to the branch, since the last commit removes the file.
 - The removal commit was added only after the user said the review was done.
