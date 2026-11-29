@@ -294,7 +294,8 @@ Every folder PR follows the same procedure, so it is described once.
 - **No breaking change in the API**: no signature changes. If a codemod site would need one (a parameter type to
   widen), leave it out of the PR and note it in the umbrella issue.
 - **Bundle size**: expected to decrease slightly with each folder PR; a PR whose bundles grow is investigated with the
-  `bundle-impact-analyst` agent before merge. Example budgets only need an update when a build fails.
+  `bundle-impact-analyst` agent before merge. Example budgets only need an update when a build fails. Measure it on the
+  folder PRs only (decided): the bug fix PRs change a line or two, their size impact is negligible at most.
 - **Rebase cost**: kept low by the waiting rule; re-list the files of the waiting PRs before each folder.
 - **Progress metric**: the umbrella issue keeps the per-folder table of `explore.md` section 2 up to date with the
   counts after each merged PR.
