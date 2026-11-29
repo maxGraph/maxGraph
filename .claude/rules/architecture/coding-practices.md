@@ -68,7 +68,8 @@ if (style.anchorPointDirection) { ... }           // Bad, unset behaves as false
 `x || d` replaces every falsy value, `x ?? d` only `null` and `undefined`. Use `??` in new code. In existing code,
 switching one to the other changes the behaviour for `0`, `''` and `false`, so it is a behaviour change to decide and
 test, never part of a mechanical cleanup. Many come from mxGraph as is (`from || 100` in `Effects`, `rows || 2` in
-`MaxForm`); `x || 0` and `x ?? 0` agree for every number except `NaN`, which `||` replaces and `??` keeps.
+`MaxForm`); `x || 0` and `x ?? 0` agree for every number except `NaN`, which `||` replaces and `??` keeps, and `-0`,
+which `||` turns into `0`.
 
 ### When null and undefined must stay distinct
 
