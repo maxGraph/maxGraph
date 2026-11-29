@@ -243,8 +243,13 @@ Every folder PR follows the same procedure, so it is described once.
   already migrated. Each folder PR appends its folder. Place it after the main rules object (around line 103).
 
 #### PR description
-- Before / after counts, scan delta, the `||` defaults left for later, the waiting files skipped, the bundle size
-  table from the `pr-bundle-size` skill once the CI ran, and `Part of #<umbrella>`.
+- Before / after counts, scan delta, the `||` defaults left for later, the waiting files skipped, and
+  `Part of #<umbrella>`.
+- Always the bundle size table from the `pr-bundle-size` skill once the CI ran (decided), followed by an explanation
+  of each difference, or of its absence: whether the examples bundle the changed code, all of it or only part of it
+  (for instance `ts-example-without-defaults` leaves out most built-ins), and which example is expected to move. Check
+  which examples import the changed modules rather than guessing; the `bundle-impact-analyst` agent answers it when a
+  difference is unexpected.
 
 #### Phase 7: `packages/html/stories`
 - TypeScript stories: the codemod needs their tsconfig (`packages/html/tsconfig.json`); same procedure.
