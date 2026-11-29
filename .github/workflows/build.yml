@@ -13,6 +13,7 @@ on:
       - '!packages/**/*.md'
       - '!packages/website/**/*'
       - 'scripts/build-all-examples.bash'
+      - 'scripts/*.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
@@ -28,6 +29,7 @@ on:
       - '!packages/**/*.md'
       - '!packages/website/**/*'
       - 'scripts/build-all-examples.bash'
+      - 'scripts/*.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
@@ -63,6 +65,8 @@ jobs:
           path: packages/core/coverage/lcov-report
       - name: Test TypeScript support
         run: npm test -w packages/ts-support
+      - name: Test the repository scripts
+        run: npm run test:scripts
 
       # Already built in generate-website.yml, but here we want to ensure it can be built on all OSes
       - name: Build Storybook mini-site

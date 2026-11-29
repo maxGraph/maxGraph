@@ -17,7 +17,8 @@
   "scripts": {
     "dev": "node ./scripts/dev",
     "lint": "eslint \"**/*.{ts,js,cjs,mjs}\"",
-    "lint:fix": "eslint --fix \"**/*.{ts,js,cjs,mjs}\""
+    "lint:fix": "eslint --fix \"**/*.{ts,js,cjs,mjs}\"",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "~10.0.1",

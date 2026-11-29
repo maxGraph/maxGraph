@@ -18,8 +18,33 @@ limitations under the License.
 // So please, do not import code that is not provided by the node runtime. Otherwise, update the GitHub workflow definition
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// run from the root of the repository: node scripts/update-versions.mjs 0.12.0.alpha-1
-const newVersion = process.argv[2];
+import {
+  assertValidVersion,
+  computeNextDevelopmentVersion,
+  readCorePackageVersion,
+} from './versions.mjs';
+
+// run from the root of the repository:
+//   node scripts/update-versions.mjs 0.26.0
+//     sets the given version, for the release commit
+//   node scripts/update-versions.mjs --next-development
+//     sets the development version following the released version currently set, for the commit after the release.
+//     See docs/adr/0004-give-main-a-development-version.md
+const argument = process.argv[2];
+if (!argument) {
+  console.error('Usage: node scripts/update-versions.mjs <version> | --next-development');
+  process.exit(2);
+}
+let newVersion;
+try {
+  newVersion =
+    argument === '--next-development'
+      ? computeNextDevelopmentVersion(readCorePackageVersion())
+      : assertValidVersion(argument);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 console.info('Updating version in various files, version:', newVersion);
 updateVersionInRootPackageLockJsonFile(newVersion);
