@@ -6,8 +6,8 @@ Replace the mxGraph-era `== null` / `!= null` checks of the repository with trut
 where they fit, fix the five wrong falsy checks found by the exploration, and enforce `eqeqeq`. Programme of small
 PRs, see `../plan.md` for the procedure and the decisions, `../explore.md` for the analysis.
 
-Bugs: B1 `StylesheetCodec`, B2 `resizeWidth` / `resizeHeight`, B3 `pointerEvents`, B4 `anchorPointDirection`, B5
-`TextShape`.
+Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` / `resizeHeight`, B3 #1345
+`pointerEvents`, B4 #1346 `anchorPointDirection`, B5 #1347 `TextShape`.
 
 ## Task List
 
@@ -15,7 +15,7 @@ Bugs: B1 `StylesheetCodec`, B2 `resizeWidth` / `resizeHeight`, B3 `pointerEvents
 - [ ] **Task 2**: Write the codemod classification and its dry-run report - `task-02.md`
 - [ ] **Task 3**: Add the rewrite mode to the codemod - `task-03.md` (depends on 2)
 - [x] **Task 4**: Create the umbrella issue of the modernisation - `task-04.md` - done: #1342
-- [ ] **Task 5**: Create one issue per bug found (B1 to B5) - `task-05.md` (depends on 4)
+- [x] **Task 5**: Create one issue per bug found (B1 to B5) - `task-05.md` (depends on 4) - done: #1343 to #1347
 - [ ] **Task 6**: Open and land the PR of this branch - `task-06.md` (depends on 3, 4)
 - [ ] **Task 7**: Fix B1: keep stylesheet entries whose value is 0 - `task-07.md` (depends on 5)
 - [ ] **Task 8**: Fix B5: give a 0x0 label a 0x0 bounding box - `task-08.md` (depends on 5)

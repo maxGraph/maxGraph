@@ -136,7 +136,7 @@ created. Write access is confirmed (`permissions.push` is `true`), so: Issue Typ
 - Content: the modernisation goal (nullish checks in conditions, `?.` / `??`, and the earlier `for...of` and default
   parameter work), the inventory table per package, the folder split and the waiting PRs, the success criteria
   (counts to zero, bundle size not growing, `eqeqeq` everywhere), the link to the coding rule.
-- Issue Type `Task` (decided, not Epic). Milestone: `0.26.0` (decided), moved to the next milestone at release time if the work is not
+- Issue Type `Epic`. Milestone: `0.26.0` (decided), moved to the next milestone at release time if the work is not
   finished.
 - Title in plain English stating the outcome, no prefix.
 
