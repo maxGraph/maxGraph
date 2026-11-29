@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 import { registerCoreCodecs, Stylesheet, unregisterAllCodecs } from '../../../src';
-import { expect, test } from '@jest/globals';
+import { describe, expect, test } from '@jest/globals';
 import { exportObject, importToObject } from './shared';
 
 // Prevents side effects between tests
@@ -47,6 +47,30 @@ test('import', () => {
     fillColor: 'red',
     rounded: 'true',
     strokeColor: 'blue',
+  });
+});
+
+describe('import a property whose value is falsy', () => {
+  test.each([
+    ['a numeric 0', '<add value="0" as="strokeWidth" />', { strokeWidth: 0 }],
+    ['an empty string', '<add value="" as="fontFamily" />', { fontFamily: '' }],
+    ['no value attribute', '<add as="strokeWidth" />', {}],
+  ])('%s', (_title, entry, expectedProperties) => {
+    const stylesheet = new Stylesheet();
+    importToObject(
+      stylesheet,
+      `<Stylesheet>
+  <add as="custom">
+    ${entry}
+    <add value="red" as="fillColor" />
+  </add>
+</Stylesheet>`
+    );
+
+    expect(stylesheet.styles.get('custom')).toEqual({
+      ...expectedProperties,
+      fillColor: 'red',
+    });
   });
 });
 
