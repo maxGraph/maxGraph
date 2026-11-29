@@ -9,13 +9,13 @@ Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs")
 ## Dependencies
 - Task 1: scan covers the tests.
 - Task 3: codemod rewrite mode.
-- Task 6: rule on `main`.
 - External: #1231 and the extraction PRs #1132, #1134, #1135, #1136 merged or closed.
 - Task 9: `eqeqeq` config object exists.
 
 ## Context
 - All were waiting for #1231 or the extraction PRs.
 - Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
 ## Success Criteria
 - Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.

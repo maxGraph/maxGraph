@@ -9,7 +9,8 @@
 The work is a programme of small pull requests, not one change. It goes in five streams, run in the order of the
 "Sequence" section:
 
-1. **This branch**: the rule update (already committed) and the task files. Its PR carries no code change.
+1. **This branch**: the task files, and the rule update (already committed) unless another PR lands it first, see
+   "Where the rule update lands". Its PR carries no code change.
 2. **Issues**: one umbrella issue for the modernisation, one issue per bug found (B1 to B5), linked as sub-issues.
 3. **Bug fixes**: one PR per bug, failing test first.
 4. **Characterization tests**: separate PRs adding tests to the poorly covered folders, merged before their folder PR.
@@ -57,10 +58,10 @@ Decided: B2, B3 and B4 wait, no exception for their small size. They land in the
 
 | Phase | Content | Can start |
 |---|---|---|
-| 0 | PR of this branch: rule update | now |
+| 0 | PR of this branch: task files (and the rule update if merged first) | now |
 | 1 | umbrella issue, 5 bug issues | now |
 | 2 | fix B1, fix B5 | after phase 1 |
-| 3 | folder PRs on folders free of waiting files: `serialization` (after B1), `view/style`, `view/canvas`, `view/geometry` + `view/image` + `view/shape`, `util` + `i18n` + `Client.ts`, `view/layout`, `view/cell` | after phase 0 |
+| 3 | folder PRs on folders free of waiting files: `serialization` (after B1), `view/style`, `view/canvas`, `view/geometry` + `view/image` + `view/shape`, `util` + `i18n` + `Client.ts`, `view/layout`, `view/cell` | after tasks 1 and 3 |
 | 4 | characterization test PRs: `view/handler`, `view/plugin`, `view/other`, `view/animate`, `editor`, `gui` | now, in parallel |
 | 5 | folder PRs of the phase 4 folders, minus their waiting files | after their test PR |
 | 6 | fixes B2, B3, B4; catch-up folder PRs: `view` root files, `view/mixin`, `view/event`, `view/undoable-change`, and every file skipped earlier | after #1231 and the extraction PRs |
@@ -104,6 +105,13 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 - No change. Run it on the folder before and after each PR; the numbers go in the PR description.
 
 ## File Changes
+
+### Where the rule update lands
+
+Decided: the rule update (commit `e5ed7cd61`) goes in the **first PR that applies it**, the first one introducing
+`isNullish` checks under the new rule (a bug fix or a folder PR), so the rule reaches `main` with the code that
+follows it. If the PR of this branch (task 6) is merged before any such PR, it carries the rule instead. Whichever PR
+takes it cherry-picks the commit; this branch then drops it (destructive: ask about a backup branch first).
 
 ### Phase 0: this branch
 

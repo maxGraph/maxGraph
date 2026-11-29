@@ -9,13 +9,13 @@ Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs")
 ## Dependencies
 - Task 1: scan covers the tests.
 - Task 3: codemod rewrite mode.
-- Task 6: rule on `main`.
 - Task 7: B1 fixed in the same folder.
 - Task 9: `eqeqeq` config object exists.
 
 ## Context
 - No waiting file in this folder.
 - Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
 ## Success Criteria
 - Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.

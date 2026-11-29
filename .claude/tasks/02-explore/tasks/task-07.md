@@ -13,6 +13,7 @@ Keep every non-nullish decoded value. Failing test first, committed before the f
 - Key file: `packages/core/src/serialization/codec/StylesheetCodec.ts:178`.
 - Test: `packages/core/__tests__/serialization/codec/StylesheetCodec.test.ts`, follow its existing cases.
 - Before: diff the local branch `fix/xml-boolean-deserialization` on these two files and say in the PR whether it overlaps.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
 ## Success Criteria
 - A test decoding `value="0"` gives `0`, a missing attribute still gives no entry; it fails before the fix.

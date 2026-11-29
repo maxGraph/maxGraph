@@ -9,7 +9,6 @@ One PR (or one per group of folders if large) processing every skipped file with
 ## Dependencies
 - Task 1: scan covers the tests.
 - Task 3: codemod rewrite mode.
-- Task 6: rule on `main`.
 - External: #1231 and the extraction PRs #1132, #1134, #1135, #1136 merged or closed.
 - Task 9: `eqeqeq` config object exists.
 - Tasks 9 to 27: the folder PRs that skipped them.

@@ -13,6 +13,7 @@ Update the bounding box for every measured size, 0 included. Failing test first.
 - Key file: `packages/core/src/view/shape/node/TextShape.ts:532`.
 - New test file `packages/core/__tests__/view/shape/node/TextShape.test.ts`, following `SwimlaneShape.test.ts`.
 - Constraint from issue #1341: exporting 0x0 TextShape overlays (bpmn-visualization badges) must keep working. Read the issue and its comment first; stop and discuss there in case of conflict.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
 ## Success Criteria
 - A test with a 0x0 measured label fails before the fix and passes after.
