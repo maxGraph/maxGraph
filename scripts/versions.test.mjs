@@ -26,13 +26,28 @@ import {
 } from './versions.mjs';
 
 describe('assertValidVersion', () => {
-  for (const version of ['0.26.0', '0.25.3-dev', '1.0.0-rc.1']) {
+  for (const version of [
+    '0.26.0',
+    '0.25.3-dev',
+    '1.0.0-rc.1',
+    '0.26.0-0',
+    '0.26.0-x-1.0a',
+  ]) {
     test(`accepts ${version}`, () => {
       assert.equal(assertValidVersion(version), version);
     });
   }
 
-  for (const version of ['v0.26.0', '0.26', '0.26.0.1', '0.26.0-', '']) {
+  for (const version of [
+    'v0.26.0',
+    '0.26',
+    '0.26.0.1',
+    '0.26.0-',
+    '',
+    '0.26.0-rc..1',
+    '01.26.0',
+    '0.26.0-rc.01',
+  ]) {
     test(`rejects '${version}'`, () => {
       assert.throws(() => assertValidVersion(version), /Invalid version/);
     });

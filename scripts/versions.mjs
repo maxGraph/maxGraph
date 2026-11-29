@@ -29,7 +29,12 @@ import { fileURLToPath } from 'node:url';
 
 export const DEVELOPMENT_SUFFIX = '-dev';
 
-const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+// Semantic Versioning without build metadata: no leading zero in numbers, no empty pre-release identifier.
+const NUMBER = String.raw`0|[1-9]\d*`;
+const PRE_RELEASE_IDENTIFIER = String.raw`(?:${NUMBER}|\d*[A-Za-z-][0-9A-Za-z-]*)`;
+const VERSION_PATTERN = new RegExp(
+  String.raw`^(${NUMBER})\.(${NUMBER})\.(${NUMBER})(?:-(${PRE_RELEASE_IDENTIFIER}(?:\.${PRE_RELEASE_IDENTIFIER})*))?$`
+);
 
 function parseVersion(version) {
   const match = VERSION_PATTERN.exec(version);
@@ -63,7 +68,7 @@ export function isDevelopmentVersion(version) {
  */
 export function computeNextDevelopmentVersion(releasedVersion) {
   const { major, minor, patch, preRelease } = parseVersion(releasedVersion);
-  if (preRelease !== undefined) {
+  if (preRelease) {
     throw new Error(
       `'${releasedVersion}' is not a released version, it carries the pre-release '${preRelease}'`
     );
