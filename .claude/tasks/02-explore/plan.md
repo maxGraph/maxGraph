@@ -89,8 +89,8 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 - Run Prettier on the changed files afterwards rather than formatting in the codemod.
 - Decided: the codemod is a one-off tool, kept in the task folder like the scan config, never in `scripts/`. The
   task folder is removed by the last commit of this branch, so before that commit, keep a local branch at the last
-  commit carrying the folder, and run the codemod and the scan from a worktree of it until the last folder PR. A folder PR is a branch of
-  its own from `main`, so run the codemod from this worktree with the target worktree as argument.
+  commit carrying the folder, and run the codemod and the scan from a worktree of it until the last folder PR. A folder
+  PR is a branch of its own from `main`, so run the codemod from this worktree with the target worktree as argument.
 
 ### `.claude/tasks/02-explore/nullish-scan.eslint.config.mjs`
 

@@ -1,0 +1,28 @@
+# Task: Folder PR: `view/mixin`
+
+## Problem
+`packages/core/src/view/mixin` still uses the mxGraph-era loose null comparisons. Most of its files were waiting for open PRs.
+
+## Proposed Solution
+Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs"): counts and scan before, codemod, strict comparisons, `?.` / `??` (never the `||` defaults), other `==`, scan and counts after, `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+
+## Dependencies
+- Task 1: scan covers the tests.
+- Task 3: codemod rewrite mode.
+- Task 6: rule on `main`.
+- External: #1231 and the extraction PRs #1132, #1134, #1135, #1136 merged or closed.
+- Task 9: `eqeqeq` config object exists.
+- Tasks 28, 29, 31: B4, B3, B2 fixed in this folder first.
+
+## Context
+- Check the mixins extracted by the extraction PRs moved elsewhere: process them where they now live.
+- Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
+
+## Success Criteria
+- Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
+- No new `strict-boolean-expressions` finding compared with the scan before (`../nullish-scan.eslint.config.mjs`).
+- `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+- Core tests, `test-check`, lint and core build pass (through the `build-runner` agent).
+- Bundle sizes of the examples not growing (`pr-bundle-size` skill on the CI run), table in the PR description.
+- The `||` defaults met are listed in the PR description, not converted; the PR description says `Part of #<umbrella>`.
+- The umbrella issue table is updated with the new counts once merged.
