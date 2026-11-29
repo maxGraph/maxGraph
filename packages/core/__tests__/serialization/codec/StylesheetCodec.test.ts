@@ -72,6 +72,23 @@ describe('import a property whose value is falsy', () => {
       fillColor: 'red',
     });
   });
+
+  test('a numeric 0 overrides the value of the extended style', () => {
+    const stylesheet = new Stylesheet();
+    importToObject(
+      stylesheet,
+      `<Stylesheet>
+  <add as="base">
+    <add value="3" as="strokeWidth" />
+  </add>
+  <add as="derived" extend="base">
+    <add value="0" as="strokeWidth" />
+  </add>
+</Stylesheet>`
+    );
+
+    expect(stylesheet.styles.get('derived')).toEqual({ strokeWidth: 0 });
+  });
 });
 
 test('import a style extending another one', () => {
