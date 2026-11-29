@@ -176,8 +176,17 @@ way:
 | #149 `New pinch touch zoom [draft]` | Stale paths (`view/mixins/`), moves `!= null` checks of the `Touch` story |
 | #1318, #1250, #1330, #1321 | No overlap |
 
-So nothing to reuse or wait for. The order of the folder PRs may follow the merge of #1231 and of the mixin moves, to
-avoid rebasing them on top of hundreds of changed checks.
+So nothing to reuse. The overlap is a **constraint for the plan**, which decides which of these PRs must be merged
+before the work starts on the files they touch:
+
+- **Mandatory**: every PR extracting members of `AbstractGraph` into a mixin or another file (#1132, #1134, #1135,
+  #1136) is merged before any work here on `AbstractGraph` and on the mixins it targets. No time is to be lost
+  rebasing either side.
+- To decide in the plan for the others, #1231 first given its 94 files.
+- This does not block the effort. `serialization`, `view/style`, `view/canvas`, `view/geometry` and `view/image` are
+  touched by no open PR. #1231 touches most other folders but only a few files in each (event names: 3 files of
+  `view/layout`, 4 of `view/cell`, 3 of `util`... against 21 of `view/mixin`); #616 is similar. These folders can be
+  done first too, leaving aside the files the plan decides to wait for.
 
 ### History since v0.1.0
 
@@ -312,6 +321,9 @@ CI logs and needs no local build.
 - `?.` / `??` in the same PRs as the null checks, or a second pass?
 - Characterization tests in separate PRs before the folders with low coverage, or in the same PR?
 - Enforce `eqeqeq` folder by folder as proposed, or only at the end?
+- Which open PRs must be merged before the work starts on the files they touch. Already decided: the extractions of
+  `AbstractGraph` members (#1132, #1134, #1135, #1136) are mandatory prerequisites for `AbstractGraph` and the mixins
+  they target; #1231 and the others to decide. Order the folder PRs so the untouched folders go first.
 - Promote `falsy-fixes-history.md` to `docs/analyses/` or leave it in the task folder?
 
 ## Key files
