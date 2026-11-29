@@ -1,0 +1,26 @@
+# Task: Folder PR: `util`, `i18n`, `Client.ts`
+
+## Problem
+`packages/core/src/util`, `packages/core/src/i18n` and `Client.ts` still uses the mxGraph-era loose null comparisons. `i18n` has 15.7 % of branches covered.
+
+## Proposed Solution
+Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs"): counts and scan before, codemod, strict comparisons, `?.` / `??` (never the `||` defaults), other `==`, scan and counts after, `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+
+## Dependencies
+- Task 1: scan covers the tests.
+- Task 3: codemod rewrite mode.
+- Task 6: rule on `main`.
+- Task 9: `eqeqeq` config object exists.
+
+## Context
+- Skip `util/Clipboard.ts` (#1231). Keep `setStyleFlag` in `util/styleUtils.ts` strict on `undefined` (third state), with a comment.
+- Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
+
+## Success Criteria
+- Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
+- No new `strict-boolean-expressions` finding compared with the scan before (`../nullish-scan.eslint.config.mjs`).
+- `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+- Core tests, `test-check`, lint and core build pass (through the `build-runner` agent).
+- Bundle sizes of the examples not growing (`pr-bundle-size` skill on the CI run), table in the PR description.
+- The `||` defaults met are listed in the PR description, not converted; the PR description says `Part of #<umbrella>`.
+- The umbrella issue table is updated with the new counts once merged.
