@@ -68,7 +68,7 @@ import {
   rubberBandValues,
 } from './shared/args.js';
 import { createGraphContainer, createMainDiv } from './shared/configure.js';
-import { getImagePath } from './shared/utils.ts';
+import { getImageCssUrl, getImagePath } from './shared/utils.ts';
 import '@maxgraph/core/css/common.css'; // style required by RubberBand
 
 export default {
@@ -115,7 +115,7 @@ const Template = ({ label, ...args }: Record<string, string>) => {
   `);
 
   // Built when the story renders, once the image base path is configured
-  const backgroundImageWiresGrid = `url(${getImagePath('wires-grid.gif')})`;
+  const backgroundImageWiresGrid = getImageCssUrl('wires-grid.gif');
   const container = createGraphContainer(args);
   parentContainer.appendChild(container);
   InternalEvent.disableContextMenu(container);

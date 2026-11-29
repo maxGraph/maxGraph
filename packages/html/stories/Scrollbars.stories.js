@@ -44,7 +44,7 @@ import {
   globalTypes,
 } from './shared/args.js';
 import { createGraphContainer, createMainDiv } from './shared/configure.js';
-import { getImagePath } from './shared/utils.ts';
+import { getImageCssUrl, getImagePath } from './shared/utils.ts';
 // style required by RubberBand
 import '@maxgraph/core/css/common.css';
 
@@ -88,7 +88,7 @@ const getHtmlTemplate = () => `
 
   <!-- Creates a container for the graph with a grid wallpaper. Width, height and cursor in the style are for IE only -->
   <div id="graphContainer"
-    style="cursor:default;position:absolute;top:30px;left:0px;bottom:0px;right:0px;background:url(${getImagePath('grid.gif')})">
+    style="cursor:default;position:absolute;top:30px;left:0px;bottom:0px;right:0px;background:${getImageCssUrl('grid.gif')}">
   </div>
 </body>
 `;
