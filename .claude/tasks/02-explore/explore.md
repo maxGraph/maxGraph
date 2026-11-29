@@ -268,8 +268,8 @@ PR, with a failing test first, and a CHANGELOG decision since B2, B3 and B4 chan
 1. B1 StylesheetCodec drops `0`. Small, test in the codec tests. Check `fix/xml-boolean-deserialization` first.
 2. B4 `anchorPointDirection` default. Same class as #570 and #385.
 3. B3 `pointerEvents` default.
-4. B2 `resizeWidth` / `resizeHeight` unset. Needs a decision first: align with mxGraph (behaviour change, doc update)
-   or keep and document.
+4. B2 `resizeWidth` / `resizeHeight` unset: align with mxGraph (decided), after the investigations listed in
+   "Decision on B2" (section 10).
 5. B5 `TextShape` 0x0 box: fold into the work on issue #1341 rather than a separate PR.
 
 **Preparation**
@@ -317,8 +317,7 @@ CI logs and needs no local build.
 
 ## 10. Open questions for the plan
 
-- B2: align `resizeWidth` / `resizeHeight` with mxGraph, or keep the current documented behaviour? **Under review by
-  the maintainer.**
+- B2: **decided, align `resizeWidth` / `resizeHeight` with mxGraph**, see "Decision on B2" below.
 - `?.` / `??`: **decided, in the same PRs as the null checks**, folder by folder.
 - Characterization tests: **decided, in separate PRs**, merged before the PR changing the folder they cover.
 - Enforce `eqeqeq` folder by folder as proposed, or only at the end?
@@ -326,6 +325,39 @@ CI logs and needs no local build.
   `AbstractGraph` members (#1132, #1134, #1135, #1136) are mandatory prerequisites for `AbstractGraph` and the mixins
   they target; #1231 and the others to decide. Order the folder PRs so the untouched folders go first.
 - Promote `falsy-fixes-history.md` to `docs/analyses/` or leave it in the task folder?
+
+### Decision on B2: align `resizeWidth` / `resizeHeight` with mxGraph
+
+**Behaviours compared.** `scaleCell` runs `geo.scale(dx, dy, aspect === 'fixed')`, then corrects the result with the
+style. It is called by `resizeChildCells`, only when `recursiveResize` is enabled (`false` by default,
+`AbstractGraph.ts:359`).
+
+| `resizeWidth` | mxGraph and draw.io today | maxGraph today |
+|---|---|---|
+| `true` / `'1'` | width `w * dx`, even for a relative geometry | same |
+| `false` / `'0'` | width kept | same |
+| unset | result of `geo.scale`: scaled for an absolute geometry (respecting `aspect: fixed`), kept for a relative one | width kept, as for `false` |
+
+So today, a parent resized with `recursiveResize` moves its absolute children (scaled `x` and `y`) but keeps their size,
+where mxGraph scales them proportionally. draw.io still has the three states (`jgraph/drawio` at
+`44dc33fb1ec64c9675b4346e667191a4e0de24de`, `src/main/webapp/mxgraph/src/view/mxGraph.js:6435`). **[me]**
+
+**Why align.** `if (style.resizeWidth) ... else if (!style.resizeWidth)` is a redundant test, the trace of a mechanical
+conversion of `== '1'` / `== '0'` that lost the unset case, not a design choice. Proportional scaling is what a
+recursive resize means, and it is what users coming from mxGraph or draw.io expect. The impact is limited to
+applications enabling `recursiveResize` with children that do not set the style.
+
+**Investigations to do before the fix**, the analysis above comes from reading the code only:
+
+- Reproduce both behaviours, in a test or a story: parent resized with `recursiveResize`, absolute child without the
+  style, child with `aspect: 'fixed'`, child with a relative geometry, child with the style set to `true` and `false`.
+- Write the failing test first (absolute child without the style is resized proportionally), then the fix: tell unset
+  apart from `false` (`=== true` / `=== false`, or a form with `isNullish`).
+- Check the other readers of `resizeWidth` / `resizeHeight`, if any, for the same lost third state.
+- Rewrite the documentation of `CellStyle.resizeWidth` and `resizeHeight` (`types.ts:695-707`): describe the three
+  states and drop `@default false`, wrong with the mxGraph semantics. Its current "even if the cell geometry is
+  relative" is mxGraph wording that only makes sense with that semantics.
+- Add a CHANGELOG entry: behaviour change coming from a fix, for applications enabling `recursiveResize`.
 
 ## Key files
 
