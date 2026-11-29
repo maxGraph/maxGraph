@@ -14,6 +14,7 @@ Read the style with its documented default, and check the other readers of `poin
 - Key file: `packages/core/src/view/mixin/EventsMixin.ts:406`; JSDoc in `packages/core/src/types.ts:667-672`.
 - Test: a new `packages/core/__tests__/view/mixin/EventsMixin.test.ts` if no existing file fits.
 - Origin: migration commit `61648e43ce2c9df3e847e89ea86d72ae0ed83e26`.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
 ## Success Criteria
 - A vertex with `fillColor: 'none'` and no `pointerEvents` is found, with `pointerEvents: false` it is not; the test fails before the fix.
