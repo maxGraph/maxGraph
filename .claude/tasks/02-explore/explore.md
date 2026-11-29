@@ -297,8 +297,8 @@ PR, with a failing test first, and a CHANGELOG decision since B2, B3 and B4 chan
 19. enable `eqeqeq` globally, decide about `strict-boolean-expressions`
 
 The `?.` / `??` simplification (`prefer-optional-chain`, the 121 mechanical `prefer-nullish-coalescing` ternaries and
-assignments) can go in the same folder PRs or in a second pass; the first keeps the number of PRs down, the second
-keeps each diff to one concern. To decide in the plan.
+assignments) goes in the same folder PRs (decided). The characterization tests needed by `view/handler`,
+`view/plugin`, `view/other`, `editor` and `gui` go in separate PRs, merged before the folder PR (decided).
 
 ## 9. Bundle size baseline
 
@@ -317,9 +317,10 @@ CI logs and needs no local build.
 
 ## 10. Open questions for the plan
 
-- B2: align `resizeWidth` / `resizeHeight` with mxGraph, or keep the current documented behaviour?
-- `?.` / `??` in the same PRs as the null checks, or a second pass?
-- Characterization tests in separate PRs before the folders with low coverage, or in the same PR?
+- B2: align `resizeWidth` / `resizeHeight` with mxGraph, or keep the current documented behaviour? **Under review by
+  the maintainer.**
+- `?.` / `??`: **decided, in the same PRs as the null checks**, folder by folder.
+- Characterization tests: **decided, in separate PRs**, merged before the PR changing the folder they cover.
 - Enforce `eqeqeq` folder by folder as proposed, or only at the end?
 - Which open PRs must be merged before the work starts on the files they touch. Already decided: the extractions of
   `AbstractGraph` members (#1132, #1134, #1135, #1136) are mandatory prerequisites for `AbstractGraph` and the mixins
