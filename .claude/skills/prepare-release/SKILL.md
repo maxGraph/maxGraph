@@ -8,9 +8,9 @@ argument-hint: "[target-version]"
 # Prepare a release
 
 Follow the "Preparation" section of the release how-to (`packages/website/docs/development/release.md`). The skill
-collects the information of the release (phase 1), then writes the `CHANGELOG.md` entry, the bundle size history and
-the top section of the GitHub release body, everything **before** `## Resources` (phase 2). Once the tag is pushed,
-it finalizes the GitHub draft release (phase 3).
+collects the information of the release (phase 1), then writes the `CHANGELOG.md` entry, the bundle size history, the
+core test history and the top section of the GitHub release body, everything **before** `## Resources` (phase 2). Once
+the tag is pushed, it finalizes the GitHub draft release (phase 3).
 
 The release notes are written **before** the release procedure starts: the one-line summary of the `CHANGELOG.md`
 entry is derived from them.
@@ -83,8 +83,9 @@ entry is derived from them.
   Keep sequential what depends on a previous result (the job ids before their logs, the closed issues before their
   media) and every question to the user: a validation can change what the next step collects.
 - **Leave the repository changes uncommitted.** The `CHANGELOG.md` entry, the new rows of the bundle size
-  history and of the core test history, and the tightened size budgets of the examples go into the `chore(release): prepare version <version>` commit of the release procedure, together with
-  the version updates. Do not commit or push them.
+  history and of the core test history, and the tightened size budgets of the examples go into the
+  `chore(release): prepare version <version>` commit of the release procedure, together with the version updates. Do
+  not commit or push them.
 
 ## Phase 1: collect the information
 
@@ -409,9 +410,9 @@ hesitated on, and let the user validate it **before** writing the paragraph, as 
 
 Write the release notes first (steps 7 to 9), then derive the `CHANGELOG.md` entry from them (step 10).
 
-**Write on an up-to-date `main`.** Phase 1 only reads, so it can run from any branch. Phase 2 writes `CHANGELOG.md`
-and the bundle size history, which belong to the release commit made on `main`: written from another branch, they
-would start from that branch's version of these files. Before step 7:
+**Write on an up-to-date `main`.** Phase 1 only reads, so it can run from any branch. Phase 2 writes `CHANGELOG.md`, the
+bundle size history and the core test history, which belong to the release commit made on `main`: written from another
+branch, they would start from that branch's version of these files. Before step 7:
 
 1. Refresh the remote ref, since the local `origin/main` dates from step 1: `git fetch --tags origin main`.
 2. Check that `origin/main` is still at the release snapshot recorded in [step 1](#1-determine-the-versions). If it
