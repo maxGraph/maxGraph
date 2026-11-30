@@ -541,8 +541,8 @@ Append the sizes of `<target>` to both CSV files of `docs/release-history/`: one
   integration projects, its values come from the `build_projects (release)` job (see
   [step 5](#5-bundle-sizes-of-the-examples)).
 - When a value needs an explanation (tooling row, extrapolated value, unexplained change), add a note for that
-  version in the "Notes on some versions" section of `docs/release-history/README.md`. Only the values that
-  need it are commented.
+  version in the "Notes on some versions" section of the bundle size history, in `docs/release-history/README.md`.
+  Only the values that need it are commented.
 
 ### 11b. Size budgets of the examples
 
