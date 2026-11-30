@@ -224,7 +224,7 @@ We welcome contributions! Please see the [contributing guide](./CONTRIBUTING.md)
 The [`docs`](./docs/README.md) directory holds the documentation intended for the maintainers and contributors:
 - architecture decision records
 - analyses
-- bundle size history of the examples
+- release history (bundle size of the examples, tests and coverage of the core package)
 
 ### Quick Command Reference
 
