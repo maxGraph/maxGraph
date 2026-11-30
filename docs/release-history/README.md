@@ -105,14 +105,29 @@ History of the number of tests of `packages/core` and of their coverage, in
 - `<Metric>Covered` and `<Metric>Total` for `Statements`, `Branches`, `Functions` and `Lines`: the two numbers of the
   Jest coverage summary, such as `12418/24043` for `Statements : 51.64% ( 12418/24043 )`. The percentage is not stored,
   it is the ratio of the two.
-- An empty cell means that the value was not measured. The intermediate measures only recorded the number of tests.
+- An empty cell means that the value was not measured. Most intermediate measures only recorded the number of tests.
 
 ### Where the values come from
 
-Each value is the summary printed by `npm test -w packages/core -- --coverage`. For a release, it runs on the commit of
-the release tag, with the Node version of that tag. An intermediate measure runs on the pull request or the development
-branch it describes, at the date of the row.
+Each value is the summary printed by `npm test -w packages/core -- --coverage`, with the Node version of the `.nvmrc`
+of the measured code:
+
+- a new release is measured during its preparation, on the commit the release is made from, before the tag exists;
+- an intermediate measure runs on the pull request or the development branch it describes, at the date of the row.
 
 - The rows before `v0.25.0` that are releases were measured afterwards, by running the tests again on each release tag.
 - The intermediate measures and the rows from `v0.25.0` were recorded by the maintainers when they were taken.
 - New releases are added by the `core-test-history` skill, which the `prepare-release` skill calls.
+
+### Notes on some versions
+
+Only the values that need an explanation are commented here.
+
+- **v0.13.1**: the tests move from `ts-jest` to `@swc/jest`. The coverage is computed on the code the transformer
+  emits, so the statement, function and line totals drop slightly without any change of the sources, and the
+  percentages lose about one point for that reason only.
+- **v0.21.0**: the branch total grows by about a quarter (12 250 to 15 469) while the other totals stay flat. The cause
+  was not investigated: the jest configuration gained a `moduleNameMapper` and test dependencies were upgraded in that
+  release. Branch percentages before and after this version are not comparable.
+- **v0.2.0 to v0.4.1**: measured again with today's versions of the test dependencies within the ranges of the time,
+  since these versions have no lockfile.
