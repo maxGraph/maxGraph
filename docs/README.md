@@ -17,12 +17,9 @@ it would gain, for instance in bundle size, what it would cost, and what it woul
 
 Check there whether a change you are considering has already been evaluated.
 
-## Bundle size of the examples
+## Release history
 
-The bundle size of the examples, for each released version, is recorded in
-[`examples-bundle-size`](./examples-bundle-size/README.md): one CSV file for the examples of this repository, one for
-the projects of the [maxgraph-integration-examples](https://github.com/maxGraph/maxgraph-integration-examples)
-repository.
+Measures taken at each release are recorded in [`release-history`](./release-history/README.md):
 
-It is the source of the bundle size section of the release notes. Check it to see how a change affects the size of an
-application compared to previous versions.
+- Bundle size of the examples
+- Tests and coverage of the core package

@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Append the tests and coverage of packages/core to docs/release-history/core-tests.csv.
+
+Usage, from the root of the repository:
+  record-core-tests.py --description v0.26.0 --date 2026-12-15             # runs the tests with coverage
+  record-core-tests.py --description v0.26.0 --date 2026-12-15 --log FILE  # reads the output of a previous run
+  add --dry-run to print the row without writing it.
+"""
+import argparse
+import csv
+import re
+import subprocess
+import sys
+import tempfile
+
+CSV_PATH = 'docs/release-history/core-tests.csv'
+TEST_COMMAND = ['npm', 'test', '-w', 'packages/core', '--', '--coverage']
+METRICS = ['Statements', 'Branches', 'Functions', 'Lines']
+
+
+def fail(message):
+    sys.exit(f'ERROR: {message}')
+
+
+def run_tests():
+    with tempfile.NamedTemporaryFile('w+', suffix='.log', delete=False) as log_file:
+        print(f'Running {" ".join(TEST_COMMAND)}, output in {log_file.name}', file=sys.stderr)
+        completed = subprocess.run(TEST_COMMAND, stdout=log_file, stderr=subprocess.STDOUT)
+        log_file.seek(0)
+        output = log_file.read()
+    if completed.returncode != 0:
+        fail(f'the tests exited with code {completed.returncode}, see {log_file.name}')
+    return output
+
+
+def parse(output):
+    totals = {}
+    for label, key in [('Test Suites', 'TestSuites'), ('Tests', 'Tests')]:
+        match = re.search(rf'^{label}:\s*(.*?)(\d+) total', output, re.M)
+        if not match:
+            fail(f'no "{label}:" line in the test output')
+        if 'failed' in match.group(1):
+            fail(f'failures reported: "{match.group(0)}"')
+        totals[key] = match.group(2)
+    for metric in METRICS:
+        match = re.search(rf'^{metric}\s*:\s*[\d.]+%\s*\(\s*(\d+)/(\d+)\s*\)', output, re.M)
+        if not match:
+            fail(f'no "{metric}" line in the coverage summary')
+        totals[metric + 'Covered'], totals[metric + 'Total'] = match.group(1), match.group(2)
+    return totals
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--description', required=True, help='v<version> for a release')
+    parser.add_argument('--date', required=True, help='YYYY-MM-DD, the date of the release tag')
+    parser.add_argument('--log', help='output of a previous run of the tests with coverage')
+    parser.add_argument('--dry-run', action='store_true')
+    args = parser.parse_args()
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', args.date):
+        fail('--date must be YYYY-MM-DD')
+
+    with open(CSV_PATH, newline='') as csv_file:
+        reader = csv.DictReader(csv_file)
+        header, rows = reader.fieldnames, list(reader)
+    if any(row['Description'] == args.description for row in rows):
+        fail(f'a row "{args.description}" already exists in {CSV_PATH}')
+    if rows and rows[-1]['Date'] > args.date:
+        fail(f'{args.date} is older than the last row ({rows[-1]["Date"]}), rows are sorted oldest first')
+
+    output = open(args.log, errors='replace').read() if args.log else run_tests()
+    row = {'Date': args.date, 'Description': args.description, **parse(output)}
+    line = ','.join(row[column] for column in header)
+    if not args.dry_run:
+        with open(CSV_PATH, 'a', newline='') as csv_file:
+            csv.DictWriter(csv_file, header, lineterminator='\n').writerow(row)
+    print(line)
+
+
+if __name__ == '__main__':
+    main()

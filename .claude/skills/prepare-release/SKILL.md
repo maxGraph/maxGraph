@@ -1,6 +1,6 @@
 ---
 name: prepare-release
-description: "Prepare a maxGraph release: compute the version, collect breaking changes, features, documentation changes and example bundle sizes, then write the CHANGELOG entry, the bundle size history, the tightened size budgets of the examples and the GitHub release notes, and optionally update the GitHub draft release. Use when the user asks to prepare a release, its release notes or its CHANGELOG entry."
+description: "Prepare a maxGraph release: compute the version, collect breaking changes, features, documentation changes and example bundle sizes, then write the CHANGELOG entry, the bundle size history, the core test history, the tightened size budgets of the examples and the GitHub release notes, and optionally update the GitHub draft release. Use when the user asks to prepare a release, its release notes or its CHANGELOG entry."
 disable-model-invocation: true
 argument-hint: "[target-version]"
 ---
@@ -83,7 +83,7 @@ entry is derived from them.
   Keep sequential what depends on a previous result (the job ids before their logs, the closed issues before their
   media) and every question to the user: a validation can change what the next step collects.
 - **Leave the repository changes uncommitted.** The `CHANGELOG.md` entry, the new rows of the bundle size
-  history and the tightened size budgets of the examples go into the `chore(release): prepare version <version>` commit of the release procedure, together with
+  history and of the core test history, and the tightened size budgets of the examples go into the `chore(release): prepare version <version>` commit of the release procedure, together with
   the version updates. Do not commit or push them.
 
 ## Phase 1: collect the information
@@ -282,13 +282,13 @@ as a [fallback](#fallback-build-locally). Read [`.claude/shared/bundle-sizes/REA
 first: it explains how the CI prints the sizes and the traps of reading them, and the commands below use its script,
 `S=.claude/shared/bundle-sizes/ci-bundle-sizes.sh`.
 
-The history is stored in `docs/examples-bundle-size/`, read its `README.md` first: one CSV per repository
+The history is stored in `docs/release-history/`, read its `README.md` first: one CSV per repository
 (`maxgraph-examples.csv`, `maxgraph-integration-examples.csv`), one row per version, sizes in kB, columns named
 after the examples as printed by the CI.
 
 **Previous version.** Read the row of `<previous>` in both CSV files. Also read the rows labelled
 `<previous> (...)`, which give the sizes of the previous version after a change of the build tooling, and the notes
-of `docs/examples-bundle-size/README.md` about these versions.
+of `docs/release-history/README.md` about these versions.
 
 **maxGraph repository, current version.**
 
@@ -531,7 +531,7 @@ For more details, see the [<target> Changelog](https://github.com/maxGraph/maxGr
 
 ### 11. Bundle size history
 
-Append the sizes of `<target>` to both CSV files of `docs/examples-bundle-size/`: one row, `Version` set to
+Append the sizes of `<target>` to both CSV files of `docs/release-history/`: one row, `Version` set to
 `<target>`, values as printed by the CI, in the column order of the header. A new example gets a new column, with
 `-` for the previous versions.
 
@@ -540,7 +540,7 @@ Append the sizes of `<target>` to both CSV files of `docs/examples-bundle-size/`
   integration projects, its values come from the `build_projects (release)` job (see
   [step 5](#5-bundle-sizes-of-the-examples)).
 - When a value needs an explanation (tooling row, extrapolated value, unexplained change), add a note for that
-  version in the "Notes on some versions" section of `docs/examples-bundle-size/README.md`. Only the values that
+  version in the "Notes on some versions" section of `docs/release-history/README.md`. Only the values that
   need it are commented.
 
 ### 11b. Size budgets of the examples
@@ -550,7 +550,7 @@ fails when a bundle grows past its budget, but nothing happens when it shrinks: 
 silently becomes loose. Between 0.25.0 and 0.25.1, every example lost 1 to 3 kB and no budget followed. Catch up
 here, so that each release leaves the budgets at the sizes it ships.
 
-For each example of `docs/examples-bundle-size/maxgraph-examples.csv`, compare the `<target>` value with the budget
+For each example of `docs/release-history/maxgraph-examples.csv`, compare the `<target>` value with the budget
 declared on `origin/main`:
 
 - the `chunkSizeLimitInKB` constant of `packages/<example>/vite.config.js`, in kB;
@@ -571,14 +571,26 @@ When a budget is above the expected one, tighten it:
 Never raise a budget here: a size above its budget already failed the CI, and that growth is checked in the pull
 request that caused it. Leave the changes uncommitted, like the CSV rows.
 
+### 11c. Core test history
+
+Follow the [`core-test-history`](../core-test-history/SKILL.md) skill with `v<target>` and the release date asked in
+[step 10](#10-changelog-entry). It runs the tests of `packages/core` with coverage on the release snapshot, appends the
+row to `docs/release-history/core-tests.csv` and compares it with the previous release: include that comparison in
+the final report. The working tree already holds the uncommitted changes of steps 10 to 11b, which are outside
+`packages/core`, as the skill expects. The snapshot still carries the development version, `0.25.3-dev` for instance:
+that is expected, the release commit only replaces the version strings, so the tested code is the released one. Leave
+the row uncommitted, like the other history rows.
+
 ### Report the files left for the release commit
 
 At the end of phase 2, tell the user which files were changed and left uncommitted, so they can review them and
 reuse them later in the release procedure:
 
 - `CHANGELOG.md`, with the entry of `<target>`: to include in the `chore(release): prepare version <target>` commit;
-- `docs/examples-bundle-size/maxgraph-examples.csv` and `docs/examples-bundle-size/maxgraph-integration-examples.csv`,
-  and `docs/examples-bundle-size/README.md` when a note was added: to include in the same commit;
+- `docs/release-history/maxgraph-examples.csv` and `docs/release-history/maxgraph-integration-examples.csv`,
+  and `docs/release-history/README.md` when a note was added: to include in the same commit;
+- `docs/release-history/core-tests.csv`, with the `v<target>` row and its comparison with the previous release: to
+  include in the same commit;
 - the `webpack.config.js` and `vite.config.js` files of the examples whose budget was tightened in
   [step 11b](#11b-size-budgets-of-the-examples), with the old and new values: to include in the same commit;
 - `RELEASE_NOTES_DRAFT.md`, ignored by git: the release notes body, reused in
@@ -648,6 +660,7 @@ to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.
   `**Breaking Changes**: none.`
 - The bundle size paragraph contains the mandatory note block verbatim, and both tables match the CSV files.
 - Both CSV files have a `<target>` row, and every value needing an explanation has a note in the README.
+- `core-tests.csv` has a `v<target>` row measured on the release snapshot, with all the tests passing.
 - No example budget is above its size rounded up to the next kB.
 - The Documentation paragraph, when present, only holds changes the user validated, each linking to its
   published page and its `#PR`.
