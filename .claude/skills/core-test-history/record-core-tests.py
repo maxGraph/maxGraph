@@ -8,6 +8,7 @@ Usage, from the root of the repository:
 """
 import argparse
 import csv
+import datetime
 import re
 import subprocess
 import sys
@@ -57,8 +58,12 @@ def main():
     parser.add_argument('--log', help='output of a previous run of the tests with coverage')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', args.date):
-        fail('--date must be YYYY-MM-DD')
+    try:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', args.date):
+            raise ValueError
+        datetime.date.fromisoformat(args.date)
+    except ValueError:
+        fail(f'--date must be a valid YYYY-MM-DD date, got "{args.date}"')
 
     with open(CSV_PATH, newline='') as csv_file:
         reader = csv.DictReader(csv_file)

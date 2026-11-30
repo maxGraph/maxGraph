@@ -82,7 +82,7 @@ The skill is used in two phases:
 - Prerequisites:
   - Releases are done from the default branch, so all changes are done in the `main` branch.
   - These changes are going to be done locally and then pushed to the repository.
-  - Make sure that the code is up to date with the `main` branch. Run `git pull` to get the latest changes.
+  - Make sure that the code is up to date with the `main` branch. Run `git pull` to get the latest changes. If it brings commits merged after the release preparation, run the `prepare-release` skill again: the release notes, the bundle sizes and the test history describe the code it measured.
 - Update the version in various files by running, from the repository root: `node scripts/update-versions.mjs <version>` (replace `<version>` with the new version). It replaces the development version, `0.25.3-dev` for instance, by the version being released.
 - Check the `CHANGELOG.md` entry of the new version written by the `prepare-release` skill during [Release notes preparation](#release-notes-preparation). If you write it yourself, follow the format of the previous entries:
   - Add the version heading right after the note of the `## Unreleased` section, followed by the release date.

@@ -46,9 +46,10 @@ print the row without writing it.
 
 ## 3. Compare with the previous release
 
-Show the new row next to the previous release row (the last row whose description starts with `v`), with the
-difference of each value and the coverage percentages (covered / total). Point out a decrease of the number of tests,
-or a coverage percentage losing more than one point: it may be intended, but it deserves a sentence in the report.
+Show the new row next to the previous release row (the last row before the new one whose description starts with
+`v`), with the difference of each value and the coverage percentages (covered / total). Point out a decrease of the
+number of tests, or a coverage percentage losing more than one point: it may be intended, but it deserves a sentence
+in the report.
 When the jest configuration of `packages/core` changed since the previous release, say so, since it can move the
 totals by itself.
 

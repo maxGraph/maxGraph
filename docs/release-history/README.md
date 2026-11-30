@@ -109,8 +109,9 @@ History of the number of tests of `packages/core` and of their coverage, in
 
 ### Where the values come from
 
-Each value is the summary printed by `npm test -w packages/core -- --coverage`, run on the commit of the release tag,
-with the Node version of that tag.
+Each value is the summary printed by `npm test -w packages/core -- --coverage`. For a release, it runs on the commit of
+the release tag, with the Node version of that tag. An intermediate measure runs on the pull request or the development
+branch it describes, at the date of the row.
 
 - The rows before `v0.25.0` that are releases were measured afterwards, by running the tests again on each release tag.
 - The intermediate measures and the rows from `v0.25.0` were recorded by the maintainers when they were taken.
