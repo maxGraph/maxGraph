@@ -76,11 +76,10 @@ def main():
 
     output = open(args.log, errors='replace').read() if args.log else run_tests()
     row = {'Date': args.date, 'Description': args.description, **parse(output)}
-    line = ','.join(row[column] for column in header)
     if not args.dry_run:
         with open(CSV_PATH, 'a', newline='') as csv_file:
             csv.DictWriter(csv_file, header, lineterminator='\n').writerow(row)
-    print(line)
+    csv.DictWriter(sys.stdout, header, lineterminator='\n').writerow(row)
 
 
 if __name__ == '__main__':
