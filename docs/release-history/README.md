@@ -123,9 +123,11 @@ of the measured code:
 
 Only the values that need an explanation are commented here.
 
-- **v0.13.1**: the tests move from `ts-jest` to `@swc/jest`. The coverage is computed on the code the transformer
-  emits, so the statement, function and line totals drop slightly without any change of the sources, and the
-  percentages lose about one point for that reason only.
+- **v0.13.1**: the tests move from `ts-jest` to `@swc/jest`, and the coverage is computed on the code the transformer
+  emits. The statement, function and line totals drop (by 178, 149 and 379), much more than the source changes of the
+  release explain (24 lines removed in net), so the transformer is the likely cause. The statement and line
+  percentages lose 1 to 1.6 points, while the function percentage gains 0.7 point, its total shrinking more than its
+  covered count.
 - **v0.21.0**: the branch total grows by about a quarter (12 250 to 15 469) while the other totals stay flat. The cause
   was not investigated: the jest configuration gained a `moduleNameMapper` and test dependencies were upgraded in that
   release. Branch percentages before and after this version are not comparable.
