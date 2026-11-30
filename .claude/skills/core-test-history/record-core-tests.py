@@ -35,6 +35,7 @@ def run_tests():
 
 
 def parse(output):
+    output = re.sub(r'\x1b\[[0-9;]*m', '', output)  # colour codes, when FORCE_COLOR is set
     totals = {}
     for label, key in [('Test Suites', 'TestSuites'), ('Tests', 'Tests')]:
         match = re.search(rf'^{label}:\s*(.*?)(\d+) total', output, re.M)
