@@ -9,6 +9,7 @@ Usage, from the root of the repository:
 import argparse
 import csv
 import datetime
+import os
 import re
 import subprocess
 import sys
@@ -31,7 +32,7 @@ def run_tests():
         output = log_file.read()
     if completed.returncode != 0:
         fail(f'the tests exited with code {completed.returncode}, see {log_file.name}')
-    return output
+    return output, log_file.name
 
 
 def parse(output):
@@ -74,8 +75,13 @@ def main():
     if rows and rows[-1]['Date'] > args.date:
         fail(f'{args.date} is older than the last row ({rows[-1]["Date"]}), rows are sorted oldest first')
 
-    output = open(args.log, errors='replace').read() if args.log else run_tests()
+    if args.log:
+        output, run_log = open(args.log, errors='replace').read(), None
+    else:
+        output, run_log = run_tests()
     row = {'Date': args.date, 'Description': args.description, **parse(output)}
+    if run_log:
+        os.remove(run_log)  # kept only when the run or its parsing fails, to investigate
     if not args.dry_run:
         with open(CSV_PATH, 'a', newline='') as csv_file:
             csv.DictWriter(csv_file, header, lineterminator='\n').writerow(row)
