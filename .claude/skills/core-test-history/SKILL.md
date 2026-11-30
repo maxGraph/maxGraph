@@ -42,7 +42,8 @@ summary, appends the row and prints it. It writes nothing, and exits with an err
 - the date is older than the last row: the history is sorted oldest first, check the date with the user.
 
 Add `--log <file>` to read the output of a run already made, instead of running the tests again, and `--dry-run` to
-print the row without writing it.
+print the row without writing it. Nothing ties a log to the code it measured: use `--log` only with a run made on the
+current tree, after the checks of step 1, never with a log taken before a pull or on another branch.
 
 ## 3. Compare with the previous release
 
