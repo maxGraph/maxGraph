@@ -609,7 +609,7 @@ class HierarchicalLayout extends GraphLayout {
         if (!currentComp[vertexID]) {
           currentComp[vertexID] = vertex;
         }
-        if (allVertices[vertexID] == null) {
+        if (!allVertices[vertexID]) {
           allVertices[vertexID] = vertex;
         }
 

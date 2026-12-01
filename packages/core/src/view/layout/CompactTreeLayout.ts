@@ -301,11 +301,8 @@ export class CompactTreeLayout extends GraphLayout {
       this.parentX = null;
       this.parentY = null;
 
-      if (
-        parent !== this.root &&
-        !isNullish(parent.isVertex()) &&
-        this.maintainParentLocation
-      ) {
+      // mxGraph also tested that isVertex(parent) is not null, which is always true for a boolean
+      if (parent !== this.root && this.maintainParentLocation) {
         const geo = parent.getGeometry();
 
         if (geo) {
