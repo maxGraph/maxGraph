@@ -79,7 +79,7 @@ class GraphHierarchyEdge extends GraphAbstractHierarchyCell {
    * Returns the cells this cell connects to on the next layer up
    */
   override getNextLayerConnectedCells(layer: number): GraphAbstractHierarchyCell[] {
-    if (this.nextLayerConnectedCells == null) {
+    if (!this.nextLayerConnectedCells) {
       this.nextLayerConnectedCells = [];
 
       for (let i = 0; i < this.temp.length; i += 1) {
@@ -99,7 +99,7 @@ class GraphHierarchyEdge extends GraphAbstractHierarchyCell {
    * Returns the cells this cell connects to on the next layer down
    */
   override getPreviousLayerConnectedCells(layer: number) {
-    if (this.previousLayerConnectedCells == null) {
+    if (!this.previousLayerConnectedCells) {
       this.previousLayerConnectedCells = [];
 
       for (let i = 0; i < this.temp.length; i += 1) {

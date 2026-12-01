@@ -29,6 +29,7 @@ import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
 import Geometry from '../../view/geometry/Geometry.js';
 import { SwimlaneGraphLayoutTraverseArgs } from './types.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * A hierarchical layout algorithm.
@@ -49,8 +50,8 @@ class SwimlaneLayout extends GraphLayout {
     deterministic = true
   ) {
     super(graph);
-    this.orientation = orientation != null ? orientation : 'north';
-    this.deterministic = deterministic != null ? deterministic : true;
+    this.orientation = orientation ?? 'north';
+    this.deterministic = deterministic ?? true;
   }
 
   parentX: number | null = null;
@@ -203,12 +204,12 @@ class SwimlaneLayout extends GraphLayout {
     // If just the parent is set use it's immediate
     // children as the initial set
 
-    if (swimlanes == null || swimlanes.length < 1) {
+    if (!swimlanes || swimlanes.length < 1) {
       // TODO indicate the problem
       return;
     }
 
-    if (parent == null) {
+    if (!parent) {
       parent = <Cell>swimlanes[0].getParent();
     }
 
@@ -218,12 +219,12 @@ class SwimlaneLayout extends GraphLayout {
 
     if (
       parent !== this.graph.getDataModel().root &&
-      parent.isVertex() != null &&
+      !isNullish(parent.isVertex()) &&
       this.maintainParentLocation
     ) {
       const geo = parent.getGeometry();
 
-      if (geo != null) {
+      if (geo) {
         this.parentX = geo.x;
         this.parentY = geo.y;
       }
@@ -237,7 +238,7 @@ class SwimlaneLayout extends GraphLayout {
     for (const swimlane of swimlanes) {
       const children = this.graph.getChildCells(swimlane);
 
-      if (children == null || children.length === 0) {
+      if (!children || children.length === 0) {
         const vertex = this.graph.insertVertex({
           parent: swimlane,
           position: [0, 0],
@@ -256,10 +257,10 @@ class SwimlaneLayout extends GraphLayout {
       }
 
       // Maintaining parent location
-      if (this.parentX != null && this.parentY != null) {
+      if (!isNullish(this.parentX) && !isNullish(this.parentY)) {
         let geo = parent.getGeometry();
 
-        if (geo != null) {
+        if (geo) {
           geo = geo.clone();
           geo.x = this.parentX;
           geo.y = this.parentY;
@@ -297,7 +298,7 @@ class SwimlaneLayout extends GraphLayout {
       const lane = swimlanes[i];
       const geo = lane.getGeometry();
 
-      if (geo != null) {
+      if (geo) {
         const children = this.graph.getChildCells(lane);
 
         const size = this.graph.isSwimlane(lane)
@@ -309,7 +310,7 @@ class SwimlaneLayout extends GraphLayout {
         const childrenY = bounds.y + geo.y - size.height - this.parentBorder;
         const maxChildrenY = bounds.y + geo.y + bounds.height;
 
-        if (layoutBounds == null) {
+        if (!layoutBounds) {
           layoutBounds = new Rectangle(0, childrenY, 0, maxChildrenY - childrenY);
         } else {
           layoutBounds.y = Math.min(layoutBounds.y, childrenY);
@@ -323,7 +324,7 @@ class SwimlaneLayout extends GraphLayout {
       const lane = swimlanes[i];
       const geo = lane.getGeometry();
 
-      if (geo != null) {
+      if (geo) {
         const children = this.graph.getChildCells(lane);
 
         const size = this.graph.isSwimlane(lane)
@@ -364,7 +365,7 @@ class SwimlaneLayout extends GraphLayout {
   findRoots(parent: Cell, vertices: { [key: string]: Cell }): Cell[] {
     const roots = [];
 
-    if (parent != null && vertices != null) {
+    if (parent && vertices) {
       const { model } = this.graph;
       let best = null;
       let maxDiff = -100000;
@@ -372,12 +373,7 @@ class SwimlaneLayout extends GraphLayout {
       for (const i in vertices) {
         const cell = vertices[i];
 
-        if (
-          cell != null &&
-          cell.isVertex() &&
-          cell.isVisible() &&
-          parent.isAncestor(cell)
-        ) {
+        if (cell && cell.isVertex() && cell.isVisible() && parent.isAncestor(cell)) {
           const conns = this.getEdges(cell);
           let fanOut = 0;
           let fanIn = 0;
@@ -410,7 +406,7 @@ class SwimlaneLayout extends GraphLayout {
         }
       }
 
-      if (roots.length === 0 && best != null) {
+      if (roots.length === 0 && best) {
         roots.push(best);
       }
     }
@@ -425,7 +421,7 @@ class SwimlaneLayout extends GraphLayout {
   getEdges(cell: Cell): Cell[] {
     const cachedEdges = this.edgesCache.get(cell);
 
-    if (cachedEdges != null) {
+    if (cachedEdges) {
       return cachedEdges;
     }
 
@@ -457,14 +453,14 @@ class SwimlaneLayout extends GraphLayout {
         source === target ||
         (source !== target &&
           ((target === cell &&
-            (this.parent == null ||
+            (!this.parent ||
               this.graph.isValidAncestor(
                 <Cell>source,
                 this.parent,
                 this.traverseAncestors
               ))) ||
             (source === cell &&
-              (this.parent == null ||
+              (!this.parent ||
                 this.graph.isValidAncestor(
                   <Cell>target,
                   this.parent,
@@ -495,19 +491,15 @@ class SwimlaneLayout extends GraphLayout {
 
     const state = this.graph.view.getState(edge);
 
-    let terminal =
-      state != null
-        ? state.getVisibleTerminal(source)
-        : this.graph.view.getVisibleTerminal(edge, source);
+    let terminal = state
+      ? state.getVisibleTerminal(source)
+      : this.graph.view.getVisibleTerminal(edge, source);
 
-    if (terminal == null) {
-      terminal =
-        state != null
-          ? state.getVisibleTerminal(source)
-          : this.graph.view.getVisibleTerminal(edge, source);
-    }
+    terminal ??= state
+      ? state.getVisibleTerminal(source)
+      : this.graph.view.getVisibleTerminal(edge, source);
 
-    if (terminal != null) {
+    if (terminal) {
       if (this.isPort(terminal)) {
         terminal = <Cell>terminal.getParent();
       }
@@ -527,7 +519,7 @@ class SwimlaneLayout extends GraphLayout {
     const hierarchyVertices = [];
     const allVertexSet: { [key: string]: Cell } = {};
 
-    if (this.swimlanes != null && this.swimlanes.length > 0 && parent != null) {
+    if (this.swimlanes && this.swimlanes.length > 0 && parent) {
       const filledVertexSet: { [key: string]: Cell } = {};
 
       for (const swimlane of this.swimlanes) {
@@ -539,7 +531,7 @@ class SwimlaneLayout extends GraphLayout {
 
       // Poor man's isSetEmpty
       for (const key in filledVertexSet) {
-        if (filledVertexSet[key] != null) {
+        if (filledVertexSet[key]) {
           filledVertexSetEmpty = false;
           break;
         }
@@ -588,7 +580,7 @@ class SwimlaneLayout extends GraphLayout {
 
         // Poor man's isSetEmpty
         for (const key in filledVertexSet) {
-          if (filledVertexSet[key] != null) {
+          if (filledVertexSet[key]) {
             filledVertexSetEmpty = false;
             break;
           }
@@ -734,24 +726,22 @@ class SwimlaneLayout extends GraphLayout {
     filledVertexSet,
     swimlaneIndex,
   }: SwimlaneGraphLayoutTraverseArgs) {
-    if (vertex != null && allVertices != null) {
+    if (vertex && allVertices) {
       // Has this vertex been seen before in any traversal
       // And if the filled vertex set is populated, only
       // process vertices in that it contains
       const vertexID = <string>ObjectIdentity.get(vertex);
 
       if (
-        allVertices[vertexID] == null &&
-        (filledVertexSet == null ? true : filledVertexSet[vertexID] != null)
+        !allVertices[vertexID] &&
+        (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
-        if (currentComp[vertexID] == null) {
-          currentComp[vertexID] = vertex;
-        }
-        if (allVertices[vertexID] == null) {
+        currentComp[vertexID] ??= vertex;
+        if (!allVertices[vertexID]) {
           allVertices[vertexID] = vertex;
         }
 
-        if (filledVertexSet !== null) {
+        if (filledVertexSet) {
           delete filledVertexSet[vertexID];
         }
 
@@ -799,14 +789,14 @@ class SwimlaneLayout extends GraphLayout {
             });
           }
         }
-      } else if (currentComp[vertexID] == null) {
+      } else if (!currentComp[vertexID]) {
         // We've seen this vertex before, but not in the current component
         // This component and the one it's in need to be merged
         for (let i = 0; i < hierarchyVertices.length; i += 1) {
           const comp = hierarchyVertices[i];
 
           // @ts-expect-error
-          if (comp[vertexID] != null) {
+          if (!isNullish(comp[vertexID])) {
             for (const key in comp) {
               // @ts-expect-error
               currentComp[key] = comp[key];

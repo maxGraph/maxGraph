@@ -22,6 +22,7 @@ import Point from '../geometry/Point.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
 import { GraphLayoutTraverseArgs } from './types.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * Base class for all layout algorithms in maxGraph.
@@ -145,15 +146,15 @@ class GraphLayout {
    * @param visited Optional {@link Map} of cell paths for the visited cells.
    */
   traverse({ vertex, directed, func, edge, visited }: GraphLayoutTraverseArgs): void {
-    if (func != null && vertex != null) {
-      directed = directed != null ? directed : true;
+    if (func && vertex) {
+      directed = directed ?? true;
       visited = visited || new Map();
 
       if (!visited.get(vertex)) {
         visited.set(vertex, true);
         const result = func(vertex, edge);
 
-        if (result == null || result) {
+        if (isNullish(result) || result) {
           // Keep it outside the loop to have a single call to getEdgeCount for performance reasons.
           // Subclassers may override getEdgeCount to return a different value than the actual number of edges, and this retrieval could be expensive.
           // Keeping it outside the loop also avoids calling getEdgeCount multiple times for the same cell.
@@ -197,7 +198,7 @@ class GraphLayout {
       return false;
     }
 
-    while (child != null && child !== parent) {
+    while (child && child !== parent) {
       child = child.getParent();
     }
 
@@ -235,8 +236,8 @@ class GraphLayout {
     return (
       !edge.isEdge() ||
       !edge.isVisible() ||
-      edge.getTerminal(true) == null ||
-      edge.getTerminal(false) == null
+      !edge.getTerminal(true) ||
+      !edge.getTerminal(false)
     );
   }
 
@@ -261,10 +262,10 @@ class GraphLayout {
   getParentOffset(parent: Cell | null): Point {
     const result = new Point();
 
-    if (parent != null && parent !== this.parent) {
+    if (parent && parent !== this.parent) {
       const model = this.graph.getDataModel();
 
-      if (this.parent && this.parent.isAncestor(parent)) {
+      if (this.parent?.isAncestor(parent)) {
         let parentGeo = <Geometry>parent.getGeometry();
 
         while (parent !== this.parent) {
@@ -284,18 +285,18 @@ class GraphLayout {
    * with the given array of Point.
    */
   setEdgePoints(edge: Cell, points: Point[] | null): void {
-    if (edge != null) {
+    if (edge) {
       const { model } = this.graph;
       let geometry = edge.getGeometry();
 
-      if (geometry == null) {
+      if (!geometry) {
         geometry = new Geometry();
         geometry.setRelative(true);
       } else {
         geometry = geometry.clone();
       }
 
-      if (this.parent != null && points != null) {
+      if (this.parent && points) {
         const parent = <Cell>edge.getParent();
         const parentOffset = this.getParentOffset(parent);
 
@@ -326,7 +327,7 @@ class GraphLayout {
     let geometry = cell.getGeometry();
     let result = null;
 
-    if (geometry != null) {
+    if (geometry) {
       result = new Rectangle(x, y, geometry.width, geometry.height);
 
       // Checks for oversize labels and shifts the result
@@ -334,7 +335,7 @@ class GraphLayout {
       if (this.useBoundingBox) {
         const state = this.graph.getView().getState(cell);
 
-        if (state != null && state.text != null && state.text.boundingBox != null) {
+        if (state?.text?.boundingBox) {
           const { scale } = this.graph.getView();
           const box = state.text.boundingBox;
 
@@ -350,10 +351,10 @@ class GraphLayout {
         }
       }
 
-      if (this.parent != null) {
+      if (this.parent) {
         const parent = cell.getParent();
 
-        if (parent != null && parent !== this.parent) {
+        if (parent && parent !== this.parent) {
           const parentOffset = this.getParentOffset(parent);
 
           x -= parentOffset.x;
@@ -386,7 +387,7 @@ class GraphLayout {
     if (this.useBoundingBox) {
       const state = this.graph.getView().getState(cell);
 
-      if (state != null && state.text != null && state.text.boundingBox != null) {
+      if (state?.text?.boundingBox) {
         const { scale } = this.graph.getView();
         const tmp = state.text.boundingBox;
 
@@ -404,11 +405,11 @@ class GraphLayout {
       }
     }
 
-    if (this.parent != null) {
+    if (this.parent) {
       const parent = cell.getParent();
       geo = geo.clone();
 
-      if (parent != null && parent !== this.parent) {
+      if (parent && parent !== this.parent) {
         const parentOffset = this.getParentOffset(parent);
         geo.x += parentOffset.x;
         geo.y += parentOffset.y;

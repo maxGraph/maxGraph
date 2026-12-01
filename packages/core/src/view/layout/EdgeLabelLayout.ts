@@ -62,7 +62,7 @@ class EdgeLabelLayout extends GraphLayout {
       const cell = parent.getChildAt(i);
       const state = view.getState(cell);
 
-      if (state != null) {
+      if (state) {
         if (!this.isVertexIgnored(cell)) {
           vertices.push(state);
         } else if (!this.isEdgeIgnored(cell)) {
@@ -85,9 +85,9 @@ class EdgeLabelLayout extends GraphLayout {
     // overlap
     this.graph.batchUpdate(() => {
       for (const edge of e) {
-        if (edge != null && edge.text != null && edge.text.boundingBox != null) {
+        if (edge?.text?.boundingBox) {
           for (const vertex of v) {
-            if (vertex != null) {
+            if (vertex) {
               this.avoid(edge, vertex);
             }
           }
@@ -122,10 +122,10 @@ class EdgeLabelLayout extends GraphLayout {
 
       let g = edge.cell.getGeometry();
 
-      if (g != null) {
+      if (g) {
         g = g.clone();
 
-        if (g.offset != null) {
+        if (g.offset) {
           g.offset.x += dx;
           g.offset.y += dy;
         } else {
