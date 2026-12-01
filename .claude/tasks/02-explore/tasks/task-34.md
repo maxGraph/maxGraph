@@ -18,6 +18,7 @@ Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs")
 
 ## Success Criteria
 - Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
+- Every uncovered site that is not a mechanical rewrite (`isNullish`, `!!x`, hand edits) has a characterization test, committed before the rewrite and passing before and after it (step 2 of the procedure).
 - No new `strict-boolean-expressions` finding on a falsy-capable type: `../scan-delta.py` on the scans before and after (`../nullish-scan.eslint.config.mjs`); the `conditionErrorOther` it lists are looked at.
 - `eqeqeq` enabled for the folder in `eslint.config.mjs`.
 - Core tests, `test-check`, lint and core build pass (through the `build-runner` agent).
