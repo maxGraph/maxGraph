@@ -22,6 +22,7 @@ import GraphHierarchyModel from './GraphHierarchyModel.js';
 import HierarchicalLayoutStage from './HierarchicalLayoutStage.js';
 import MedianCellSorter from '../util/MedianCellSorter.js';
 import SwimlaneLayout from '../SwimlaneLayout.js';
+import { isNullish } from '../../../internal/utils.js';
 
 /**
  * Sets the horizontal locations of node and edge dummy nodes on each layer.
@@ -453,7 +454,7 @@ class MedianHybridCrossingReduction extends HierarchicalLayoutStage {
 
       const nextRankValue = downwardSweep ? rankValue + 1 : rankValue - 1;
 
-      if (nextLevelConnectedCells != null && nextLevelConnectedCells.length !== 0) {
+      if (nextLevelConnectedCells && nextLevelConnectedCells.length !== 0) {
         sorterEntry.medianValue = this.medianValue(
           nextLevelConnectedCells,
           nextRankValue
@@ -471,7 +472,7 @@ class MedianHybridCrossingReduction extends HierarchicalLayoutStage {
     // Set the new position of each node within the rank using
     // its temp variable
     for (let i = 0; i < numCellsForRank; i += 1) {
-      if (reservedPositions[i] == null) {
+      if (isNullish(reservedPositions[i])) {
         const cell = <GraphAbstractHierarchyCell>(
           (<MedianCellSorter>medianValues.shift()).cell
         );

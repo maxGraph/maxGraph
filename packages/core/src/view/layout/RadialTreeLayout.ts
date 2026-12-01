@@ -156,7 +156,7 @@ class RadialTreeLayout extends CompactTreeLayout {
     // Calculate the bounds of the involved vertices directly from the values set in the compact tree
     for (const vertex in this.visited) {
       const vertexBounds = this.getVertexBounds(this.visited[vertex]);
-      bounds = bounds != null ? bounds : vertexBounds.clone();
+      bounds = bounds ? bounds : vertexBounds.clone();
       bounds.add(vertexBounds);
     }
 
@@ -204,7 +204,7 @@ class RadialTreeLayout extends CompactTreeLayout {
         let counter = 0;
         let totalTheta = 0;
 
-        while (child != null) {
+        while (child) {
           totalTheta += <number>child.theta;
           counter++;
           child = child.next;
@@ -250,7 +250,7 @@ class RadialTreeLayout extends CompactTreeLayout {
    * @param rowNum   Integer indicating which row is being processed.
    */
   calcRowDims(row: _mxCompactTreeLayoutNode[], rowNum: number): void {
-    if (row == null || row.length === 0) {
+    if (!row || row.length === 0) {
       return;
     }
 
@@ -264,9 +264,9 @@ class RadialTreeLayout extends CompactTreeLayout {
     let rowHasChildren = false;
 
     for (const node of row) {
-      let child = node != null ? node.child : null;
+      let child = node ? node.child : null;
 
-      while (child != null) {
+      while (child) {
         const { cell } = child;
         const vertexBounds = this.getVertexBounds(<Cell>cell);
 
@@ -285,7 +285,7 @@ class RadialTreeLayout extends CompactTreeLayout {
         );
         this.rowRadi[rowNum] = vertexBounds.y - this.getVertexBounds(<Cell>this.root).y;
 
-        if (child.child != null) {
+        if (child.child) {
           rowHasChildren = true;
         }
 

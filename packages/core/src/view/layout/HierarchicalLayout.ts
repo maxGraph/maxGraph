@@ -27,6 +27,7 @@ import CoordinateAssignment from './hierarchical/CoordinateAssignment.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
 import { HierarchicalGraphLayoutTraverseArgs } from './types.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * A hierarchical layout algorithm.
@@ -183,7 +184,7 @@ class HierarchicalLayout extends GraphLayout {
     this.edgeSourceTermCache = new Map();
     this.edgesTargetTermCache = new Map();
 
-    if (roots != null && !(roots instanceof Array)) {
+    if (roots && !(roots instanceof Array)) {
       roots = [roots];
     }
 
@@ -194,7 +195,7 @@ class HierarchicalLayout extends GraphLayout {
     // If just the parent is set use it's immediate
     // children as the initial set
 
-    if (roots == null && parent == null) {
+    if (!roots && !parent) {
       // TODO indicate the problem
       return;
     }
@@ -205,20 +206,20 @@ class HierarchicalLayout extends GraphLayout {
 
     if (
       parent !== this.graph.getDataModel().root &&
-      parent.isVertex() != null &&
+      !isNullish(parent.isVertex()) &&
       this.maintainParentLocation
     ) {
       const geo = parent.getGeometry();
 
-      if (geo != null) {
+      if (geo) {
         this.parentX = geo.x;
         this.parentY = geo.y;
       }
     }
 
-    if (roots != null) {
+    if (roots) {
       this.roots = roots.filter(
-        (root) => (parent != null ? parent.isAncestor(root) : true) && root.isVertex()
+        (root) => (parent ? parent.isAncestor(root) : true) && root.isVertex()
       );
     }
 
@@ -231,10 +232,10 @@ class HierarchicalLayout extends GraphLayout {
       }
 
       // Maintaining parent location
-      if (this.parentX != null && this.parentY != null) {
+      if (!isNullish(this.parentX) && !isNullish(this.parentY)) {
         let geo = parent.getGeometry();
 
-        if (geo != null) {
+        if (geo) {
           geo = geo.clone();
           geo.x = this.parentX;
           geo.y = this.parentY;
@@ -257,7 +258,7 @@ class HierarchicalLayout extends GraphLayout {
   findRoots(parent: Cell, vertices: Cell[]): Cell[] {
     const roots = [];
 
-    if (parent != null && vertices != null) {
+    if (parent && vertices) {
       const { model } = this.graph;
       let best = null;
       let maxDiff = -100000;
@@ -293,7 +294,7 @@ class HierarchicalLayout extends GraphLayout {
         }
       }
 
-      if (roots.length === 0 && best != null) {
+      if (roots.length === 0 && best) {
         roots.push(best);
       }
     }
@@ -339,10 +340,10 @@ class HierarchicalLayout extends GraphLayout {
         source === target ||
         (source !== target &&
           ((target === cell &&
-            (this.parent == null ||
+            (!this.parent ||
               this.isAncestor(this.parent, source, this.traverseAncestors))) ||
             (source === cell &&
-              (this.parent == null ||
+              (!this.parent ||
                 this.isAncestor(this.parent, target, this.traverseAncestors)))))
       ) {
         result.push(edge);
@@ -369,19 +370,17 @@ class HierarchicalLayout extends GraphLayout {
 
     const state = this.graph.view.getState(edge);
 
-    let terminal =
-      state != null
+    let terminal = state
+      ? state.getVisibleTerminal(source)
+      : this.graph.view.getVisibleTerminal(edge, source);
+
+    if (!terminal) {
+      terminal = state
         ? state.getVisibleTerminal(source)
         : this.graph.view.getVisibleTerminal(edge, source);
-
-    if (terminal == null) {
-      terminal =
-        state != null
-          ? state.getVisibleTerminal(source)
-          : this.graph.view.getVisibleTerminal(edge, source);
     }
 
-    if (terminal != null) {
+    if (terminal) {
       if (this.isPort(terminal)) {
         terminal = <Cell>terminal.getParent();
       }
@@ -401,7 +400,7 @@ class HierarchicalLayout extends GraphLayout {
     const hierarchyVertices = [];
     const allVertexSet: { [key: string]: Cell } = {};
 
-    if (this.roots == null && parent != null) {
+    if (!this.roots && !isNullish(parent)) {
       const filledVertexSet = Object();
       this.filterDescendants(parent, filledVertexSet);
 
@@ -410,7 +409,7 @@ class HierarchicalLayout extends GraphLayout {
 
       // Poor man's isSetEmpty
       for (const key in filledVertexSet) {
-        if (filledVertexSet[key] != null) {
+        if (!isNullish(filledVertexSet[key])) {
           filledVertexSetEmpty = false;
           break;
         }
@@ -448,7 +447,7 @@ class HierarchicalLayout extends GraphLayout {
 
         // Poor man's isSetEmpty
         for (const key in filledVertexSet) {
-          if (filledVertexSet[key] != null) {
+          if (!isNullish(filledVertexSet[key])) {
             filledVertexSetEmpty = false;
             break;
           }
@@ -540,7 +539,7 @@ class HierarchicalLayout extends GraphLayout {
    * @param cell <Cell> that represents the port.
    */
   isPort(cell: Cell): boolean {
-    if (cell != null && cell.geometry != null) {
+    if (cell && cell.geometry) {
       return cell.geometry.relative;
     }
     return false;
@@ -555,7 +554,7 @@ class HierarchicalLayout extends GraphLayout {
    * directed -
    */
   getEdgesBetween(source: Cell, target: Cell, directed: boolean): Cell[] {
-    directed = directed != null ? directed : false;
+    directed = !isNullish(directed) ? directed : false;
     const edges = this.getEdges(source);
     const result = [];
 
@@ -597,17 +596,17 @@ class HierarchicalLayout extends GraphLayout {
     hierarchyVertices,
     filledVertexSet,
   }: HierarchicalGraphLayoutTraverseArgs) {
-    if (vertex != null && allVertices != null) {
+    if (vertex && allVertices) {
       // Has this vertex been seen before in any traversal
       // And if the filled vertex set is populated, only
       // process vertices in that it contains
       const vertexID = <string>ObjectIdentity.get(vertex);
 
       if (
-        allVertices[vertexID] == null &&
-        (filledVertexSet == null ? true : filledVertexSet[vertexID] != null)
+        !allVertices[vertexID] &&
+        (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
-        if (currentComp[vertexID] == null) {
+        if (!currentComp[vertexID]) {
           currentComp[vertexID] = vertex;
         }
         if (allVertices[vertexID] == null) {
@@ -666,7 +665,7 @@ class HierarchicalLayout extends GraphLayout {
             }
           }
         }
-      } else if (currentComp[vertexID] == null) {
+      } else if (!currentComp[vertexID]) {
         // We've seen this vertex before, but not in the current component
         // This component and the one it's in need to be merged
 
@@ -674,7 +673,7 @@ class HierarchicalLayout extends GraphLayout {
           const comp = hierarchyVertices[i];
 
           // @ts-expect-error
-          if (comp[vertexID] != null) {
+          if (!isNullish(comp[vertexID])) {
             for (const key in comp) {
               // @ts-expect-error
               currentComp[key] = comp[key];

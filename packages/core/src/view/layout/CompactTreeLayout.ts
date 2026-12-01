@@ -25,6 +25,7 @@ import WeightedCellSorter from './util/WeightedCellSorter.js';
 import type Cell from '../cell/Cell.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import { findTreeRoots } from '../../util/treeTraversal.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * @category Layout
@@ -259,7 +260,7 @@ export class CompactTreeLayout extends GraphLayout {
     this.parent = parent;
     const model = this.graph.getDataModel();
 
-    if (root == null) {
+    if (!root) {
       // Takes the parent as the root if it has outgoing edges
       if (
         this.graph.getEdges(parent, parent.getParent(), this.invert, !this.invert, false)
@@ -289,7 +290,7 @@ export class CompactTreeLayout extends GraphLayout {
       this.root = root;
     }
 
-    if (this.root != null) {
+    if (this.root) {
       if (this.resizeParent) {
         this.parentsChanged = {};
       } else {
@@ -302,12 +303,12 @@ export class CompactTreeLayout extends GraphLayout {
 
       if (
         parent !== this.root &&
-        parent.isVertex() != null &&
+        !isNullish(parent.isVertex()) &&
         this.maintainParentLocation
       ) {
         const geo = parent.getGeometry();
 
-        if (geo != null) {
+        if (geo) {
           this.parentX = geo.x;
           this.parentY = geo.y;
         }
@@ -325,7 +326,7 @@ export class CompactTreeLayout extends GraphLayout {
           this.setCellHeights(this.node, 0);
         }
 
-        if (this.node != null) {
+        if (this.node) {
           this.layout(this.node);
           let x0 = this.graph.gridSize;
           let y0 = x0;
@@ -333,7 +334,7 @@ export class CompactTreeLayout extends GraphLayout {
           if (!this.moveTree) {
             const g = this.getVertexBounds(this.root);
 
-            if (g != null) {
+            if (g) {
               x0 = g.x;
               y0 = g.y;
             }
@@ -347,7 +348,7 @@ export class CompactTreeLayout extends GraphLayout {
             bounds = this.verticalLayout(this.node, null, x0, y0);
           }
 
-          if (bounds != null) {
+          if (bounds) {
             let dx = 0;
             let dy = 0;
 
@@ -374,10 +375,10 @@ export class CompactTreeLayout extends GraphLayout {
           }
 
           // Maintaining parent location
-          if (this.parentX != null && this.parentY != null) {
+          if (!isNullish(this.parentX) && !isNullish(this.parentY)) {
             let geo = parent.getGeometry();
 
-            if (geo != null) {
+            if (geo) {
               geo = geo.clone();
               geo.x = this.parentX;
               geo.y = this.parentY;
@@ -401,7 +402,7 @@ export class CompactTreeLayout extends GraphLayout {
 
     let { child } = node;
 
-    while (child != null) {
+    while (!isNullish(child)) {
       this.moveNode(child, dx, dy);
       child = child.next;
     }
@@ -417,7 +418,7 @@ export class CompactTreeLayout extends GraphLayout {
       const end1 = <Cell>e1.getTerminal(e1.getTerminal(false) == source);
       let p1 = lookup.get(end1);
 
-      if (p1 == null) {
+      if (!p1) {
         p1 = CellPath.create(end1).split(CellPath.PATH_SEPARATOR);
         lookup.set(end1, p1);
       }
@@ -425,7 +426,7 @@ export class CompactTreeLayout extends GraphLayout {
       const end2 = <Cell>e2.getTerminal(e2.getTerminal(false) === source);
       let p2 = lookup.get(end2);
 
-      if (p2 == null) {
+      if (!p2) {
         p2 = CellPath.create(end2).split(CellPath.PATH_SEPARATOR);
         lookup.set(end2, p2);
       }
@@ -440,12 +441,12 @@ export class CompactTreeLayout extends GraphLayout {
    */
   findRankHeights(node: any, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
-    if (maxRankHeight[rank] == null || maxRankHeight[rank] < node.height) {
+    if (!maxRankHeight[rank] || maxRankHeight[rank] < node.height) {
       maxRankHeight[rank] = node.height;
     }
 
     let { child } = node;
-    while (child != null) {
+    while (!isNullish(child)) {
       this.findRankHeights(child, rank + 1);
       child = child.next;
     }
@@ -457,12 +458,12 @@ export class CompactTreeLayout extends GraphLayout {
    */
   setCellHeights(node: any, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
-    if (maxRankHeight[rank] != null && maxRankHeight[rank] > node.height) {
+    if (maxRankHeight[rank] && maxRankHeight[rank] > node.height) {
       node.height = maxRankHeight[rank];
     }
 
     let { child } = node;
-    while (child != null) {
+    while (!isNullish(child)) {
       this.setCellHeights(child, rank + 1);
       child = child.next;
     }
@@ -477,7 +478,7 @@ export class CompactTreeLayout extends GraphLayout {
     const id = CellPath.create(cell);
     let node = null;
 
-    if (cell != null && this.visited[id] == null && !this.isVertexIgnored(cell)) {
+    if (cell && !this.visited[id] && !this.isVertexIgnored(cell)) {
       this.visited[id] = cell;
       node = this.createNode(cell);
 
@@ -511,14 +512,13 @@ export class CompactTreeLayout extends GraphLayout {
 
           // Checks if terminal in same swimlane
           const state = view.getState(edge);
-          const target =
-            state != null
-              ? <Cell>state.getVisibleTerminal(this.invert)
-              : <Cell>view.getVisibleTerminal(edge, this.invert);
+          const target = state
+            ? <Cell>state.getVisibleTerminal(this.invert)
+            : <Cell>view.getVisibleTerminal(edge, this.invert);
           const tmp = this.dfs(target, parent);
 
-          if (tmp != null && target.getGeometry() != null) {
-            if (prev == null) {
+          if (tmp && target.getGeometry()) {
+            if (!prev) {
               node.child = tmp;
             } else {
               prev.next = tmp;
@@ -539,12 +539,12 @@ export class CompactTreeLayout extends GraphLayout {
   layout(node: any): void {
     let { child } = node;
 
-    while (child != null) {
+    while (!isNullish(child)) {
       this.layout(child);
       child = child.next;
     }
 
-    if (node.child != null) {
+    if (!isNullish(node.child)) {
       this.attachParent(node, this.join(node));
     } else {
       this.layoutLeaf(node);
@@ -566,12 +566,12 @@ export class CompactTreeLayout extends GraphLayout {
     bounds = this.apply(node, bounds);
     const { child } = node;
 
-    if (child != null) {
+    if (!isNullish(child)) {
       bounds = this.horizontalLayout(child, node.x, node.y, bounds);
       let siblingOffset = node.y + child.offsetY;
       let s = child.next;
 
-      while (s != null) {
+      while (!isNullish(s)) {
         bounds = this.horizontalLayout(s, node.x + child.offsetX, siblingOffset, bounds);
         siblingOffset += s.offsetY;
         s = s.next;
@@ -596,12 +596,12 @@ export class CompactTreeLayout extends GraphLayout {
     bounds = this.apply(node, bounds);
     const { child } = node;
 
-    if (child != null) {
+    if (child) {
       bounds = this.verticalLayout(child, node, <number>node.x, <number>node.y, bounds);
       let siblingOffset = <number>node.x + <number>child.offsetY;
       let s = child.next;
 
-      while (s != null) {
+      while (s) {
         bounds = this.verticalLayout(
           s,
           node,
@@ -671,7 +671,7 @@ export class CompactTreeLayout extends GraphLayout {
     let sum = h;
     child = child.next;
 
-    while (child != null) {
+    while (!isNullish(child)) {
       const d = this.merge(node.contour, child.contour);
       child.offsetY = d + h;
       child.offsetX = 0;
@@ -695,7 +695,7 @@ export class CompactTreeLayout extends GraphLayout {
     let upper = p1.lowerHead;
     let lower = p2.upperHead;
 
-    while (lower != null && upper != null) {
+    while (!isNullish(lower) && !isNullish(upper)) {
       const d = this.offset(x, y, lower.dx, lower.dy, upper.dx, upper.dy);
       y += d;
       total += d;
@@ -711,14 +711,14 @@ export class CompactTreeLayout extends GraphLayout {
       }
     }
 
-    if (lower != null) {
+    if (!isNullish(lower)) {
       const b = this.bridge(p1.upperTail, 0, 0, lower, x, y);
-      p1.upperTail = b.next != null ? p2.upperTail : b;
+      p1.upperTail = b.next ? p2.upperTail : b;
       p1.lowerTail = p2.lowerTail;
     } else {
       const b = this.bridge(p2.lowerTail, x, y, upper, 0, 0);
 
-      if (b.next == null) {
+      if (!b.next) {
         p1.lowerTail = b;
       }
     }
@@ -806,7 +806,7 @@ export class CompactTreeLayout extends GraphLayout {
 
     const geo = this.getVertexBounds(cell);
 
-    if (geo != null) {
+    if (geo) {
       if (this.isHorizontal()) {
         node.width = geo.height;
         node.height = geo.width;
@@ -834,7 +834,7 @@ export class CompactTreeLayout extends GraphLayout {
     const cell = <Cell>node.cell;
     let g: Rectangle = <Rectangle>cell.getGeometry();
 
-    if (cell != null && g != null) {
+    if (cell && g) {
       if (this.isVertexMovable(cell)) {
         g = <Rectangle>this.setVertexLocation(cell, <number>node.x, <number>node.y);
 
@@ -844,13 +844,13 @@ export class CompactTreeLayout extends GraphLayout {
 
           // Implements set semantic
           const parentsChanged = <{ [id: string]: Cell }>this.parentsChanged;
-          if (parentsChanged[id] == null) {
+          if (!parentsChanged[id]) {
             parentsChanged[id] = parent;
           }
         }
       }
 
-      if (bounds == null) {
+      if (!bounds) {
         bounds = new Rectangle(g.x, g.y, g.width, g.height);
       } else {
         bounds = new Rectangle(
@@ -906,7 +906,7 @@ export class CompactTreeLayout extends GraphLayout {
     this.processNodeOutgoing(node);
     let { child } = node;
 
-    while (child != null) {
+    while (child) {
       this.localEdgeProcessing(child);
       child = child.next;
     }
@@ -922,7 +922,7 @@ export class CompactTreeLayout extends GraphLayout {
     let childCount = 0;
     const sortedCells: WeightedCellSorter[] = [];
 
-    while (child != null) {
+    while (child) {
       childCount++;
 
       let sortingCriterion;

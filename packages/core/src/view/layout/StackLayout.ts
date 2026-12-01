@@ -21,6 +21,7 @@ import { DEFAULT_STARTSIZE } from '../../util/Constants.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
 import Geometry from '../geometry/Geometry.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * Extends {@link GraphLayout} to create a horizontal or vertical stack of the child vertices.
@@ -45,11 +46,11 @@ class StackLayout extends GraphLayout {
     border: number | null = null
   ) {
     super(graph);
-    this.horizontal = horizontal != null ? horizontal : true;
-    this.spacing = spacing != null ? spacing : 0;
-    this.x0 = x0 != null ? x0 : 0;
-    this.y0 = y0 != null ? y0 : 0;
-    this.border = border != null ? border : 0;
+    this.horizontal = !isNullish(horizontal) ? horizontal : true;
+    this.spacing = !isNullish(spacing) ? spacing : 0;
+    this.x0 = !isNullish(x0) ? x0 : 0;
+    this.y0 = !isNullish(y0) ? y0 : 0;
+    this.border = !isNullish(border) ? border : 0;
   }
 
   /**
@@ -157,7 +158,7 @@ class StackLayout extends GraphLayout {
     const parent = cell.getParent();
     const horizontal = this.isHorizontal();
 
-    if (cell != null && parent != null) {
+    if (cell && parent) {
       let i: number;
       let last = 0;
       // Keep it outside the loop to have a single call to getChildCount for performance reasons.
@@ -167,7 +168,7 @@ class StackLayout extends GraphLayout {
       let value = horizontal ? x : y;
       const pstate = this.graph.getView().getState(parent);
 
-      if (pstate != null) {
+      if (pstate) {
         value -= horizontal ? pstate.x : pstate.y;
       }
 
@@ -179,7 +180,7 @@ class StackLayout extends GraphLayout {
         if (child !== cell) {
           const bounds = child.getGeometry();
 
-          if (bounds != null) {
+          if (bounds) {
             const tmp = horizontal
               ? bounds.x + bounds.width / 2
               : bounds.y + bounds.height / 2;
@@ -212,9 +213,8 @@ class StackLayout extends GraphLayout {
     // geometry or the current root of the view in which case the size
     // of the graph's container will be used.
     if (
-      this.graph.container != null &&
-      ((pgeo == null && model.isLayer(parent)) ||
-        parent === this.graph.getView().currentRoot)
+      this.graph.container &&
+      ((!pgeo && model.isLayer(parent)) || parent === this.graph.getView().currentRoot)
     ) {
       const width = this.graph.container.offsetWidth - 1;
       const height = this.graph.container.offsetHeight - 1;
@@ -267,7 +267,7 @@ class StackLayout extends GraphLayout {
    * Snaps the given value to the grid size.
    */
   snap(value: number): number {
-    if (this.gridSize != null && this.gridSize > 0) {
+    if (!isNullish(this.gridSize) && this.gridSize > 0) {
       value = Math.max(value, this.gridSize);
 
       if (value / this.gridSize > 1) {
@@ -282,13 +282,13 @@ class StackLayout extends GraphLayout {
    * Implements mxGraphLayout.execute.
    */
   override execute(parent: Cell): void {
-    if (parent != null) {
+    if (parent) {
       const pgeo = this.getParentSize(parent);
       const horizontal = this.isHorizontal();
       const model = this.graph.getDataModel();
       let fillValue = null;
 
-      if (pgeo != null) {
+      if (pgeo) {
         fillValue = horizontal
           ? pgeo.height - this.marginTop - this.marginBottom
           : pgeo.width - this.marginLeft - this.marginRight;
@@ -305,7 +305,7 @@ class StackLayout extends GraphLayout {
         let start = style.startSize ?? DEFAULT_STARTSIZE;
         const horz = style.horizontal ?? true;
 
-        if (pgeo != null) {
+        if (pgeo) {
           if (horz) {
             start = Math.min(start, pgeo.height);
           } else {
@@ -313,7 +313,7 @@ class StackLayout extends GraphLayout {
           }
         }
 
-        if (horizontal === horz && fillValue != null) {
+        if (horizontal === horz && !isNullish(fillValue)) {
           fillValue -= start;
         }
 
@@ -335,10 +335,10 @@ class StackLayout extends GraphLayout {
         for (const child of cells) {
           let geo = child.getGeometry();
 
-          if (geo != null) {
+          if (geo) {
             geo = geo.clone();
 
-            if (this.wrap != null && last != null) {
+            if (!isNullish(this.wrap) && last) {
               if (
                 (horizontal &&
                   last.x + last.width + geo.width + 2 * this.spacing > this.wrap) ||
@@ -365,7 +365,7 @@ class StackLayout extends GraphLayout {
               sw = childStyle.strokeWidth ?? 1;
             }
 
-            if (last != null) {
+            if (last) {
               const temp = lastValue + this.spacing + Math.floor(sw / 2);
 
               if (horizontal) {
@@ -399,7 +399,7 @@ class StackLayout extends GraphLayout {
               geo.x = x0;
             }
 
-            if (this.fill && fillValue != null) {
+            if (this.fill && !isNullish(fillValue)) {
               if (horizontal) {
                 geo.height = fillValue;
               } else {
@@ -425,9 +425,9 @@ class StackLayout extends GraphLayout {
           }
         }
 
-        if (this.resizeParent && pgeo != null && last != null && !parent.isCollapsed()) {
+        if (this.resizeParent && pgeo && last && !parent.isCollapsed()) {
           this.updateParentGeometry(parent, pgeo, last);
-        } else if (this.resizeLast && pgeo != null && last != null && lastChild != null) {
+        } else if (this.resizeLast && pgeo && last && lastChild) {
           if (horizontal) {
             last.width =
               pgeo.width - last.x - this.spacing - this.marginRight - this.marginLeft;
@@ -453,7 +453,7 @@ class StackLayout extends GraphLayout {
     const geo2 = child.getGeometry();
 
     if (
-      geo2 == null ||
+      !geo2 ||
       geo.x !== geo2.x ||
       geo.y !== geo2.y ||
       geo.width !== geo2.width ||

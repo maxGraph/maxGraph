@@ -22,6 +22,7 @@ import CellPath from '../../cell/CellPath.js';
 import Cell from '../../cell/Cell.js';
 import { clone } from '../../../util/cloneUtils.js';
 import SwimlaneLayout from '../SwimlaneLayout.js';
+import { isNullish } from '../../../internal/utils.js';
 
 /**
  * Internal model of a hierarchical graph. This model stores nodes and edges
@@ -61,7 +62,7 @@ class SwimlaneModel {
     this.maxRank = 0;
     const internalVertices: GraphHierarchyNode[] = [];
 
-    if (vertices == null) {
+    if (!vertices) {
       vertices = graph.getChildVertices(parent);
     }
 
@@ -81,7 +82,7 @@ class SwimlaneModel {
 
         // Only need to process the first real edge, since
         // all the edges connect to the same other vertex
-        if (realEdges != null && realEdges.length > 0) {
+        if (realEdges && realEdges.length > 0) {
           const realEdge = realEdges[0];
           let targetCell = <Cell>layout.getVisibleTerminal(realEdge, false);
           let internalTargetCell = <GraphHierarchyNode>this.vertexMapper.get(targetCell);
@@ -96,7 +97,7 @@ class SwimlaneModel {
             internalTargetCell = <GraphHierarchyNode>this.vertexMapper.get(targetCell);
           }
 
-          if (internalTargetCell != null && internalVertices[i] !== internalTargetCell) {
+          if (internalTargetCell && internalVertices[i] !== internalTargetCell) {
             internalEdge.target = internalTargetCell;
 
             if (internalTargetCell.connectsAsTarget.length == 0) {
@@ -228,7 +229,7 @@ class SwimlaneModel {
           const directedEdges = layout.getEdgesBetween(vertices[i], cell, true);
 
           if (
-            undirectedEdges != null &&
+            undirectedEdges &&
             undirectedEdges.length > 0 &&
             !this.edgeMapper.has(undirectedEdges[0]) &&
             directedEdges.length * 2 >= undirectedEdges.length
@@ -273,12 +274,12 @@ class SwimlaneModel {
     const startNodes: GraphHierarchyNode[] = [];
     const seen = {};
 
-    if (this.roots != null) {
+    if (this.roots) {
       for (const root of this.roots) {
         const internalNode = <GraphHierarchyNode>this.vertexMapper.get(root);
         this.maxChainDfs(null, internalNode, null, seen, 0);
 
-        if (internalNode != null) {
+        if (internalNode) {
           startNodes.push(internalNode);
         }
       }
@@ -345,7 +346,7 @@ class SwimlaneModel {
 
         internalNode.temp[0] = minimumLayer;
 
-        if (edgesToBeMarked != null) {
+        if (edgesToBeMarked) {
           for (const internalEdge of edgesToBeMarked) {
             // Assign unique stamp ( y/m/d/h )
             internalEdge.temp[0] = 5270620;
@@ -432,15 +433,15 @@ class SwimlaneModel {
     seen: { [key: string]: Cell },
     chainCount: number
   ) {
-    if (root != null) {
+    if (root) {
       const rootId = <string>CellPath.create(root.cell);
 
-      if (seen[rootId] == null) {
+      if (!seen[rootId]) {
         seen[rootId] = root;
         const slIndex = <number>root.swimlaneIndex;
         const ranksPerGroup = <{ [key: number]: number }>this.ranksPerGroup;
 
-        if (ranksPerGroup[slIndex] == null || ranksPerGroup[slIndex] < chainCount) {
+        if (isNullish(ranksPerGroup[slIndex]) || ranksPerGroup[slIndex] < chainCount) {
           ranksPerGroup[slIndex] = chainCount;
         }
 
@@ -487,7 +488,7 @@ class SwimlaneModel {
     // crossings for a standard tree.
     let rootsArray: GraphHierarchyNode[] | null = null;
 
-    if (this.roots != null) {
+    if (this.roots) {
       const oldRootsArray = this.roots;
       rootsArray = [];
 
@@ -515,7 +516,7 @@ class SwimlaneModel {
           node.temp[0] = rankList[node.maxRank].length - 1;
         }
 
-        if (parent != null && edge != null) {
+        if (parent && edge) {
           const parentToCellRankDifference = parent.maxRank - node.maxRank;
 
           if (parentToCellRankDifference > 1) {
@@ -555,12 +556,12 @@ class SwimlaneModel {
     seenNodes: { [key: string]: Cell } | null
   ) {
     // Run dfs through on all roots
-    if (dfsRoots != null) {
+    if (dfsRoots) {
       for (let i = 0; i < dfsRoots.length; i += 1) {
         const internalNode = dfsRoots[i];
 
-        if (internalNode != null) {
-          if (seenNodes == null) {
+        if (internalNode) {
+          if (!seenNodes) {
             seenNodes = {};
           }
 
@@ -609,10 +610,10 @@ class SwimlaneModel {
     seen: { [key: string]: Cell },
     layer: number
   ) {
-    if (root != null) {
+    if (root) {
       const rootId = <string>root.id;
 
-      if (seen[rootId] == null) {
+      if (!seen[rootId]) {
         seen[rootId] = root;
         visitor(parent, root, connectingEdge, layer, 0);
 
@@ -679,14 +680,14 @@ class SwimlaneModel {
     // through each run of the dfs algorithm (therefore the dfs is not
     // thread safe). The hash code of each node is set if not already set,
     // or if the first int does not match that of the current run.
-    if (root != null) {
-      if (parent != null) {
+    if (root) {
+      if (parent) {
         // Form this nodes hash code if necessary, that is, if the
         // hashCode variable has not been initialized or if the
         // start of the parent hash code does not equal the start of
         // this nodes hash code, indicating the code was set on a
         // previous run of this dfs.
-        if (root.hashCode == null || root.hashCode[0] !== parent.hashCode[0]) {
+        if (isNullish(root.hashCode) || root.hashCode[0] !== parent.hashCode[0]) {
           const hashCodeLength = parent.hashCode.length + 1;
           root.hashCode = parent.hashCode.slice();
           root.hashCode[hashCodeLength - 1] = childHash;
@@ -695,7 +696,7 @@ class SwimlaneModel {
 
       const rootId = <string>root.id;
 
-      if (seen[rootId] == null) {
+      if (!seen[rootId]) {
         seen[rootId] = root;
         visitor(parent, root, connectingEdge, layer, 0);
 
