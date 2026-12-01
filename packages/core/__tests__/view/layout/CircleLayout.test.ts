@@ -20,12 +20,13 @@ import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
 
 describe('execute', () => {
-  test('places the vertices on a circle starting from their top left corner', () => {
+  test('places the vertices on a circle starting from their top left corner, 0 included', () => {
     const graph = createGraphWithoutContainer();
     const vertices = insertCells(graph, 'abc', []);
+    // the smallest x and y are 0, on a vertex that is neither the first nor the last one
     const positions: Record<string, [number, number]> = {
       a: [50, 70],
-      b: [30, 90],
+      b: [0, 0],
       c: [80, 40],
     };
     for (const [value, [x, y]] of Object.entries(positions)) {
@@ -37,6 +38,6 @@ describe('execute', () => {
       new CircleLayout(graph).execute(graph.getDefaultParent());
     });
 
-    expect(getPositions(graph)).toEqual({ a: [130, 240], b: [217, 90], c: [43, 90] });
+    expect(getPositions(graph)).toEqual({ a: [100, 200], b: [187, 50], c: [13, 50] });
   });
 });

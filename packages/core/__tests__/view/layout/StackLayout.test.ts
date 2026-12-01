@@ -15,9 +15,17 @@ limitations under the License.
 */
 
 import { describe, expect, test } from '@jest/globals';
-import { StackLayout } from '../../../src';
+import { type Cell, StackLayout } from '../../../src';
 import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
+
+const getGeometries = (parent: Cell) =>
+  parent.children.map(({ geometry }) => [
+    geometry!.x,
+    geometry!.y,
+    geometry!.width,
+    geometry!.height,
+  ]);
 
 describe('execute', () => {
   test('stacks every child of the parent', () => {
@@ -46,15 +54,29 @@ describe('execute', () => {
       layout.execute(parent);
     });
 
-    const geometries = parent.children.map(({ geometry }) => [
-      geometry!.x,
-      geometry!.y,
-      geometry!.width,
-      geometry!.height,
-    ]);
-    expect(geometries).toEqual([
+    expect(getGeometries(parent)).toEqual([
       [0, 20, 40, 80],
       [40, 20, 40, 80],
+    ]);
+  });
+
+  test('applies a fill value of 0 when the margins take the whole height', () => {
+    const graph = createGraphWithoutContainer();
+    const parent = graph.insertVertex({ value: 'p', size: [200, 20] });
+    insertCells(graph, 'ab', [], parent);
+    const layout = new StackLayout(graph, true);
+    layout.fill = true;
+    layout.marginTop = 10;
+    layout.marginBottom = 10;
+
+    graph.batchUpdate(() => {
+      layout.execute(parent);
+    });
+
+    // 0 is a size to fill with, not a missing one: the children of height 20 are flattened
+    expect(getGeometries(parent)).toEqual([
+      [0, 10, 40, 0],
+      [40, 10, 40, 0],
     ]);
   });
 });
