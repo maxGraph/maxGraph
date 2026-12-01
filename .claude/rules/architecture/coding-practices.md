@@ -15,8 +15,10 @@ The core package has zero third-party runtime dependencies. NEVER add new runtim
 ## Null/Undefined Checks
 
 Use `isNullish` from `internal/utils.js` when the value can be **falsy without being absent**, that is when its type
-includes `number` or `string`, and when it includes `boolean` and `false` must be distinguished from absence (see the
-boolean case below). There, truthiness silently merges `0`, `''` and `false` into "not set".
+includes `number` or `string`, when it is `any` or `unknown`, and when it includes `boolean` and `false` must be
+distinguished from absence (see the boolean case below). There, truthiness silently merges `0`, `''` and `false` into
+"not set". `any` and `unknown` count as falsy-capable: nothing tells what they hold, a value read from a style, a user
+object or an XML attribute can be `0` or `''`.
 
 ```typescript
 import { isNullish } from '../internal/utils.js';
@@ -52,6 +54,33 @@ if (!isNullish(orthogonal)) {
 return EdgeStyleRegistry.isOrthogonal(this.view.getEdgeStyle(edge));
 ```
 
+A style property documented `@default true` is the most frequent trap: truthiness reads it as `false` when unset.
+`foldable`, `editable` and `entryPerimeter` were fixed for that reason, and `pointerEvents` and `anchorPointDirection`
+still had it after the migration. Read such a property with its default.
+
+```typescript
+if (style.anchorPointDirection ?? true) { ... }   // Good, unset means the documented default
+if (style.anchorPointDirection) { ... }           // Bad, unset behaves as false
+```
+
+### `||` defaults are not nullish defaults
+
+`x || d` replaces every falsy value, `x ?? d` only `null` and `undefined`. Use `??` in new code. In existing code,
+switching one to the other changes the behaviour for `0`, `''` and `false`, so it is a behaviour change to decide and
+test, never part of a mechanical cleanup. Many come from mxGraph as is (`from || 100` in `Effects`, `rows || 2` in
+`MaxForm`); `x || 0` and `x ?? 0` agree for every number except `NaN`, which `||` replaces and `??` keeps, and `-0`,
+which `||` turns into `0`.
+
+### When null and undefined must stay distinct
+
+A few places give `null` and `undefined` different meanings on purpose. Keep the strict comparison there, with a
+comment saying why:
+
+- `Stylesheet.getCellStyle` merges a cell style key only when it is `!== undefined`: a `null` value overrides the
+  stylesheet default, an absent one does not.
+- `setStyleFlag` in `util/styleUtils.ts` treats an `undefined` value as a third state.
+- Feature detection on browser objects (`evt.mozInputSource !== undefined`) is not a nullish check.
+
 Why the helper rather than the built-in operators, once a nullish check is needed:
 
 - `=== null` and `=== undefined` each cover only half of nullish, so they silently drift when a signature later widens
@@ -59,6 +88,10 @@ Why the helper rather than the built-in operators, once a nullish check is neede
 - `isNullish` is a type guard (`v is null | undefined`), so `!isNullish(x)` narrows `x` for the compiler. Hand-written
   comparisons narrow too, but only when written exactly right.
 - One spelling removes the "is this `!=` deliberate or a typo?" question.
+
+No linter enforces this yet. `eqeqeq` would catch `== null` and `!= null` without type information;
+`@typescript-eslint/strict-boolean-expressions` would catch the truthiness checks on falsy-capable types, but needs
+type-aware linting.
 
 Exception: keep `?.` and `??` where they apply. They already have nullish semantics and are clearer than an explicit
 check.

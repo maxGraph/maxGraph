@@ -21,7 +21,7 @@ import type Codec from '../Codec.js';
 import { clone } from '../../util/cloneUtils.js';
 import { isNumeric } from '../../util/mathUtils.js';
 import { getTextContent } from '../../util/domUtils.js';
-import { doEval, isElement, log } from '../../internal/utils.js';
+import { doEval, isElement, isNullish, log } from '../../internal/utils.js';
 
 /**
  * Codec for {@link Stylesheet}s.
@@ -175,7 +175,7 @@ export class StylesheetCodec extends ObjectCodec {
                   }
                 }
 
-                if (value) {
+                if (!isNullish(value)) {
                   style[key] = value;
                 }
               } else if (entry.nodeName === 'remove') {
