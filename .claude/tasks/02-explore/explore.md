@@ -92,7 +92,9 @@ npx eslint -c .claude/tasks/02-explore/nullish-scan.eslint.config.mjs --no-inlin
 - `prefer-nullish-coalescing` splits into `||` that could be `??` (119), `x != null ? x : d` ternaries (60) and
   `if (x == null) x = d` assignments (61). The two last kinds are mechanical and behaviour preserving.
 - **The 107 test files were not analysed**: the scan reported a parsing error for each, because the project service
-  does not pick `packages/core/tsconfig.test.json`. To fix in the config if the scan is reused on tests.
+  does not pick `packages/core/tsconfig.test.json`. Fixed by task 1: the tests now have their own block naming that
+  project, 0 fatal error, and the 108 test files give 11 findings (5 `no-unnecessary-condition`, 4 `eqeqeq`, 2
+  `strict-boolean-expressions`). The findings on the sources are unchanged.
 
 ## 3. Risky truthiness checks and where they come from
 
