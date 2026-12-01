@@ -438,7 +438,8 @@ export class CompactTreeLayout extends GraphLayout {
    */
   findRankHeights(node: any, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
-    if (!maxRankHeight[rank] || maxRankHeight[rank] < node.height) {
+    // Holds heights although declared Cell[]: test for nullish, a height can be 0
+    if (isNullish(maxRankHeight[rank]) || maxRankHeight[rank] < node.height) {
       maxRankHeight[rank] = node.height;
     }
 
@@ -455,7 +456,7 @@ export class CompactTreeLayout extends GraphLayout {
    */
   setCellHeights(node: any, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
-    if (maxRankHeight[rank] && maxRankHeight[rank] > node.height) {
+    if (!isNullish(maxRankHeight[rank]) && maxRankHeight[rank] > node.height) {
       node.height = maxRankHeight[rank];
     }
 
