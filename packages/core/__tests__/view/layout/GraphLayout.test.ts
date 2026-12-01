@@ -78,3 +78,27 @@ describe('setOrthogonalEdge', () => {
     }
   );
 });
+
+describe('traverse', () => {
+  test.each([
+    ['follows the edges from source to target by default', undefined, undefined, 'bc'],
+    ['follows the edges in both directions when not directed', false, undefined, 'bac'],
+    ['stops where the visitor returns false', false, 'b', 'b'],
+  ])('%s', (_title, directed, stopAt, expectedVisits) => {
+    const graph = createGraphWithoutContainer();
+    const vertices = insertCells(graph, 'abc', ['ab', 'bc']);
+    const visits: string[] = [];
+
+    new GraphLayout(graph).traverse({
+      vertex: vertices.get('b')!,
+      directed,
+      // returning nothing continues the traversal, as returning true does
+      func: (vertex) => {
+        visits.push(vertex.value);
+        return vertex.value === stopAt ? false : undefined;
+      },
+    });
+
+    expect(visits.join('')).toBe(expectedVisits);
+  });
+});

@@ -30,4 +30,31 @@ describe('execute', () => {
 
     expect(getPositions(graph)).toEqual({ a: [0, 0], b: [40, 0], c: [80, 0] });
   });
+
+  test('fills a swimlane parent without its title area', () => {
+    const graph = createGraphWithoutContainer();
+    const parent = graph.insertVertex({
+      value: 'p',
+      size: [200, 100],
+      style: { shape: 'swimlane', startSize: 20, horizontal: true },
+    });
+    insertCells(graph, 'ab', [], parent);
+    const layout = new StackLayout(graph, true);
+    layout.fill = true;
+
+    graph.batchUpdate(() => {
+      layout.execute(parent);
+    });
+
+    const geometries = parent.children.map(({ geometry }) => [
+      geometry!.x,
+      geometry!.y,
+      geometry!.width,
+      geometry!.height,
+    ]);
+    expect(geometries).toEqual([
+      [0, 20, 40, 80],
+      [40, 20, 40, 80],
+    ]);
+  });
 });

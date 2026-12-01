@@ -37,4 +37,48 @@ describe('execute', () => {
       ad: [[110, 45], [118, 45], [118, 70]],
     });
   });
+
+  test('aligns the tops of each rank when alignRanks is set', () => {
+    const graph = createGraphWithoutContainer();
+    const vertices = insertCells(graph, 'rabcd', ['ra', 'rb', 'ac', 'bd']);
+    vertices.get('a')!.geometry!.height = 60;
+    const layout = new CompactTreeLayout(graph);
+    layout.alignRanks = true;
+
+    graph.batchUpdate(() => {
+      layout.execute(graph.getDefaultParent());
+    });
+
+    // prettier-ignore
+    expect(getPositions(graph)).toEqual({
+      r: [0, 50], a: [70, 0], b: [70, 100], c: [140, 20], d: [140, 100],
+      ra: [[40, 55], [44, 55], [44, 30]],
+      rb: [[40, 65], [48, 65], [48, 110]],
+      ac: [[110, 30], [114, 30], [114, 30]],
+      bd: [[110, 110], [114, 110], [114, 110]],
+    });
+  });
+
+  test.each([
+    [true, [100, 50, 130, 100]],
+    [false, [90, 40, 130, 100]],
+  ])('maintainParentLocation: %s', (maintainParentLocation, expectedParentGeometry) => {
+    const graph = createGraphWithoutContainer();
+    const parent = graph.insertVertex({
+      value: 'p',
+      position: [100, 50],
+      size: [300, 300],
+    });
+    insertCells(graph, 'rab', ['ra', 'rb'], parent);
+    const layout = new CompactTreeLayout(graph);
+    layout.maintainParentLocation = maintainParentLocation;
+
+    graph.batchUpdate(() => {
+      layout.execute(parent);
+    });
+
+    // The parent is resized to its children in both cases, and keeps its position only when asked
+    const { x, y, width, height } = parent.geometry!;
+    expect([x, y, width, height]).toEqual(expectedParentGeometry);
+  });
 });
