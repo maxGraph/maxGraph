@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 import { describe, expect, test } from '@jest/globals';
-import { type CellStyle, type Graph, GraphLayout, Point } from '../../../src';
+import { type Cell, type CellStyle, type Graph, GraphLayout, Point } from '../../../src';
 import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
 
@@ -80,8 +80,8 @@ describe('setOrthogonalEdge', () => {
 });
 
 describe('traverse', () => {
-  test.each([
-    ['follows the edges from source to target by default', undefined, undefined, 'bc'],
+  test.each<[string, boolean | null, string | undefined, string]>([
+    ['follows the edges from source to target by default', null, undefined, 'bc'],
     ['follows the edges in both directions when not directed', false, undefined, 'bac'],
     ['stops where the visitor returns false', false, 'b', 'b'],
   ])('%s', (_title, directed, stopAt, expectedVisits) => {
@@ -93,10 +93,12 @@ describe('traverse', () => {
       vertex: vertices.get('b')!,
       directed,
       // returning nothing continues the traversal, as returning true does
-      func: (vertex) => {
+      func: (vertex: Cell) => {
         visits.push(vertex.value);
         return vertex.value === stopAt ? false : undefined;
       },
+      edge: null,
+      visited: null,
     });
 
     expect(visits.join('')).toBe(expectedVisits);
