@@ -12,7 +12,7 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 ## Task List
 
 - [x] **Task 1**: Make the type-aware scan cover the test files - `task-01.md`
-- [ ] **Task 2**: Write the codemod classification and its dry-run report - `task-02.md`
+- [x] **Task 2**: Write the codemod classification and its dry-run report - `task-02.md`
 - [ ] **Task 3**: Add the rewrite mode to the codemod - `task-03.md` (depends on 2)
 - [x] **Task 4**: Create the umbrella issue of the modernisation - `task-04.md` - done: #1342
 - [x] **Task 5**: Create one issue per bug found (B1 to B5) - `task-05.md` (depends on 4) - done: #1343 to #1347
