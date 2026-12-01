@@ -16,9 +16,14 @@ Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs")
 - Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
 - Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
 
-- Found by the scratch run of task 3: `CompactTreeLayout` tests `parent.isVertex() != null`, always true since
-  `isVertex()` returns a boolean. The codemod keeps the behaviour (`!isNullish(...)`), decide in this PR whether the
-  intent was `parent.isVertex()`.
+- Found by the scratch run of task 3: `CompactTreeLayout.execute` tests `parent.isVertex() != null`, always true since
+  `isVertex()` returns a boolean. Not a regression: mxGraph 4.2.2 has the same test
+  (`model.isVertex(parent) != null`, `javascript/src/js/layout/mxCompactTreeLayout.js:320` of `jgraph/mxgraph` at
+  `ff141aab158417bd866e2dfebd06c61d40773cd2`, where `mxGraphModel.isVertex` returns `cell.isVertex()` or `false`), and
+  draw.io kept it unchanged until it removed the layout from its client in 32.4.1 (`jgraph/drawio` commit
+  `9034053fba80a435e27d68d374bc564b83917ae9`, line 320 of its parent). Decide in this PR: drop the always-true term,
+  which keeps the behaviour, rather than the codemod's `!isNullish(parent.isVertex())`; turning it into
+  `parent.isVertex()` would change a behaviour that has always been this way.
 
 ## Success Criteria
 - Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
