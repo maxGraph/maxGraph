@@ -97,8 +97,11 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 
 - Add `packages/core/tsconfig.test.json` to the project service (for instance with `allowDefaultProject` or by
   listing the test project), so the 107 test files are analysed too.
-- It is the **safety net of every folder PR**: run `strict-boolean-expressions` on the folder before and after. A
-  site wrongly turned into truthiness on a falsy-capable type shows up as a new finding.
+- It is the **safety net of every folder PR**: run `strict-boolean-expressions` on the folder before and after, and
+  compare with `scan-delta.py`. A site wrongly turned into truthiness on a falsy-capable type shows up as a new
+  finding on a number, string, nullable boolean or `any`. The `conditionErrorObject` findings ("object is always
+  truthy") grow by design: they come from `x != null` on operands the types declare non-nullable, about a third of the
+  sites of `view/layout` (93 of 273), and were just as always true before.
 
 ### `.claude/tasks/02-explore/count-null-checks.sh`
 
@@ -233,8 +236,9 @@ Every folder PR follows the same procedure, so it is described once.
    later decision.
 5. Other `==` / `!=` the folder still has against non-null values: turn into `===` / `!==` when both sides have the
    same type, otherwise keep and disable `eqeqeq` on the line with a reason.
-6. Scan after: no new `strict-boolean-expressions` finding compared with the scan before. Count after: zero loose null
-   comparisons in the folder.
+6. Scan after: `scan-delta.py` reports no new `strict-boolean-expressions` finding on a falsy-capable type, and the
+   `conditionErrorOther` it lists are looked at. Count after: zero loose null comparisons in the folder, except the
+   sites the codemod reported, handled by hand.
 7. Run the core tests, `npm run test-check -w packages/core`, `npm run lint`, `npm run build -w packages/core`
    through the `build-runner` agent.
 
@@ -276,7 +280,7 @@ Every folder PR follows the same procedure, so it is described once.
   `__tests__/serialization/codec/StylesheetCodec.test.ts`, `__tests__/view/mixin/CellsMixin.test.ts`,
   `__tests__/view/mixin/ConnectionsMixin.test.ts`; new files for `EventsMixin` and `TextShape`.
 - **Mechanical folder PRs**: no new test where the folder is covered; the safety net is the scan delta (no new
-  `strict-boolean-expressions` finding) plus the existing suite. The `isNullish` replacement is equivalent to `!= null`
+  `strict-boolean-expressions` finding on a falsy-capable type, `scan-delta.py`) plus the existing suite. The `isNullish` replacement is equivalent to `!= null`
   by construction (`isNullish` is `v == undefined`, `packages/core/src/internal/utils.ts:45`).
 - **Poorly covered folders**: characterization tests merged first (phase 4).
 - **Stories**: `storybook-check` skill on each stories PR.

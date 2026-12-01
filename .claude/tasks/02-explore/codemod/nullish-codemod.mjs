@@ -6,9 +6,13 @@ One-off codemod of the nullish management task: finds every loose comparison wit
 
 Usage, from any directory:
   node nullish-codemod.mjs --root <repository or worktree> [--project packages/core/tsconfig.json]
-                           [--exclude <path>]... [--exclude-file <file listing paths>] [--json] <path>...
+                           [--exclude <path>]... [--exclude-file <file listing paths>] [--json] [--write]
+                           [--utils packages/core/src/internal/utils.ts] <path>...
 
-<path> are files or folders, relative to --root, that limit the report. Without --write (task 3), nothing is written.
+<path> are files or folders, relative to --root, that limit the run. Without --write, nothing is written: the planned
+change of each site is printed. With --write, the planned changes are applied, the `isNullish` import is added where
+needed, and the run repeats until no planned site is left (a site nested in another one is applied on the next pass).
+Run Prettier on the changed files afterwards.
 */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -23,6 +27,8 @@ const options = {
   project: 'packages/core/tsconfig.json',
   excludes: [],
   json: false,
+  write: false,
+  utils: 'packages/core/src/internal/utils.ts',
   paths: [],
 };
 for (let i = 0; i < args.length; i++) {
@@ -39,6 +45,8 @@ for (let i = 0; i < args.length; i++) {
         .filter((line) => line && !line.startsWith('#'))
     );
   else if (arg === '--json') options.json = true;
+  else if (arg === '--write') options.write = true;
+  else if (arg === '--utils') options.utils = args[++i];
   else if (arg === '--help' || arg === '-h') {
     console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0]);
     process.exit(0);
@@ -70,11 +78,16 @@ const parsedConfig = ts.getParsedCommandLineOfConfigFile(
     },
   }
 );
-const program = ts.createProgram({
-  rootNames: parsedConfig.fileNames,
-  options: parsedConfig.options,
-});
-const checker = program.getTypeChecker();
+// Recreated on each pass of the write mode, so that the types reflect the rewritten code
+let checker;
+const createProgram = () => {
+  const program = ts.createProgram({
+    rootNames: parsedConfig.fileNames,
+    options: parsedConfig.options,
+  });
+  checker = program.getTypeChecker();
+  return program;
+};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Classification
@@ -183,6 +196,9 @@ function classify(node, sourceFile) {
     line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1,
     original: node.getText(sourceFile),
     type: typeText,
+    fileName: sourceFile.fileName,
+    start: node.getStart(sourceFile),
+    end: node.getEnd(),
   };
 
   if (type.flags & ts.TypeFlags.Never)
@@ -221,30 +237,129 @@ function classify(node, sourceFile) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Walk
 // ---------------------------------------------------------------------------------------------------------------------
-const sites = [];
-for (const sourceFile of program.getSourceFiles()) {
-  if (sourceFile.isDeclarationFile || !isSelected(path.resolve(sourceFile.fileName)))
-    continue;
-  const visit = (node) => {
-    if (
-      ts.isBinaryExpression(node) &&
-      (node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsToken ||
-        node.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsToken) &&
-      (isNullishLiteral(node.left) || isNullishLiteral(node.right))
-    ) {
-      sites.push(classify(node, sourceFile));
+function analyse() {
+  const program = createProgram();
+  const sites = [];
+  for (const sourceFile of program.getSourceFiles()) {
+    if (sourceFile.isDeclarationFile || !isSelected(path.resolve(sourceFile.fileName)))
+      continue;
+    const visit = (node) => {
+      if (
+        ts.isBinaryExpression(node) &&
+        (node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsToken ||
+          node.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsToken) &&
+        (isNullishLiteral(node.left) || isNullishLiteral(node.right))
+      ) {
+        sites.push(classify(node, sourceFile));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sourceFile);
+  }
+  return { program, sites };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Write
+// ---------------------------------------------------------------------------------------------------------------------
+const utilsPath = toAbsolute(options.utils);
+const withoutExtension = (p) => p.replace(/\.[cm]?[jt]s$/, '');
+
+/** The edit adding `isNullish` to the import of the internal utils, or null when it is already imported. */
+function isNullishImportEdit(sourceFile) {
+  const fileName = path.resolve(sourceFile.fileName);
+  if (withoutExtension(fileName) === withoutExtension(utilsPath)) return null;
+  const imports = sourceFile.statements.filter(ts.isImportDeclaration);
+  const utilsImport = imports.find(
+    (declaration) =>
+      !declaration.importClause?.isTypeOnly &&
+      ts.isStringLiteral(declaration.moduleSpecifier) &&
+      declaration.moduleSpecifier.text.startsWith('.') &&
+      withoutExtension(
+        path.resolve(path.dirname(fileName), declaration.moduleSpecifier.text)
+      ) === withoutExtension(utilsPath)
+  );
+  const namedImports = utilsImport?.importClause?.namedBindings;
+  if (namedImports && ts.isNamedImports(namedImports)) {
+    const names = namedImports.elements.map((element) => element.name.text);
+    if (names.includes('isNullish')) return null;
+    // Keep the existing order, insert before the first name sorting after it
+    const next = namedImports.elements.find(
+      (element) => element.name.text.localeCompare('isNullish') > 0
+    );
+    if (next) {
+      const position = next.getStart(sourceFile);
+      return { start: position, end: position, text: 'isNullish, ' };
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
+    const last = namedImports.elements[namedImports.elements.length - 1];
+    return { start: last.getEnd(), end: last.getEnd(), text: ', isNullish' };
+  }
+  let specifier = path
+    .relative(path.dirname(fileName), withoutExtension(utilsPath))
+    .split(path.sep)
+    .join('/');
+  if (!specifier.startsWith('.')) specifier = `./${specifier}`;
+  const line = `import { isNullish } from '${specifier}.js';`;
+  const lastImport = imports[imports.length - 1];
+  if (lastImport)
+    return { start: lastImport.getEnd(), end: lastImport.getEnd(), text: `\n${line}` };
+  const firstStatement = sourceFile.statements[0];
+  const position = firstStatement ? firstStatement.getStart(sourceFile) : 0;
+  return { start: position, end: position, text: `${line}\n\n` };
+}
+
+/** Applies the planned sites of one pass; returns the number of sites applied and the changed files. */
+function applyPass(program, sites) {
+  const planned = sites.filter((site) => site.replacement);
+  const byFile = new Map();
+  for (const site of planned) {
+    if (!byFile.has(site.fileName)) byFile.set(site.fileName, []);
+    byFile.get(site.fileName).push(site);
+  }
+  let applied = 0;
+  const changedFiles = [];
+  for (const [fileName, fileSites] of byFile) {
+    // A site inside another planned site is left for the next pass, the outer replacement embeds its original text
+    const outermost = fileSites.filter(
+      (site) =>
+        !fileSites.some(
+          (other) => other !== site && other.start <= site.start && site.end <= other.end
+        )
+    );
+    const edits = outermost.map((site) => ({
+      start: site.start,
+      end: site.end,
+      text: site.replacement,
+    }));
+    if (outermost.some((site) => site.kind === 'isNullish')) {
+      const importEdit = isNullishImportEdit(program.getSourceFile(fileName));
+      if (importEdit) edits.push(importEdit);
+    }
+    let text = fs.readFileSync(fileName, 'utf8');
+    for (const edit of edits.sort((a, b) => b.start - a.start)) {
+      text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
+    }
+    fs.writeFileSync(fileName, text);
+    applied += outermost.length;
+    changedFiles.push(path.relative(options.root, fileName));
+  }
+  return { applied, changedFiles };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------------------------------------------------
-if (options.json) {
-  console.log(JSON.stringify(sites, null, 2));
-} else {
+function report(sites) {
+  if (options.json) {
+    console.log(
+      JSON.stringify(
+        sites.map(({ fileName, start, end, ...site }) => site),
+        null,
+        2
+      )
+    );
+    return;
+  }
   const byKind = {};
   for (const site of sites) byKind[site.kind] = (byKind[site.kind] ?? 0) + 1;
   for (const site of sites) {
@@ -260,5 +375,33 @@ if (options.json) {
     `\n${sites.length} sites: ${Object.entries(byKind)
       .map(([k, v]) => `${k} ${v}`)
       .join(', ')}`
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------------------------------------------------
+if (!options.write) {
+  report(analyse().sites);
+} else {
+  const MAX_PASSES = 5;
+  const changed = new Set();
+  let { program, sites } = analyse();
+  for (
+    let pass = 1;
+    pass <= MAX_PASSES && sites.some((site) => site.replacement);
+    pass++
+  ) {
+    const { applied, changedFiles } = applyPass(program, sites);
+    changedFiles.forEach((file) => changed.add(file));
+    console.log(
+      `pass ${pass}: ${applied} sites rewritten in ${changedFiles.length} files`
+    );
+    ({ program, sites } = analyse());
+  }
+  console.log('\nLeft for a manual review:');
+  report(sites);
+  console.log(
+    `\nChanged files (run Prettier on them):\n${[...changed].sort().join('\n')}`
   );
 }

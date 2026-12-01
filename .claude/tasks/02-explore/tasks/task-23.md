@@ -19,7 +19,7 @@ Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs")
 
 ## Success Criteria
 - Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
-- No new `strict-boolean-expressions` finding compared with the scan before (`../nullish-scan.eslint.config.mjs`).
+- No new `strict-boolean-expressions` finding on a falsy-capable type: `../scan-delta.py` on the scans before and after (`../nullish-scan.eslint.config.mjs`); the `conditionErrorOther` it lists are looked at.
 - `eqeqeq` enabled for the folder in `eslint.config.mjs`.
 - Core tests, `test-check`, lint and core build pass (through the `build-runner` agent).
 - Bundle sizes of the examples not growing (`pr-bundle-size` skill on the CI run). The table always goes in the PR description, with an explanation of each difference, or of the absence of one: whether the examples bundle the changed code, all of it or only part of it, and which example is expected to move.
