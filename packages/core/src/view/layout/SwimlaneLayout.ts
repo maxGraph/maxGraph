@@ -495,11 +495,9 @@ class SwimlaneLayout extends GraphLayout {
       ? state.getVisibleTerminal(source)
       : this.graph.view.getVisibleTerminal(edge, source);
 
-    if (!terminal) {
-      terminal = state
-        ? state.getVisibleTerminal(source)
-        : this.graph.view.getVisibleTerminal(edge, source);
-    }
+    terminal ??= state
+      ? state.getVisibleTerminal(source)
+      : this.graph.view.getVisibleTerminal(edge, source);
 
     if (terminal) {
       if (this.isPort(terminal)) {

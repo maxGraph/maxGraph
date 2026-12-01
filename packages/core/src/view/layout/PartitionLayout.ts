@@ -20,7 +20,6 @@ import Rectangle from '../geometry/Rectangle.js';
 import GraphLayout from './GraphLayout.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
-import { isNullish } from '../../internal/utils.js';
 
 /**
  * Extends {@link GraphLayout} for partitioning the parent cell vertically or
