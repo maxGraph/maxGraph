@@ -147,7 +147,7 @@ class GraphLayout {
    */
   traverse({ vertex, directed, func, edge, visited }: GraphLayoutTraverseArgs): void {
     if (func && vertex) {
-      directed = !isNullish(directed) ? directed : true;
+      directed = directed ?? true;
       visited = visited || new Map();
 
       if (!visited.get(vertex)) {
@@ -265,7 +265,7 @@ class GraphLayout {
     if (parent && parent !== this.parent) {
       const model = this.graph.getDataModel();
 
-      if (this.parent && this.parent.isAncestor(parent)) {
+      if (this.parent?.isAncestor(parent)) {
         let parentGeo = <Geometry>parent.getGeometry();
 
         while (parent !== this.parent) {
@@ -335,7 +335,7 @@ class GraphLayout {
       if (this.useBoundingBox) {
         const state = this.graph.getView().getState(cell);
 
-        if (state && state.text && state.text.boundingBox) {
+        if (state?.text?.boundingBox) {
           const { scale } = this.graph.getView();
           const box = state.text.boundingBox;
 
@@ -387,7 +387,7 @@ class GraphLayout {
     if (this.useBoundingBox) {
       const state = this.graph.getView().getState(cell);
 
-      if (state && state.text && state.text.boundingBox) {
+      if (state?.text?.boundingBox) {
         const { scale } = this.graph.getView();
         const tmp = state.text.boundingBox;
 

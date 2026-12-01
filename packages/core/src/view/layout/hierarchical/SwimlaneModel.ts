@@ -87,7 +87,7 @@ class SwimlaneModel {
           let targetCell = <Cell>layout.getVisibleTerminal(realEdge, false);
           let internalTargetCell = <GraphHierarchyNode>this.vertexMapper.get(targetCell);
 
-          if (internalVertices[i] == internalTargetCell) {
+          if (internalVertices[i] === internalTargetCell) {
             // If there are parallel edges going between two vertices and not all are in the same direction
             // you can have navigated across one direction when doing the cycle reversal that isn't the same
             // direction as the first real edge in the array above. When that happens the if above catches
@@ -100,7 +100,7 @@ class SwimlaneModel {
           if (internalTargetCell && internalVertices[i] !== internalTargetCell) {
             internalEdge.target = internalTargetCell;
 
-            if (internalTargetCell.connectsAsTarget.length == 0) {
+            if (internalTargetCell.connectsAsTarget.length === 0) {
               internalTargetCell.connectsAsTarget = [];
             }
 
@@ -561,9 +561,7 @@ class SwimlaneModel {
         const internalNode = dfsRoots[i];
 
         if (internalNode) {
-          if (!seenNodes) {
-            seenNodes = {};
-          }
+          seenNodes ??= {};
 
           if (trackAncestors) {
             // Set up hash code for root

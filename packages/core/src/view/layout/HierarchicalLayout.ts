@@ -539,7 +539,7 @@ class HierarchicalLayout extends GraphLayout {
    * @param cell <Cell> that represents the port.
    */
   isPort(cell: Cell): boolean {
-    if (cell && cell.geometry) {
+    if (cell?.geometry) {
       return cell.geometry.relative;
     }
     return false;
@@ -554,7 +554,7 @@ class HierarchicalLayout extends GraphLayout {
    * directed -
    */
   getEdgesBetween(source: Cell, target: Cell, directed: boolean): Cell[] {
-    directed = !isNullish(directed) ? directed : false;
+    directed = directed ?? false;
     const edges = this.getEdges(source);
     const result = [];
 
@@ -606,14 +606,12 @@ class HierarchicalLayout extends GraphLayout {
         !allVertices[vertexID] &&
         (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
-        if (!currentComp[vertexID]) {
-          currentComp[vertexID] = vertex;
-        }
+        currentComp[vertexID] ??= vertex;
         if (!allVertices[vertexID]) {
           allVertices[vertexID] = vertex;
         }
 
-        if (filledVertexSet !== null) {
+        if (filledVertexSet) {
           delete filledVertexSet[vertexID];
         }
 
@@ -621,7 +619,7 @@ class HierarchicalLayout extends GraphLayout {
         const edgeIsSource = [];
 
         for (let i = 0; i < edges.length; i += 1) {
-          edgeIsSource[i] = this.getVisibleTerminal(edges[i], true) == vertex;
+          edgeIsSource[i] = this.getVisibleTerminal(edges[i], true) === vertex;
         }
 
         for (let i = 0; i < edges.length; i += 1) {

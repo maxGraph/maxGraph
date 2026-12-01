@@ -156,7 +156,7 @@ class RadialTreeLayout extends CompactTreeLayout {
     // Calculate the bounds of the involved vertices directly from the values set in the compact tree
     for (const vertex in this.visited) {
       const vertexBounds = this.getVertexBounds(this.visited[vertex]);
-      bounds = bounds ? bounds : vertexBounds.clone();
+      bounds ??= vertexBounds.clone();
       bounds.add(vertexBounds);
     }
 

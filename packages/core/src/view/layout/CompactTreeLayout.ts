@@ -412,7 +412,7 @@ export class CompactTreeLayout extends GraphLayout {
     const lookup = new Map<Cell, string[]>();
 
     edges.sort((e1, e2) => {
-      const end1 = <Cell>e1.getTerminal(e1.getTerminal(false) == source);
+      const end1 = <Cell>e1.getTerminal(e1.getTerminal(false) === source);
       let p1 = lookup.get(end1);
 
       if (!p1) {

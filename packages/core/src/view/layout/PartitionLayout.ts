@@ -42,7 +42,7 @@ import { isNullish } from '../../internal/utils.js';
 class PartitionLayout extends GraphLayout {
   constructor(graph: AbstractGraph, horizontal = true, spacing = 0, border = 0) {
     super(graph);
-    this.horizontal = !isNullish(horizontal) ? horizontal : true;
+    this.horizontal = horizontal ?? true;
     this.spacing = spacing || 0;
     this.border = border || 0;
   }

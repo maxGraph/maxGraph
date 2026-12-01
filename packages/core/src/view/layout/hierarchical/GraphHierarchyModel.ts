@@ -402,7 +402,7 @@ class GraphHierarchyModel {
         layer: number,
         seen: number
       ) => {
-        if (seen == 0 && node.maxRank < 0 && node.minRank < 0) {
+        if (seen === 0 && node.maxRank < 0 && node.minRank < 0) {
           rankList[node.temp[0]].push(node);
           node.maxRank = node.temp[0];
           node.minRank = node.temp[0];
@@ -456,9 +456,7 @@ class GraphHierarchyModel {
         const internalNode = dfsRoots[i];
 
         if (internalNode) {
-          if (!seenNodes) {
-            seenNodes = {};
-          }
+          seenNodes ??= {};
 
           if (trackAncestors) {
             // Set up hash code for root
@@ -582,7 +580,7 @@ class GraphHierarchyModel {
         // start of the parent hash code does not equal the start of
         // this nodes hash code, indicating the code was set on a
         // previous run of this dfs.
-        if (isNullish(root.hashCode) || root.hashCode[0] != parent.hashCode[0]) {
+        if (isNullish(root.hashCode) || root.hashCode[0] !== parent.hashCode[0]) {
           const hashCodeLength = parent.hashCode.length + 1;
           root.hashCode = parent.hashCode.slice();
           root.hashCode[hashCodeLength - 1] = childHash;

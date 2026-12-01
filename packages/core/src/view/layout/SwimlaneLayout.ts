@@ -50,8 +50,8 @@ class SwimlaneLayout extends GraphLayout {
     deterministic = true
   ) {
     super(graph);
-    this.orientation = orientation ? orientation : 'north';
-    this.deterministic = !isNullish(deterministic) ? deterministic : true;
+    this.orientation = orientation ?? 'north';
+    this.deterministic = deterministic ?? true;
   }
 
   parentX: number | null = null;
@@ -738,14 +738,12 @@ class SwimlaneLayout extends GraphLayout {
         !allVertices[vertexID] &&
         (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
-        if (!currentComp[vertexID]) {
-          currentComp[vertexID] = vertex;
-        }
+        currentComp[vertexID] ??= vertex;
         if (!allVertices[vertexID]) {
           allVertices[vertexID] = vertex;
         }
 
-        if (filledVertexSet !== null) {
+        if (filledVertexSet) {
           delete filledVertexSet[vertexID];
         }
 

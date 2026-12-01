@@ -407,7 +407,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
           const connectedCellWrapper = map.get(connectedCell);
 
           if (connectedCellWrapper) {
-            if (connectedCellWrapper.visited == false) {
+            if (connectedCellWrapper.visited === false) {
               connectedCellWrapper.visited = true;
               nodeList.push(connectedCellWrapper);
             }
@@ -419,7 +419,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
           const connectedCellWrapper = map.get(connectedCell);
 
           if (connectedCellWrapper) {
-            if (connectedCellWrapper.visited == false) {
+            if (connectedCellWrapper.visited === false) {
               connectedCellWrapper.visited = true;
               nodeList.push(connectedCellWrapper);
             }

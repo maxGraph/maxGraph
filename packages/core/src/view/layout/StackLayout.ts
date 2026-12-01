@@ -46,11 +46,11 @@ class StackLayout extends GraphLayout {
     border: number | null = null
   ) {
     super(graph);
-    this.horizontal = !isNullish(horizontal) ? horizontal : true;
-    this.spacing = !isNullish(spacing) ? spacing : 0;
-    this.x0 = !isNullish(x0) ? x0 : 0;
-    this.y0 = !isNullish(y0) ? y0 : 0;
-    this.border = !isNullish(border) ? border : 0;
+    this.horizontal = horizontal ?? true;
+    this.spacing = spacing ?? 0;
+    this.x0 = x0 ?? 0;
+    this.y0 = y0 ?? 0;
+    this.border = border ?? 0;
   }
 
   /**

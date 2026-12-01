@@ -85,7 +85,7 @@ class EdgeLabelLayout extends GraphLayout {
     // overlap
     this.graph.batchUpdate(() => {
       for (const edge of e) {
-        if (edge && edge.text && edge.text.boundingBox) {
+        if (edge?.text?.boundingBox) {
           for (const vertex of v) {
             if (vertex) {
               this.avoid(edge, vertex);
