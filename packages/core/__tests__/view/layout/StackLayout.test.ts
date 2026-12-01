@@ -80,3 +80,12 @@ describe('execute', () => {
     ]);
   });
 });
+
+test.each([
+  ['default', undefined, true],
+  ['false', false, false],
+])('horizontal: %s', (_title, horizontal, expectedHorizontal) => {
+  expect(new StackLayout(createGraphWithoutContainer(), horizontal).horizontal).toBe(
+    expectedHorizontal
+  );
+});
