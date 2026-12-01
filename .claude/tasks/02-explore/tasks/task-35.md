@@ -19,4 +19,5 @@ One PR (or one per group of folders if large) processing every skipped file with
 
 ## Success Criteria
 - `count-null-checks.sh` gives zero loose null comparisons in all of `packages/core/src`.
+- Every uncovered site that is not a mechanical rewrite (`isNullish`, `!!x`, hand edits) has a characterization test, committed before the rewrite and passing before and after it (step 2 of the procedure).
 - No new `strict-boolean-expressions` finding on a falsy-capable type (`../scan-delta.py`); suite, `test-check`, lint, build pass; bundle sizes not growing, table and explanation in the PR description as for the folder PRs.

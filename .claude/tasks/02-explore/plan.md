@@ -227,19 +227,26 @@ Every folder PR follows the same procedure, so it is described once.
 
 #### Files of the folder (excluding the waiting files)
 1. Count before (`count-null-checks.sh`), scan before (`nullish-scan.eslint.config.mjs` on the folder, keep the JSON).
-2. Run the codemod on the folder, review its report, handle the unclassified sites by hand with the rule.
-3. Strict comparisons (`=== null`, `!== undefined`...): convert those of `explore.md` section 4 that do not need to
+2. Coverage before (decided): run the core tests with coverage, and cross the uncovered lines of the folder with the
+   sites of the codemod dry run. Every uncovered site that is not a mechanical rewrite gets a characterization test
+   first, in the same PR, in a test commit that passes before and after the rewrite: the `isNullish` sites, the `!!x`
+   sites, and every hand edit (an always true or false term removed, a site the codemod reported). The truthiness
+   rewrites on object types are equivalent by construction and need none.
+3. Run the codemod on the folder, review its report, handle the unclassified sites by hand with the rule. A site whose
+   right fix changes the behaviour leaves the folder PR: its own PR, a failing test first, a CHANGELOG decision. A
+   suspicious check (always true, dead branch) is compared with mxGraph 4.2.2 and the current draw.io first.
+4. Strict comparisons (`=== null`, `!== undefined`...): convert those of `explore.md` section 4 that do not need to
    stay strict; keep the others with a comment saying why.
-4. `?.` / `??`: apply `prefer-optional-chain` (autofix, through the scan config with `--fix` restricted to that rule)
+5. `?.` / `??`: apply `prefer-optional-chain` (autofix, through the scan config with `--fix` restricted to that rule)
    and the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
    **Never** the `||` defaults (`preferNullishOverOr`): each is a behaviour change, listed in the PR description for a
    later decision.
-5. Other `==` / `!=` the folder still has against non-null values: turn into `===` / `!==` when both sides have the
+6. Other `==` / `!=` the folder still has against non-null values: turn into `===` / `!==` when both sides have the
    same type, otherwise keep and disable `eqeqeq` on the line with a reason.
-6. Scan after: `scan-delta.py` reports no new `strict-boolean-expressions` finding on a falsy-capable type, and the
+7. Scan after: `scan-delta.py` reports no new `strict-boolean-expressions` finding on a falsy-capable type, and the
    `conditionErrorOther` it lists are looked at. Count after: zero loose null comparisons in the folder, except the
    sites the codemod reported, handled by hand.
-7. Run the core tests, `npm run test-check -w packages/core`, `npm run lint`, `npm run build -w packages/core`
+8. Run the core tests, `npm run test-check -w packages/core`, `npm run lint`, `npm run build -w packages/core`
    through the `build-runner` agent.
 
 #### `eslint.config.mjs`
@@ -279,7 +286,8 @@ Every folder PR follows the same procedure, so it is described once.
   habit of the project), in the existing test file of the class when one exists:
   `__tests__/serialization/codec/StylesheetCodec.test.ts`, `__tests__/view/mixin/CellsMixin.test.ts`,
   `__tests__/view/mixin/ConnectionsMixin.test.ts`; new files for `EventsMixin` and `TextShape`.
-- **Mechanical folder PRs**: no new test where the folder is covered; the safety net is the scan delta (no new
+- **Mechanical folder PRs**: characterization tests for the uncovered sites that are not mechanical (step 2 of the
+  procedure), none for the truthiness rewrites on object types; the safety net is the scan delta (no new
   `strict-boolean-expressions` finding on a falsy-capable type, `scan-delta.py`) plus the existing suite. The `isNullish` replacement is equivalent to `!= null`
   by construction (`isNullish` is `v == undefined`, `packages/core/src/internal/utils.ts:45`).
 - **Poorly covered folders**: characterization tests merged first (phase 4).
