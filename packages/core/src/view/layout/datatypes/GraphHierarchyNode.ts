@@ -158,10 +158,6 @@ class GraphHierarchyNode extends GraphAbstractHierarchyCell {
         return true;
       }
 
-      if (isNullish(this.hashCode) || isNullish(this.hashCode)) {
-        return false;
-      }
-
       // Secondly, this hash code must match the start of the other
       // node's hash code. Arrays.equals cannot be used here since
       // the arrays are different length, and we do not want to
