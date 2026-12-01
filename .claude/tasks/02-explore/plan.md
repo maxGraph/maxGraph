@@ -246,7 +246,8 @@ Every folder PR follows the same procedure, so it is described once.
 5. `?.` / `??`: apply `prefer-optional-chain` (autofix, through the scan config with `--fix` restricted to that rule)
    and the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
    **Never** the `||` defaults (`preferNullishOverOr`): each is a behaviour change, listed in the PR description for a
-   later decision.
+   later decision. Then remove the `isNullish` imports these rewrites left unused: the lint of the repository does not
+   report them (`no-unused-vars` is off), the code analysis of the pull request does (found on `view/layout`).
 6. Other `==` / `!=` the folder still has against non-null values: turn into `===` / `!==` when both sides have the
    same type, otherwise keep and disable `eqeqeq` on the line with a reason.
 7. Scan after: `scan-delta.py` reports no new `strict-boolean-expressions` finding on a falsy-capable type, and the
