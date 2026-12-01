@@ -16,7 +16,7 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 - [x] **Task 3**: Add the rewrite mode to the codemod - `task-03.md` (depends on 2)
 - [x] **Task 4**: Create the umbrella issue of the modernisation - `task-04.md` - done: #1342
 - [x] **Task 5**: Create one issue per bug found (B1 to B5) - `task-05.md` (depends on 4) - done: #1343 to #1347
-- [ ] **Task 6**: Open and land the PR of this branch - `task-06.md` (depends on 3, 4)
+- [x] **Task 6**: Open the draft tracking PR of this branch - `task-06.md` (depends on 3, 4) - done: #1355, never merged
 - [x] **Task 7**: Fix B1: keep stylesheet entries whose value is 0 - `task-07.md` (depends on 5) - PR #1349, carries the rule update
 - [x] **Task 8**: Fix B5: give a 0x0 label a 0x0 bounding box - `task-08.md` (depends on 5) - decided: behaviour kept, #1347 closed as not planned, PR #1351 makes it explicit
 - [ ] **Task 9**: Folder PR: `view/layout` - `task-09.md` (depends on 1, 3) - PR #1353 opened; follow-up PR to fix the declared type `CompactTreeLayout.maxRankHeight: Cell[]` (holds numbers) once merged
@@ -54,8 +54,8 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 
 1. **Start now, in parallel**: task 1 (scan), task 2 (codemod dry run), task 4 (umbrella issue), task 30 (B2
    investigation, read-only, once task 5 exists).
-2. **Tooling and issues**: task 3 after 2; task 5 after 4; task 6 (PR of this branch) after 3 and 4, merged when the
-   user says the review is done.
+2. **Tooling and issues**: task 3 after 2; task 5 after 4; task 6 (draft tracking PR of this branch, #1355,
+   never merged) after 3 and 4.
 3. **Bug fixes B1, B5**: tasks 7 and 8 after 5, in parallel.
 4. **Characterization tests**: tasks 16 to 21 after 1 and 2, all in parallel, independent of the PR of this branch.
 5. **Phase 3 folder PRs**: task 9 (`view/layout`) first after 1 and 3, since it creates the `eqeqeq` config object;
@@ -66,8 +66,6 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 8. **Stories**: task 36 after 3 and tasks 9 to 15; task 37 after 36.
 9. **Closing**: task 38 last.
 
-**Rule update** (commit `e5ed7cd61`, `coding-practices.md`): it lands with the first PR applying it, a bug fix or a
-folder PR, or with task 6 if that one is merged first. The PR taking it cherry-picks the commit, and this branch drops
-it. The folder PRs therefore no longer wait for task 6.
+**Rule update** (`coding-practices.md`): landed with #1349, the first PR applying it, and dropped from this branch.
 
 Folder PRs touching the same `eslint.config.mjs` object conflict on that line only: rebase the later one.

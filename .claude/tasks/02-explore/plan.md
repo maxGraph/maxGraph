@@ -58,7 +58,7 @@ Decided: B2, B3 and B4 wait, no exception for their small size. They land in the
 
 | Phase | Content | Can start |
 |---|---|---|
-| 0 | PR of this branch: task files (and the rule update if merged first) | now |
+| 0 | draft PR of this branch (#1355): task files, never merged, tracks the programme | done |
 | 1 | umbrella issue, 5 bug issues | now |
 | 2 | fix B1, fix B5 | after phase 1 |
 | 3 | folder PRs on folders free of waiting files: `serialization` (after B1), `view/style`, `view/canvas`, `view/geometry` + `view/image` + `view/shape`, `util` + `i18n` + `Client.ts`, `view/layout`, `view/cell` | after tasks 1 and 3 |
@@ -88,9 +88,9 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 - Options: a list of files or folders, an exclusion list (the waiting files), a dry-run mode printing the planned
   change per site with its type.
 - Run Prettier on the changed files afterwards rather than formatting in the codemod.
-- Decided: the codemod is a one-off tool, kept in the task folder like the scan config, never in `scripts/`. The
-  task folder is removed by the last commit of this branch, so before that commit, keep a local branch at the last
-  commit carrying the folder, and run the codemod and the scan from a worktree of it until the last folder PR. A folder
+- Decided: the codemod is a one-off tool, kept in the task folder like the scan config, never in `scripts/`. This
+  branch is never merged (see Phase 0), so the codemod and the scan stay on it, run from its worktree until the last
+  folder PR. A folder
   PR is a branch of its own from `main`, so run the codemod from this worktree with the target worktree as argument.
 
 ### `.claude/tasks/02-explore/nullish-scan.eslint.config.mjs`
@@ -113,20 +113,19 @@ Within phase 3, order by the value of the protection gained: `view/layout` (275 
 
 Decided: the rule update (commit `e5ed7cd61`) goes in the **first PR that applies it**, the first one introducing
 `isNullish` checks under the new rule (a bug fix or a folder PR), so the rule reaches `main` with the code that
-follows it. If the PR of this branch (task 6) is merged before any such PR, it carries the rule instead. Whichever PR
-takes it cherry-picks the commit; this branch then drops it (destructive: ask about a backup branch first).
+follows it. It landed with #1349, and this branch dropped the commit.
 
 ### Phase 0: this branch
 
 #### `.claude/rules/architecture/coding-practices.md`
 - Done (commit `e5ed7cd61`): `any` / `unknown`, styles documented `@default true`, `||` defaults, places where `null`
   and `undefined` stay distinct, linters.
-- Add, once the codemod exists: one line saying the folder PRs are produced by the codemod and checked with the scan,
-  with no path to the task folder since it disappears at merge. Optional, decide when opening the PR.
+- Landed with #1349. No line about the codemod: it lives on this branch only, which never reaches `main`.
 
 #### `.claude/tasks/`
-- Kept on the branch for the review, removed by the last commit before the merge (`chore(claude): remove the task
-  files before the merge [skip ci]`), once the review is done.
+- Decided (2026-12-01): the PR of this branch, #1355, is a draft that is never merged. It keeps the analysis, the
+  plan and the tooling readable for the reviewers of every PR of the programme, and tracks those PRs in its
+  description: tick each PR there when it lands. No removal commit, since nothing reaches `main`.
 
 ### Phase 1: issues
 
