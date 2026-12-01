@@ -231,7 +231,13 @@ Every folder PR follows the same procedure, so it is described once.
    sites of the codemod dry run. Every uncovered site that is not a mechanical rewrite gets a characterization test
    first, in the same PR, in a test commit that passes before and after the rewrite: the `isNullish` sites, the `!!x`
    sites, and every hand edit (an always true or false term removed, a site the codemod reported). The truthiness
-   rewrites on object types are equivalent by construction and need none.
+   rewrites on object types are equivalent by construction and need none. A characterization test must use the
+   falsy value the type allows (0, '', false, a coordinate at 0, a value that is neither the first nor the last one
+   of a min or max loop), otherwise it passes whatever the check. Verify it by mutation: replace each `isNullish`
+   site by a truthiness check, restore the file from a copy (never with `git checkout`, which drops uncommitted
+   work), and check a test fails. Learned on `view/layout`, where the first tests caught none of these mutations.
+3b. The codemod trusts the declared types: a wrong one (`maxRankHeight: Cell[]` holding heights) gives truthiness on
+   a number. Read each truthiness site whose operand is an indexed access or comes from a loosely typed container.
 3. Run the codemod on the folder, review its report, handle the unclassified sites by hand with the rule. A site whose
    right fix changes the behaviour leaves the folder PR: its own PR, a failing test first, a CHANGELOG decision. A
    suspicious check (always true, dead branch) is compared with mxGraph 4.2.2 and the current draw.io first.
