@@ -19,7 +19,7 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 - [ ] **Task 6**: Open and land the PR of this branch - `task-06.md` (depends on 3, 4)
 - [x] **Task 7**: Fix B1: keep stylesheet entries whose value is 0 - `task-07.md` (depends on 5) - PR #1349, carries the rule update
 - [x] **Task 8**: Fix B5: give a 0x0 label a 0x0 bounding box - `task-08.md` (depends on 5) - decided: behaviour kept, #1347 closed as not planned, PR #1351 makes it explicit
-- [ ] **Task 9**: Folder PR: `view/layout` - `task-09.md` (depends on 1, 3)
+- [ ] **Task 9**: Folder PR: `view/layout` - `task-09.md` (depends on 1, 3) - PR #1353 opened; follow-up PR to fix the declared type `CompactTreeLayout.maxRankHeight: Cell[]` (holds numbers) once merged
 - [ ] **Task 10**: Folder PR: `serialization` - `task-10.md` (depends on 1, 3, 7, 9)
 - [ ] **Task 11**: Folder PR: `view/style` - `task-11.md` (depends on 1, 3, 9)
 - [ ] **Task 12**: Folder PR: `view/canvas` - `task-12.md` (depends on 1, 3, 9)
