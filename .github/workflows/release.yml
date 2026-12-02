@@ -1,0 +1,240 @@
+name: Release
+
+# Phase 2 of the release, see docs/adr/0005-automate-the-release-tag-with-a-github-app.md and the "Workflow outline" of
+# docs/analyses/005-automate-release-tagging.md. Launched by hand once the preparation pull request is merged, it
+#   1. creates the release commit "chore(release): <version>" on main,
+#   2. creates the lightweight tag v<version> on it, which starts publish-npm-package.yml and create-github-release.yml,
+#   3. creates the commit setting the next development version on main.
+# It acts as the maxgraph-release GitHub App: its commits are signed by GitHub, and the tag it creates starts the tag
+# workflows, which a tag created with the GITHUB_TOKEN would not do.
+# A re-run after a partial failure resumes where the previous run stopped.
+# The behaviours it relies on (signed commit of the App on main, refusal when main moved during the run, tag starting
+# the tag workflows) were tested in the playground repository with
+# https://github.com/maxGraph/gh-actions-playground/blob/798371fc8dd34c5f18a24837b20eee2e4830e6f1/.github/workflows/test-release-hypotheses.yml
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, X.Y.Z without the "v" prefix. The head of main must be the merge of the pull request "chore(release): prepare version X.Y.Z"'
+        required: true
+
+permissions: {}
+
+# Two runs at the same time would both pass the check that the tag does not exist
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # to find the runs started by the tag
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # the checks need the history and the tags
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # update-versions.mjs accepts a pre-release, but --next-development refuses it, so the run would fail after the tag
+      - name: Check the version input
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The version must be a released version X.Y.Z, without the 'v' prefix, got '$VERSION'"
+            exit 1
+          fi
+
+      - name: Detect what a previous run already did
+        id: state
+        run: |
+          main_version=$(node -p "require('./packages/core/package.json').version")
+          if git rev-parse -q --verify "refs/tags/${TAG}" > /dev/null; then
+            tag_commit=$(git rev-parse "${TAG}^{commit}")
+            if git merge-base --is-ancestor "$tag_commit" HEAD && [ "$main_version" = "$VERSION" ]; then
+              echo "::notice::The tag ${TAG} exists and main still carries ${VERSION}: only the development commit is left"
+              echo "resume-at=development-commit" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::The tag ${TAG} already exists and main no longer carries ${VERSION}: this version is already released"
+            exit 1
+          fi
+
+          release_commit=""
+          while IFS=$'\t' read -r sha subject; do
+            if [ "$subject" = "chore(release): ${VERSION}" ]; then
+              release_commit=$sha
+              break
+            fi
+          done < <(git log --format='%H%x09%s' "$(git describe --tags --abbrev=0)..HEAD")
+          if [ -n "$release_commit" ]; then
+            commit_version=$(git show "${release_commit}:packages/core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+            if [ "$commit_version" = "$VERSION" ]; then
+              echo "::notice::The release commit ${release_commit} exists without the tag: resuming at the tag"
+              echo "resume-at=tag" >> "$GITHUB_OUTPUT"
+              echo "release-commit=${release_commit}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "resume-at=start" >> "$GITHUB_OUTPUT"
+
+      - name: Check that main is ready for the release
+        if: steps.state.outputs.resume-at == 'start'
+        run: |
+          errors=0
+
+          # A pull request merged after the preparation one must never be released by mistake.
+          # "Starts with": the squash merge appends " (#N)" to the title of the pull request.
+          head_subject=$(git log -1 --format=%s)
+          expected_subject="chore(release): prepare version ${VERSION}"
+          if [[ "$head_subject" != "$expected_subject" && "$head_subject" != "$expected_subject "* ]]; then
+            echo "::error::The head of main is not the preparation commit of ${VERSION}: '${head_subject}'. If a pull request was merged after the preparation, prepare the release again"
+            errors=1
+          fi
+
+          if ! grep -qE "^## ${VERSION//./\\.}( |$)" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## ${VERSION}' entry"
+            errors=1
+          fi
+
+          # --tags: the tags created by this workflow are lightweight, and git describe ignores them without it
+          main_version=$(node -p "require('./packages/core/package.json').version")
+          latest_tag=$(git describe --tags --abbrev=0)
+          if previous_release=$(node scripts/versions.mjs previous-release "$main_version"); then
+            if [ "v${previous_release}" != "$latest_tag" ]; then
+              echo "::error::main carries ${main_version}, which follows ${previous_release}, but the latest tag is ${latest_tag}"
+              errors=1
+            fi
+            development_base=${main_version%-dev}
+            lowest=$(printf '%s\n' "$development_base" "$VERSION" | sort -V | head -n 1)
+            if [ "$lowest" != "$development_base" ]; then
+              echo "::error::${VERSION} is below the development version ${main_version} of main"
+              errors=1
+            fi
+          else
+            echo "::error::main carries ${main_version}, which is not a development version"
+            errors=1
+          fi
+
+          exit $errors
+
+      - name: Get an installation token of the App
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MAXGRAPH_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MAXGRAPH_RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Set the released version
+        if: steps.state.outputs.resume-at == 'start'
+        run: node scripts/update-versions.mjs "$VERSION"
+
+      # The commit is created through the GitHub API, so that GitHub signs it. Its parent is the head of the checkout,
+      # so it fails if main moved since the checks.
+      - name: Create the release commit
+        id: release-commit
+        if: steps.state.outputs.resume-at == 'start'
+        uses: planetscale/ghcommit-action@a6b150b81dca5dd027baa898604418eec9e11465 # v0.2.22
+        with:
+          commit_message: "chore(release): ${{ inputs.version }}"
+          repo: ${{ github.repository }}
+          branch: main
+          file_pattern: package-lock.json packages/core/package.json packages/core/src/util/Constants.ts
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      # Fails if the tag exists, it cannot be overwritten
+      - name: Create the tag
+        if: steps.state.outputs.resume-at != 'development-commit'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          RELEASE_COMMIT: ${{ steps.release-commit.outputs.commit-hash || steps.state.outputs.release-commit }}
+        run: |
+          if [ -z "$RELEASE_COMMIT" ]; then
+            echo "::error::No release commit to tag"
+            exit 1
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="$RELEASE_COMMIT" \
+            --jq '"::notice::Created \(.ref) on \(.object.sha)"'
+
+      - name: Set the next development version
+        id: development-version
+        run: |
+          git fetch --quiet origin main
+          git reset --quiet --hard origin/main
+          main_version=$(node -p "require('./packages/core/package.json').version")
+          if [ "$main_version" != "$VERSION" ]; then
+            echo "::error::main carries ${main_version} instead of ${VERSION}, the development version cannot follow it"
+            exit 1
+          fi
+          node scripts/update-versions.mjs --next-development
+          echo "version=$(node -p "require('./packages/core/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # [skip ci]: the release commit, seconds before, already started the workflows of main on the same code. Never on
+      # the release commit: the tag points to it, and the marker would also skip the workflows started by the tag.
+      - name: Create the development commit
+        id: development-commit
+        uses: planetscale/ghcommit-action@a6b150b81dca5dd027baa898604418eec9e11465 # v0.2.22
+        with:
+          commit_message: "chore(release): start the development of ${{ steps.development-version.outputs.version }} [skip ci]"
+          repo: ${{ github.repository }}
+          branch: main
+          file_pattern: package-lock.json packages/core/package.json packages/core/src/util/Constants.ts
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      # The point of creating the tag as the App. Checked after the development commit, so that main does not stay on the
+      # released version. A missing run is not a failure of the release, which is already done: GitHub may only be slow
+      # or having an incident, so the step warns instead.
+      - name: Check that the tag started the release workflows
+        id: tag-workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in publish-npm-package.yml create-github-release.yml; do
+            run_url=""
+            for attempt in $(seq 1 12); do
+              run_url=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?event=push&per_page=20" \
+                --jq "[.workflow_runs[] | select(.head_branch == \"${TAG}\")][0].html_url // empty")
+              [ -n "$run_url" ] && break
+              echo "No run of ${workflow} for ${TAG} yet, attempt ${attempt}/12"
+              sleep 10
+            done
+            if [ -z "$run_url" ]; then
+              echo "::warning::No run of ${workflow} found for the tag ${TAG} after 2 minutes. CHECK BY HAND in the Actions tab: the run may be queued or stuck, or GitHub may have an incident (https://www.githubstatus.com)"
+              echo "${workflow%.yml}=:warning: **NOT FOUND after 2 minutes, check by hand in the Actions tab**" >> "$GITHUB_OUTPUT"
+              continue
+            fi
+            echo "::notice::The tag ${TAG} started ${workflow}: ${run_url}"
+            echo "${workflow%.yml}=${run_url}" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Summary
+        env:
+          RELEASE_COMMIT: ${{ steps.release-commit.outputs.commit-hash || steps.state.outputs.release-commit }}
+          DEVELOPMENT_COMMIT: ${{ steps.development-commit.outputs.commit-hash }}
+          DEVELOPMENT_VERSION: ${{ steps.development-version.outputs.version }}
+          NPM_RUN: ${{ steps.tag-workflows.outputs.publish-npm-package }}
+          GITHUB_RELEASE_RUN: ${{ steps.tag-workflows.outputs.create-github-release }}
+        run: |
+          {
+            echo "## Release ${VERSION}"
+            echo ""
+            echo "- release commit: ${RELEASE_COMMIT:-created by a previous run}"
+            echo "- tag: [${TAG}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${TAG})"
+            echo "- development commit: ${DEVELOPMENT_COMMIT}, setting ${DEVELOPMENT_VERSION}"
+            echo ""
+            echo "- npm publication: ${NPM_RUN}"
+            echo "- draft GitHub release: ${GITHUB_RELEASE_RUN}"
+            echo ""
+            echo "Once both runs succeed, finalize the release notes, see the release how-to."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -439,9 +439,19 @@ Before it starts, the workflow execution protection rejects a launch by a user w
       rulesets, so it is pinned to a full commit SHA,
    8. create `refs/tags/v<version>` on the release commit through the REST API,
    9. sync the checkout with `main`, run `update-versions.mjs --next-development`, and create the
-      **development commit** `chore(release): start the development of <next version>`.
+      **development commit** `chore(release): start the development of <next version> [skip ci]`.
+   10. check that the tag started a run of `publish-npm-package.yml` and of `create-github-release.yml`, as the
+      playground test did, and link both runs in the summary of the run. It comes after the development commit, so
+      that `main` does not stay on the released version. A missing run gives a warning asking to check by hand, not a
+      failure: the release is done by then, and GitHub may only be slow or having an incident.
 
 The tag is the step that cannot be undone, so it comes before the development commit, never after it.
+
+**Only the release commit starts the workflows of `main`.** Both commits are pushed seconds apart and change only the
+version, so building both brings nothing, and the website deployment of the second would cancel the first one. The
+`[skip ci]` marker goes on the development commit, never on the release commit: the tag points to the release commit,
+and GitHub would then skip the workflows started by the tag push as well. So the website is deployed from the release
+commit, and shows the released version until the next merge.
 
 **Re-run after a partial failure.** Before the checks of steps 3 to 5, which a partial run makes fail, the workflow
 reads what a previous run already did, and resumes:
@@ -505,8 +515,8 @@ Two details met on the way:
   call the mutation directly with the head of step 3.
 - **The `tags - creation` ruleset blocks every tag creation, and `default branch - require PR` every direct commit to
   `main`.** The App must be in both bypass lists, otherwise the API calls are rejected.
-- **The execution protection is new to the repository.** Use its Evaluate mode first to see what it would block. A
-  blocked launch ends in `startup_failure` with a message that does not name the policy, so the release how-to says so.
+- **A blocked launch ends in `startup_failure`** with a message that does not name the policy, so the release how-to
+  says so.
 - **The App key is the sensitive asset.** It grants `contents: write` on the repositories where the App is installed,
   and bypasses the `tags - creation` and `default branch - require PR` rulesets, so whoever holds it can push any
   commit to `main` and tag any commit to get it published to npm, although not delete or move an existing tag, nor
@@ -537,9 +547,11 @@ Each step is useful on its own.
    installed on the playground, and its client ID and private key are an organization variable and secret restricted
    to the playground. Install it on this repository, add this repository to the access policy of the variable and the
    secret, and add the App to the bypass lists of the `tags - creation` and `default branch - require PR` rulesets.
+   Done on 2026-12-02.
 4. Add a workflow execution protection allowing `workflow_dispatch` on the release workflow to the `Maintain` and
-   `Admin` roles only, first in Evaluate mode.
-5. Add the workflow, with `planetscale/ghcommit-action` pinned to a full commit SHA, then enforce the protection.
+   `Admin` roles only. Done on 2026-12-02, active from the start: before the workflow exists, an Evaluate mode has
+   nothing to report, and the same policy was already validated in the playground.
+5. Add the workflow, with every action pinned to a full commit SHA.
 6. Update the release how-to: the preparation pull request leaves the version alone, and the workflow launch
    replaces the two runs of `update-versions.mjs`, the two manual commits, the tag and the ruleset edits. Fix on the way
    the link of the npm publication workflow, which still points to the `maxgraph-integration-examples` repository.
