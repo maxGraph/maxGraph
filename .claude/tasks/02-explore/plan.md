@@ -66,7 +66,7 @@ Decided: B2, B3 and B4 wait, no exception for their small size. They land in the
 | 5 | folder PRs of the phase 4 folders, minus their waiting files | after their test PR |
 | 6 | fixes B2, B3, B4; catch-up folder PRs: `view` root files, `view/mixin`, `view/event`, `view/undoable-change`, and every file skipped earlier | after #1231 and the extraction PRs |
 | 7 | stories of `packages/html` | after phase 3 |
-| 8 | `eqeqeq` global, decision on `strict-boolean-expressions`, final counts | last |
+| 8 | `eqeqeq` global, decision on the type-aware rules, final counts | last |
 
 Within phase 3, order by the value of the protection gained: `view/layout` (275 checks, 62 % of branches covered) and
 `serialization` first.
@@ -281,8 +281,12 @@ Every folder PR follows the same procedure, so it is described once.
 
 #### `eslint.config.mjs`
 - Replace the per-folder `eqeqeq` object with a global one for `packages/**`.
-- Decide on `@typescript-eslint/strict-boolean-expressions`: enforce it (type-aware linting, measure the lint time
-  first) or not. Write the decision in the rule.
+- Decide on `@typescript-eslint/strict-boolean-expressions`, `prefer-optional-chain` and `prefer-nullish-coalescing`
+  together: all three need type-aware linting, which the repository lint does not run today, so measure its lint time
+  once and decide for the three. Write the decision in the rule.
+- `prefer-nullish-coalescing` also flags the `x || d` defaults, which are never converted mechanically (each one
+  changes the behaviour for `0`, `''` and `false`). Enable it with that check off, or not at all, and in both cases put
+  a comment in `eslint.config.mjs` saying why, so nobody turns it on or "fixes" the defaults without that decision.
 
 #### `.claude/rules/architecture/coding-practices.md`
 - Replace "No linter enforces this yet" with what is now enforced.
