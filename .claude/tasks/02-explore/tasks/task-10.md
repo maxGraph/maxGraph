@@ -1,0 +1,28 @@
+# Task: Folder PR: `serialization`
+
+## Problem
+`packages/core/src/serialization` still uses the mxGraph-era loose null comparisons. 59.6 % of branches covered.
+
+## Proposed Solution
+Follow the folder PR procedure of `../plan.md` ("Phases 3, 5, 6, 7: folder PRs"): counts and scan before, codemod, strict comparisons, `?.` / `??` (never the `||` defaults), other `==`, scan and counts after, `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+
+## Dependencies
+- Task 1: scan covers the tests.
+- Task 3: codemod rewrite mode.
+- Task 7: B1 fixed in the same folder.
+- Task 9: `eqeqeq` config object exists.
+
+## Context
+- No waiting file in this folder.
+- Re-list the files of the waiting PRs (`gh pr view <N> -R maxGraph/maxGraph --json files`) before starting, the drafts keep evolving.
+- Rule update (commit `e5ed7cd61`, `coding-practices.md`): if it is not on `main` yet, this PR carries it, since it is the first one applying it; the branch of task 6 then drops it.
+
+## Success Criteria
+- Zero `== null` / `!= null` left in the processed files (`../count-null-checks.sh`), the counts before and after in the PR description.
+- Every uncovered site that is not a mechanical rewrite (`isNullish`, `!!x`, hand edits) has a characterization test, committed before the rewrite and passing before and after it (step 2 of the procedure).
+- No new `strict-boolean-expressions` finding on a falsy-capable type: `../scan-delta.py` on the scans before and after (`../nullish-scan.eslint.config.mjs`); the `conditionErrorOther` it lists are looked at.
+- `eqeqeq` enabled for the folder in `eslint.config.mjs`.
+- Core tests, `test-check`, lint and core build pass (through the `build-runner` agent).
+- Bundle sizes of the examples not growing (`pr-bundle-size` skill on the CI run). The table always goes in the PR description, with an explanation of each difference, or of the absence of one: whether the examples bundle the changed code, all of it or only part of it, and which example is expected to move.
+- The `||` defaults met are listed in the PR description, not converted; the PR description says `Part of #<umbrella>`.
+- The umbrella issue table is updated with the new counts once merged.
