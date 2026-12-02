@@ -6,7 +6,7 @@ description: Explain how to do a release of maxGraph.
 
 This page is for the maintainers who release a new version of `@maxgraph/core`. It walks through the whole release, from choosing the version to announcing it, in three phases: a pull request prepares the content of the release, a GitHub Actions workflow publishes it, and the release notes are then finalized on the GitHub release page.
 
-The `release` Claude Code skill (`.claude/skills/release`), invoked with `/release`, guides you through the three phases: it prepares and opens the pull request, launches the workflow and follows its run, then updates the GitHub release. Each section below says what the skill does for you.
+The `release` Claude Code skill (`.claude/skills/release`), invoked with `/release`, guides you through the three phases: it prepares and opens the pull request, launches the workflow and follows its run, then updates the GitHub release. With the skill, your part is mostly to answer its questions and to review what it produces. The sections below describe what is done at each step, so that you can check it, or do it by hand without the skill. Each of them starts with a reminder of what the skill does there.
 
 | Phase | What | How | Result |
 |---|---|---|---|
@@ -26,9 +26,11 @@ The reasons behind this process are recorded in [ADR 0005](https://github.com/ma
 
 ## Phase 1: Preparation
 
-The preparation is done with the `release` Claude Code skill (`.claude/skills/release`). Invoke it with `/release`. It follows the steps below in this order: it starts with the version, then pauses so that the milestone is managed once the version is known, resumes with the release notes, and ends by opening the preparation pull request.
+**With the skill**: run `/release`. It follows the steps below in this order: it starts with the version, then pauses so that the milestone is managed once the version is known, resumes with the release notes, and ends by opening the preparation pull request.
 
 ### Version
+
+**With the skill**: it computes the version from the conventional commits since the latest release, proposes it, and waits for your confirmation.
 
 Between two releases, the `main` branch carries a development version: the next patch version of the latest release with the `-dev` suffix, for instance `0.25.3-dev` after `0.25.2`. It tells a build of `main` apart from the release it follows. The development version may never be released: when the next release is a minor one, `0.25.3-dev` is followed by `0.26.0`. See [ADR 0004](https://github.com/maxGraph/maxGraph/blob/a203b3c0afcde31cc6cd91b715ee6dd4a67dd4f1/docs/adr/0004-give-main-a-development-version.md) for the reasons.
 
@@ -46,9 +48,9 @@ Decide on the new version depending on the type of changes:
 - Until we release the first major version, bump the minor version if the release contains new features or breaking changes.
 - Only release a version `X.Y.Z`: the publication workflow refuses a pre-release such as `0.26.0-rc.1`.
 
-The skill applies these rules: it computes the version from the conventional commits since the latest release, proposes it, and waits for your confirmation.
-
 ### Milestone management
+
+**With the skill**: once the version is confirmed, it pauses. It creates the milestone of the next minor version if it does not exist, and reports what it finds without changing anything else: whether a milestone matches the version, the issues still open in it, the issues closed since the previous release that have no milestone, and the closed issues found in the milestone of a later version, for which it asks you what to do. Do the other changes yourself, then tell the skill to resume.
 
 Check the milestone associated with the new release. **Note:** We always put issues related to a version into a Milestone whose
 name matches the version.
@@ -64,9 +66,9 @@ released. Rename it if necessary.
 An issue closed in the milestone of a later version, such as `0.26.0` when releasing `0.25.0`, was most likely done for the version being released, and its milestone was not updated. Decide for each one whether to move it to the milestone of the release, keep it where it is, or remove its milestone.
 :::
 
-Once the version is confirmed, the skill pauses. It creates the milestone of the next minor version if it does not exist, and reports what it finds without changing anything else: whether a milestone matches the version, the issues still open in it, the issues closed since the previous release that have no milestone, and the closed issues found in the milestone of a later version, for which it asks you what to do. Do the other changes yourself, then tell the skill to resume.
-
 ### Release notes preparation
+
+**With the skill**: it drafts the release notes and writes every change listed below. Review them.
 
 Prepare the release notes **before** the publication, so you can publish them quickly once the release resources (npm package, examples and website assets) are available.
 
@@ -86,7 +88,9 @@ At this stage the GitHub draft release does not exist yet, so the skill writes t
 
 ### Preparation pull request
 
-The skill commits the `CHANGELOG.md` entry, the bundle size and test histories and the size budgets on a new branch, and opens the pull request. The version itself is left alone: the files keep the development version, which the publication workflow replaces.
+**With the skill**: it commits the `CHANGELOG.md` entry, the bundle size and test histories and the size budgets on a new branch, and opens the pull request. Review and merge it.
+
+The version itself is left alone: the files keep the development version, which the publication workflow replaces.
 
 The title of the pull request **must** start with `chore(release): prepare version <version>`, for instance `chore(release): prepare version 0.26.0`. The squash merge keeps it as the subject of the preparation commit, and the publication workflow recognizes the preparation commit by it.
 
@@ -110,7 +114,9 @@ If another pull request is merged before the preparation one, or between its mer
 
 ### Launch the workflow
 
-Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch, and enter the version without the `v` prefix, for instance `0.26.0`. The `release` skill can also launch it for you, and follows the run.
+**With the skill**: once the preparation pull request is merged, it launches the workflow with the version and follows the run.
+
+Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch, and enter the version without the `v` prefix, for instance `0.26.0`.
 
 Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
 
@@ -146,6 +152,8 @@ If the [Publish NPM Package](https://github.com/maxGraph/maxGraph/actions/workfl
 
 ## Phase 3: Finalization
 
+**With the skill**: run `/release` once the draft GitHub release exists. It replaces the top of the draft with the prepared release notes and keeps the `Resources` section. Then review the draft, tick the announcement checkbox and publish it, as described below.
+
 The `Create GitHub release` workflow has initiated a new draft GitHub release, which needs to be updated and published.
 For more details about GitHub release, follow the [GitHub help](https://help.github.com/en/github/administering-a-repository/managing-releases-in-a-repository#creating-a-release)
 
@@ -162,8 +170,6 @@ The GitHub workflow automatically attaches the examples and website zip files to
 The draft release already exists at this point, so it is time to update its content with what you prepared during the [Release notes preparation](#release-notes-preparation).
 Replace everything above the `Resources` section (summary, breaking changes, highlights, the bundle size tables and the documentation changes), and keep `Resources` and the automatically generated list below it.
 Also, keep the release date already present on the first line of the draft, which the workflow set to the actual release date.
-
-If you used the `release` skill, run `/release` to apply this update automatically.
 
 Before you publish the release, make sure that a discussion will be created in the `Announces` category when the release
 is published, by ticking the corresponding checkbox.
