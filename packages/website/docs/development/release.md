@@ -4,23 +4,33 @@ description: Explain how to do a release of maxGraph.
 
 # Release how-to
 
-This page explains how to release a new version of `@maxgraph/core`.
+This page is for the maintainers who release a new version of `@maxgraph/core`. It walks through the whole release, from choosing the version to announcing it, in three phases: a pull request prepares the content of the release, a GitHub Actions workflow publishes it, and the release notes are then finalized on the GitHub release page.
 
-The release process is partially automated with GitHub Actions, but initialization steps (version updates, tagging) are manual. Further automation is tracked in [#664](https://github.com/maxGraph/maxGraph/issues/664).
+The `release` Claude Code skill (`.claude/skills/release`), invoked with `/release`, guides you through the three phases: it prepares and opens the pull request, launches the workflow and follows its run, then updates the GitHub release. Each section below says what the skill does for you.
+
+| Phase | What | How | Result |
+|---|---|---|---|
+| [1. Preparation](#phase-1-preparation) | version choice, milestone, release notes, `CHANGELOG.md`, bundle size and test histories, size budgets | a pull request, prepared with the `release` Claude Code skill, reviewed and squash merged as usual | the **preparation commit** on `main` |
+| [2. Publication](#phase-2-publication) | release commit, tag, next development version | the `Release` GitHub Actions workflow, launched by hand | the tag `v<version>`, which publishes the npm package and creates the draft GitHub release |
+| [3. Finalization](#phase-3-finalization) | release notes and announcement | the GitHub release page, updated by the `release` skill or by hand | the published GitHub release and its announcement |
+
+Run the three phases one after the other, ideally the same day: between the merge of the preparation pull request and the publication, `CHANGELOG.md` already describes the version while the code still carries the development version. Do not merge any other pull request in between.
+
+The reasons behind this process are recorded in [ADR 0005](https://github.com/maxGraph/maxGraph/blob/bc3f4b312c274cf0c39ec6b6dd029cea089417db/docs/adr/0005-automate-the-release-tag-with-a-github-app.md).
 
 ## Prerequisites
 
-- Releases are done from the default branch
-- Ensure that all GitHub Actions runs are successful
-- Make sure that the documentation is up-to-date
+- Releases are done from the default branch, `main`.
+- Ensure that all GitHub Actions runs of `main` are successful.
+- Make sure that the documentation is up-to-date.
 
-## Preparation
+## Phase 1: Preparation
 
-The preparation is done with the `prepare-release` Claude Code skill (`.claude/skills/prepare-release`). Invoke it with `/prepare-release`. It follows the steps below in this order: it starts with the version, then pauses so that the milestone is managed once the version is known, and resumes with the release notes.
+The preparation is done with the `release` Claude Code skill (`.claude/skills/release`). Invoke it with `/release`. It follows the steps below in this order: it starts with the version, then pauses so that the milestone is managed once the version is known, resumes with the release notes, and ends by opening the preparation pull request.
 
 ### Version
 
-Between two releases, the `main` branch carries a development version: the next patch version of the latest release with the `-dev` suffix, for instance `0.25.3-dev` after `0.25.2`. It tells a build of `main` apart from the release it follows. The development version may never be released: when the next release is a minor one, `0.25.3-dev` is followed by `0.26.0`. See [ADR 0004](https://github.com/maxGraph/maxGraph/blob/main/docs/adr/0004-give-main-a-development-version.md) for the reasons.
+Between two releases, the `main` branch carries a development version: the next patch version of the latest release with the `-dev` suffix, for instance `0.25.3-dev` after `0.25.2`. It tells a build of `main` apart from the release it follows. The development version may never be released: when the next release is a minor one, `0.25.3-dev` is followed by `0.26.0`. See [ADR 0004](https://github.com/maxGraph/maxGraph/blob/a203b3c0afcde31cc6cd91b715ee6dd4a67dd4f1/docs/adr/0004-give-main-a-development-version.md) for the reasons.
 
 The latest release is therefore known twice: from the development version, `node scripts/versions.mjs previous-release` prints `0.25.2` for `0.25.3-dev`, and from the latest tag. Both must agree. If they do not, the development version was not set after the previous release, or was changed by hand: understand why before going further.
 
@@ -34,6 +44,7 @@ Decide on the new version depending on the type of changes:
       ```
     - going to the [latest GitHub release page](https://github.com/maxGraph/maxGraph/releases/latest) and checking the commits since this release (a link is available just above the release title).
 - Until we release the first major version, bump the minor version if the release contains new features or breaking changes.
+- Only release a version `X.Y.Z`: the publication workflow refuses a pre-release such as `0.26.0-rc.1`.
 
 The skill applies these rules: it computes the version from the conventional commits since the latest release, proposes it, and waits for your confirmation.
 
@@ -57,7 +68,7 @@ Once the version is confirmed, the skill pauses. It creates the milestone of the
 
 ### Release notes preparation
 
-Prepare the release notes **before** running the tag and npm publish operations, so you can publish them quickly once the release resources (npm package, examples and website assets) are available.
+Prepare the release notes **before** the publication, so you can publish them quickly once the release resources (npm package, examples and website assets) are available.
 
 Release notes are documented in two places: the `CHANGELOG.md` file in the repository and the GitHub release page (the latter is initialized from a template by a GitHub Actions workflow). The detailed release notes are written first: the **one-line summary** of the `CHANGELOG.md` entry, which broadly describes the changes in the release, is derived from them, and is reused on the GitHub release page.
 
@@ -71,62 +82,71 @@ The skill analyzes the commits since the previous release and their linked pull 
 - run the tests of the core package with coverage, and append the number of tests and the coverage of the new version to the test history (`docs/release-history/core-tests.csv`),
 - tighten the size budgets of the examples whose bundle shrank, so that they match the sizes of the new version. The CI fails when a bundle exceeds its budget, but does not detect a budget left too loose after a bundle got smaller. The webpack examples are built locally for this, since their entrypoint size is not precise enough in the CI logs.
 
-The `CHANGELOG.md`, bundle size history, test history and size budget changes are left uncommitted: they are part of the release commit (see [Apply changes in the source code](#apply-changes-in-the-source-code)). So the skill writes them on an up-to-date `main` branch, and asks you to switch to it if needed.
+At this stage the GitHub draft release does not exist yet, so the skill writes the release notes to a local file, `RELEASE_NOTES_DRAFT.md`, ignored by git. It uses them again in [phase 3](#phase-3-finalization).
 
-The skill is used in two phases:
-- **Now, to prepare the content**: run it during this preparation step. At this stage the GitHub draft release does not exist yet, so the skill writes the release notes to a local file.
-- **Later, to finalize the GitHub release**: once the tag is pushed and the npm package is published, the draft GitHub release exists, so the skill can update it in place while preserving the auto-generated `Resources` section (see [Finalize the GitHub release](#finalize-the-github-release)).
+### Preparation pull request
 
-### Apply changes in the source code
+The skill commits the `CHANGELOG.md` entry, the bundle size and test histories and the size budgets on a new branch, and opens the pull request. The version itself is left alone: the files keep the development version, which the publication workflow replaces.
 
-- Prerequisites:
-  - Releases are done from the default branch, so all changes are done in the `main` branch.
-  - These changes are going to be done locally and then pushed to the repository.
-  - Make sure that the code is up to date with the `main` branch. Run `git pull` to get the latest changes. If it brings commits merged after the release preparation, prepare the release again, since the release notes, the bundle sizes and the test history describe the code the skill measured: first discard the uncommitted changes of the previous run, restoring only the tracked files the skill listed in its final report (`git restore <files>`; `RELEASE_NOTES_DRAFT.md` is ignored by git and rewritten by the next run), then run the `prepare-release` skill again. Both are needed: the skill requires a clean working tree, and its test history step refuses a row that already exists.
-- Update the version in various files by running, from the repository root: `node scripts/update-versions.mjs <version>` (replace `<version>` with the new version). It replaces the development version, `0.25.3-dev` for instance, by the version being released.
-- Check the `CHANGELOG.md` entry of the new version written by the `prepare-release` skill during [Release notes preparation](#release-notes-preparation). If you write it yourself, follow the format of the previous entries:
-  - Add the version heading right after the note of the `## Unreleased` section, followed by the release date.
+The title of the pull request **must** start with `chore(release): prepare version <version>`, for instance `chore(release): prepare version 0.26.0`. The squash merge keeps it as the subject of the preparation commit, and the publication workflow recognizes the preparation commit by it.
+
+Review the pull request:
+- Check the `CHANGELOG.md` entry of the new version. If you write it yourself, follow the format of the previous entries:
+  - Add the version heading right after the note of the `## Unreleased` section, followed by the release date, the day you plan to run the publication.
   - Add a link to the future GitHub release, as shown below:
 ```
 For more details, see the [0.1.0 Changelog](https://github.com/maxGraph/maxGraph/releases/tag/v0.1.0) on the GitHub release page.
 ```
   - Add the one-line summary of the release notes.
   - Include all breaking changes, at the summary level, or state `**Breaking Changes**: none.` when there are none.
-- Check the new rows of the bundle size history and of the test history (`docs/release-history`), also written by the skill.
-- Check the size budgets of the examples (`webpack.config.js` and `vite.config.js` of the `packages/*-example*` directories), tightened by the skill.
+- Check the new rows of the bundle size history and of the test history (`docs/release-history`).
+- Check the size budgets of the examples (`webpack.config.js` and `vite.config.js` of the `packages/*-example*` directories).
 
-- Make a single commit that includes the changes described above
-  - Use the following template for the commit message: `chore(release): prepare version 0.2.0`
-- Create a git-annotated tag on this commit, prefixing the version with a `v`. For example, if the version is 0.2.0, run:
-```
-git fetch --tags
-git tag -a v0.2.0 -m "chore: release version 0.2.0"
-```
-- Set the development version that follows the release, and commit it:
-  - Run, from the repository root: `node scripts/update-versions.mjs --next-development`. It reads the released version and sets the next patch version with the `-dev` suffix, `0.2.1-dev` for `0.2.0`.
-  - Make a second commit with these changes, using the following template for the commit message: `chore(release): start the development of 0.2.1-dev`
-  - The tag stays on the release commit, the one before. Check it with `git log --oneline --decorate -2`. The npm publication workflow fails if the version of the tagged commit differs from the tag.
-- Push the two commits and the tag, during the same bypass of the rulesets
-  - The default branch and the tags are protected by GitHub rulesets that prevent direct pushing.
-  - Update the rulesets and add a [bypass permission](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-ruleset) for your account.
-  - Push the default branch, which carries the two commits: `git push origin main`
-  - Push the tag, for example `git push origin v0.2.0`
-  - Update the rulesets to remove the bypass permissions.
+Then squash merge it. Its squash merge on `main` is the **preparation commit**.
 
+If another pull request is merged before the preparation one, or between its merge and the publication, prepare the release again: the release notes, the bundle sizes and the test history describe the code the skill measured. The publication workflow refuses to run when the head of `main` is not the preparation commit, so a pull request merged in between is never released by mistake.
 
-## Publish the npm package
+## Phase 2: Publication
 
-The package is published automatically once the Git tag is pushed thanks to a [GitHub workflow](https://github.com/maxGraph/maxgraph-integration-examples/actions/workflows/publish-npm-package.yml).
+### Launch the workflow
 
-If its execution fails, and you want to publish the package manually:
+Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch, and enter the version without the `v` prefix, for instance `0.26.0`. The `release` skill can also launch it for you, and follows the run.
+
+Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
+
+The workflow first checks that `main` is ready: the head of `main` is the preparation commit of this version, `CHANGELOG.md` has its entry, the tag does not exist yet, and `main` carries the development version following the latest release. Then, in a few seconds:
+1. it creates the **release commit** `chore(release): <version>` on `main`, setting the released version;
+2. it creates the tag `v<version>` on that commit;
+3. it creates the commit `chore(release): start the development of <next development version> [skip ci]` on `main`, which sets the next development version, `0.26.1-dev` after `0.26.0`. The `[skip ci]` marker avoids building `main` a second time for a change of version only.
+
+Both commits are signed by GitHub. The tag starts two other workflows:
+- [Publish NPM Package](https://github.com/maxGraph/maxGraph/actions/workflows/publish-npm-package.yml), which checks that the version of the package matches the tag and publishes it to npm,
+- [Create GitHub release](https://github.com/maxGraph/maxGraph/actions/workflows/create-github-release.yml), which builds the examples and the website, and creates the draft GitHub release with these assets.
+
+The summary of the `Release` run links both runs. If it shows a warning instead, saying that a run was not found, check the Actions tab by hand: the run may be queued or stuck, or GitHub may have an incident.
+
+### When the workflow fails
+
+The workflow can be re-run: it detects what a previous run already did, and resumes.
+
+- **A check fails before any commit**: nothing was changed. Fix the cause, for instance prepare the release again when a pull request was merged after the preparation one, then launch the workflow again.
+- **The release commit exists but not the tag**: re-run the workflow, it creates the tag on that commit, then the development commit.
+- **The tag exists but not the development commit**, for instance because a pull request was merged in the meantime: re-run the workflow, it only creates the development commit. Otherwise, set the development version through a pull request, with `node scripts/update-versions.mjs --next-development`.
+
+A tag cannot be deleted, so a version whose tag exists is released, even if its publication failed. When the package of that version cannot be published, not even [manually](#publish-the-npm-package-manually), release a new patch version with the same content:
+- publish the GitHub release of the failed version as usual, stating at the top of its release notes that the version was not published to npm and naming the patch version that replaces it;
+- in the release notes of the patch version, and in its `CHANGELOG.md` entry, state that it only publishes the content of the failed version, and link to its release notes.
+
+### Publish the npm package manually
+
+If the [Publish NPM Package](https://github.com/maxGraph/maxGraph/actions/workflows/publish-npm-package.yml) workflow fails, and you want to publish the package manually:
 - Checkout the tag that has just been created
 - From packages/core:
   - run `npm publish`
 
+## Phase 3: Finalization
 
-## Finalize the GitHub release
-
-The release workflow has initiated a new draft GitHub release, which needs to be updated and published.
+The `Create GitHub release` workflow has initiated a new draft GitHub release, which needs to be updated and published.
 For more details about GitHub release, follow the [GitHub help](https://help.github.com/en/github/administering-a-repository/managing-releases-in-a-repository#creating-a-release)
 
 This new draft release includes a template to guide the writing of the content, so update the content accordingly to the
@@ -139,11 +159,11 @@ Pull Request and regenerate the list.
 
 The GitHub workflow automatically attaches the examples and website zip files to the release as assets, so check that they are present.
 
-The draft release already exists at this point, so it is time to update its content with what you prepared during the [Release notes preparation](#release-notes-preparation) phase.
+The draft release already exists at this point, so it is time to update its content with what you prepared during the [Release notes preparation](#release-notes-preparation).
 Replace everything above the `Resources` section (summary, breaking changes, highlights, the bundle size tables and the documentation changes), and keep `Resources` and the automatically generated list below it.
 Also, keep the release date already present on the first line of the draft, which the workflow set to the actual release date.
 
-If you used the `prepare-release` skill, run `/prepare-release` to apply this update automatically.
+If you used the `release` skill, run `/release` to apply this update automatically.
 
 Before you publish the release, make sure that a discussion will be created in the `Announces` category when the release
 is published, by ticking the corresponding checkbox.
