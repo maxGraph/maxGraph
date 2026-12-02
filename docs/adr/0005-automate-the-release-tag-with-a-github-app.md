@@ -30,7 +30,7 @@ The tag push starts the rest: `publish-npm-package.yml` checks that the version 
 publishes it with npm trusted publishing, and `create-github-release.yml` creates the draft GitHub release from the
 tag. Both trigger on `push: tags: v*`.
 
-The goal, stated in issue #664 and an objective since the first release, is to automate the part that is still manual,
+The goal, stated in [issue #664](https://github.com/maxGraph/maxGraph/issues/664) and an objective since the first release, is to automate the part that is still manual,
 so that a release is simpler, faster and less error-prone, and that any maintainer, a user with the Maintain or Admin
 role of the repository, can make one without the admin role. Ideally, a maintainer launches a GitHub Actions workflow
 by hand, gives the version, and the workflow updates the version in the files, commits, creates the tag and pushes
@@ -39,7 +39,7 @@ change: no tool taking over the whole release.
 
 Two recent changes make it timely. ADR 0004 added a second version commit to every release, one more manual step.
 The workflow execution protections of GitHub Actions, generally available since September 2026, make it possible to
-let only maintainers launch the release workflow, which issue #664 requires.
+let only maintainers launch the release workflow, which [issue #664](https://github.com/maxGraph/maxGraph/issues/664) requires.
 
 ## Decision
 
@@ -120,7 +120,7 @@ repositories only.
 - **A role check written in the workflow**, reading `role_name` through the collaborator permission endpoint. It lives
   in the workflow, so a copy on a branch can drop it.
 - **A tool handling the whole release.** Out of scope: only the part that is still manual is automated, as stated in
-  issue #664.
+  [issue #664](https://github.com/maxGraph/maxGraph/issues/664).
 
 ## Consequences
 
@@ -138,7 +138,7 @@ repositories only.
 
 - **The tag is no longer signed.** Today the tags are annotated, signed and "Verified". The trust now rests on the
   target commit, signed by GitHub and "Verified", and on the npm provenance the publication already produces.
-  Issue #664 says the tag should be signed: this is accepted as a step back, since keeping it "Verified" needs a
+  [Issue #664](https://github.com/maxGraph/maxGraph/issues/664) says the tag should be signed: this is accepted as a step back, since keeping it "Verified" needs a
   machine user, rejected in the alternatives.
 - **`main` contradicts itself between the merge of the preparation pull request and the workflow run**: the changelog
   has the heading of the version while `package.json` still carries the development version. Running phase 2 right

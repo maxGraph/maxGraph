@@ -87,7 +87,7 @@ The `release` skill is the current `prepare-release` skill, renamed since it cov
 the preparation only.
 
 The changelog preparation stays manual, and the release mechanism is not replaced by a dedicated tool, as stated in
-issue #664.
+[issue #664](https://github.com/maxGraph/maxGraph/issues/664).
 
 ## Repository state relevant to the automation
 
@@ -109,7 +109,7 @@ issue #664.
   auto-merge, so any actor allowed to merge can merge a pull request as soon as it is opened. The ruleset also sets
   `require_extra_approval_for_unattributed_changes`, a parameter not documented at the time of writing. Only squash
   merges are enabled on the repository. Read on 2026-11-29.
-- No ruleset requires signed commits. The signature of the release commit is a project policy stated in issue #664,
+- No ruleset requires signed commits. The signature of the release commit is a project policy stated in [issue #664](https://github.com/maxGraph/maxGraph/issues/664),
   not something GitHub enforces.
 - A GitHub App cannot be a team member, so an App has to be added to a bypass list as an actor of its own.
 - The bypass lists are returned by the API only to an account with the admin role. With the maintain role,
@@ -121,7 +121,7 @@ issue #664.
   existing ones already do.
 - The `github-pages` environment is used by `generate-website.yml`.
 - The `npm-publish` environment exists, but no workflow uses it: `publish-npm-package.yml` declares no `environment:`.
-  Issue #664 still has a task to decide whether the npm publication is protected by such an environment.
+  [Issue #664](https://github.com/maxGraph/maxGraph/issues/664) still has a task to decide whether the npm publication is protected by such an environment.
 - No GitHub App is dedicated to the release. It has to be created.
 
 ## Where the version bump goes
@@ -132,7 +132,7 @@ Two places were considered for the output of `update-versions.mjs`.
 the changelog, the release stays a single reviewed commit, and the workflow only creates a tag, so it never writes to
 `main`.
 
-**In the workflow**, as issue #664 first described it, retained on 2026-11-29: the preparation pull request leaves the
+**In the workflow**, as [issue #664](https://github.com/maxGraph/maxGraph/issues/664) first described it, retained on 2026-11-29: the preparation pull request leaves the
 version alone, and the workflow makes every version commit on `main`.
 
 What settled it is the development version of `main`, decided in
@@ -318,7 +318,7 @@ for the tag signature only.
 
 Today the tags are annotated, signed by the maintainer and "Verified". With option B the tag is a lightweight ref,
 without signature. The trust moves entirely to the target commit, which is the release commit created by the workflow
-through the GitHub API, signed by GitHub and "Verified". Issue #664 states that the tag SHOULD be signed, so this is a
+through the GitHub API, signed by GitHub and "Verified". [Issue #664](https://github.com/maxGraph/maxGraph/issues/664) states that the tag SHOULD be signed, so this is a
 deliberate step back, accepted because only option D avoids it, at a cost out of proportion with the gain.
 
 ## Restricting the launch to the Maintain role
@@ -568,7 +568,7 @@ Each step is useful on its own.
    Update the references to the old name: the release how-to, the `core-test-history` skill, the bundle sizes scripts
    and README, `create-github-release.yml`, `.gitignore` and `docs/release-history/README.md`. The ADRs and analyses
    keep it where they describe the process at the time they were written.
-8. Settle the task of issue #664 on protecting the npm publication with an environment: either bind the npm trusted
+8. Settle the task of [issue #664](https://github.com/maxGraph/maxGraph/issues/664) on protecting the npm publication with an environment: either bind the npm trusted
    publisher to the `npm-publish` environment and declare it in `publish-npm-package.yml`, which would gate the
    publication on GitHub's side whatever workflow file the tag carries, or delete that environment, which no workflow
    uses.
