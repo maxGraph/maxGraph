@@ -5,7 +5,8 @@
   2026-11-29, hypotheses validated in the playground repository on 2026-12-01
 - **Scope**: the release process, `.github/workflows/`, the tag rulesets and the Actions policies of the repository,
   the organization secrets and variables, `scripts/update-versions.mjs`, the
-  [release how-to](../../packages/website/docs/development/release.md) and the `prepare-release` skill
+  [release how-to](../../packages/website/docs/development/release.md) and the `prepare-release` skill, renamed
+  `release`
 - **Analysis basis**: commit `032365667d5670ceb31728aa2800c4e9134aa706`, after version 0.25.2, and the release process
   read again at commit `a203b3c0afcde31cc6cd91b715ee6dd4a67dd4f1`, which gave `main` a development version
 - **Related**: [analysis 005](../analyses/005-automate-release-tagging.md), which holds the evidence and the details

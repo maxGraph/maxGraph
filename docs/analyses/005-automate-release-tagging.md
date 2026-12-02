@@ -79,9 +79,12 @@ Signatures today, read through the API:
 
 | Phase | What | How |
 |---|---|---|
-| 1. Preparation | issues and milestones, punch line, release notes content, version choice, `CHANGELOG.md`, bundle size and test histories, size budgets | a regular pull request, reviewed and squash merged as usual |
-| 2. Publication | commit the released version, create the tag `v<version>` on that commit, which starts the npm publication and the draft GitHub release, then commit the next development version | a new `workflow_dispatch` workflow, launched by a maintainer with the version as input |
-| 3. Finalization | finish and publish the GitHub release notes | by hand or with the `prepare-release` skill, unchanged |
+| 1. Preparation | issues and milestones, punch line, release notes content, version choice, `CHANGELOG.md`, bundle size and test histories, size budgets | a regular pull request, reviewed and squash merged as usual, prepared with the `release` skill |
+| 2. Publication | commit the released version, create the tag `v<version>` on that commit, which starts the npm publication and the draft GitHub release, then commit the next development version | a new `workflow_dispatch` workflow, launched by a maintainer with the version as input, by hand or through the `release` skill |
+| 3. Finalization | finish and publish the GitHub release notes | by hand or with the `release` skill, as today |
+
+The `release` skill is the current `prepare-release` skill, renamed since it covers the three phases rather than
+the preparation only.
 
 The changelog preparation stays manual, and the release mechanism is not replaced by a dedicated tool, as stated in
 issue #664.
@@ -542,10 +545,17 @@ Each step is useful on its own.
    the link of the npm publication workflow, which still points to the `maxgraph-integration-examples` repository.
    State that the title of the preparation pull request starts with `chore(release): prepare version <version>`: the
    workflow identifies the preparation commit by it.
-7. Update the `prepare-release` skill, which leaves its changes uncommitted on `main` for the manual release commit, so
-   that it prepares a pull request without the version bump instead, titled
-   `chore(release): prepare version <version>`. Its check of the previous release against the development version
-   stays.
+7. Rename the `prepare-release` skill to `release`, since it covers the three phases, and update it:
+   - phase 1: it prepares a pull request titled `chore(release): prepare version <version>`, without the version bump,
+     instead of leaving its changes uncommitted on `main` for the manual release commit. Its check of the previous
+     release against the development version stays;
+   - phase 2, new: once the pull request is merged, it launches the release workflow with the version and follows the
+     run until the tag and the development commit exist;
+   - phase 3: it finalizes the GitHub draft release, as today.
+
+   Update the references to the old name: the release how-to, the `core-test-history` skill, the bundle sizes scripts
+   and README, `create-github-release.yml`, `.gitignore` and `docs/release-history/README.md`. The ADRs and analyses
+   keep it where they describe the process at the time they were written.
 8. Settle the task of issue #664 on protecting the npm publication with an environment: either bind the npm trusted
    publisher to the `npm-publish` environment and declare it in `publish-npm-package.yml`, which would gate the
    publication on GitHub's side whatever workflow file the tag carries, or delete that environment, which no workflow
