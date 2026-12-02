@@ -115,6 +115,37 @@ Decided: the rule update (commit `e5ed7cd61`) goes in the **first PR that applie
 `isNullish` checks under the new rule (a bug fix or a folder PR), so the rule reaches `main` with the code that
 follows it. It landed with #1349, and this branch dropped the commit.
 
+### Signature of `isNullish`: kept, no positive guard
+
+Question (2026-12-02): should `isNullish` return a `NonNullable` type, like
+[`isPresent` of ts-extras](https://github.com/sindresorhus/ts-extras/blob/main/source/is-present.ts)
+(`<T>(value: T): value is NonNullable<T>`)?
+
+Measured with TypeScript 6.0.3, strict: `!isNullish(x)` narrows exactly like `isPresent(x)` for unions
+(`string | number | null | undefined`), `T | null`, `unknown`, `any` and `boolean | undefined`. Since TypeScript 5.5,
+`.filter((x) => !isNullish(x))` also infers the narrowed element type without a cast. The one difference is a value
+typed by a **bare type parameter** `T`: `!isNullish(t)` leaves `T`, `isPresent(t)` gives `NonNullable<T>`.
+
+No generic signature of `isNullish` closes that gap, since TypeScript does not narrow a bare `T` to `NonNullable<T>`
+in the false branch of a type guard:
+
+| Signature | Bare `T` narrowed by `!isNullish(t)` | Other cases |
+|---|---|---|
+| `(v: unknown): v is null \| undefined` (current) | no | all as `isPresent` |
+| `<T>(v: T): v is Extract<T, null \| undefined>` | no | `unknown` and `boolean \| undefined` worse |
+| `<T>(v: T \| null \| undefined): v is null \| undefined` | no | all as `isPresent` |
+| `<T>(v: T): v is T & (null \| undefined)` | no | `boolean \| undefined` worse |
+| `<T>(v: T): v is Exclude<T, NonNullable<T>>` | no | `unknown` worse |
+| same as the third one, as an overload | no | all as `isPresent` |
+
+Only a positive guard (`isPresent`) or `t !== null && t !== undefined` narrows a bare `T`.
+
+Decided: keep `isNullish` as it is, and add no positive guard. The codemod dry run on `packages/core/src` plans 1264
+sites and none has an operand typed by a bare type parameter, so the gap costs nothing. A positive helper would bring
+back the duplication #732 removed (`isNotNullish`, replaced by `!isNullish`). If a bare `T` site shows up, write
+`t !== null && t !== undefined` there, with a comment saying why. The existing `isNullish` calls of `main` were not
+checked for bare `T` operands.
+
 ### Phase 0: this branch
 
 #### `.claude/rules/architecture/coding-practices.md`
