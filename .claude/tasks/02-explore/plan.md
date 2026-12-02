@@ -243,7 +243,8 @@ Every folder PR follows the same procedure, so it is described once.
 4. Strict comparisons (`=== null`, `!== undefined`...): convert those of `explore.md` section 4 that do not need to
    stay strict; keep the others with a comment saying why.
 5. `?.` / `??`: apply `prefer-optional-chain` by hand: run it through the scan config to list the sites, but its
-   `--fix` changes nothing there, since the rule only offers suggestions on them (seen on `view/layout`). Apply also the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
+   `--fix` changes nothing there, since the rule only offers suggestions on them (seen on `view/layout`). Apply also
+   the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
    **Never** the `||` defaults (`preferNullishOverOr`): each is a behaviour change, listed in the PR description for a
    later decision. Then remove the `isNullish` imports these rewrites left unused: the lint of the repository does not
    report them (`no-unused-vars` is off), the code analysis of the pull request does (found on `view/layout`).
