@@ -48,7 +48,7 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 - [ ] **Task 35**: Catch-up PR: files skipped in the earlier folder PRs - `task-35.md` (depends on 1, 3, 9 to 27; waits for open PRs)
 - [ ] **Task 36**: Stories PR: TypeScript stories - `task-36.md` (depends on 3, 9 to 15)
 - [ ] **Task 37**: Stories PR: JavaScript stories - `task-37.md` (depends on 36)
-- [ ] **Task 38**: Close the programme: global eqeqeq and the strict-boolean-expressions decision - `task-38.md` (depends on 32 to 37)
+- [ ] **Task 38**: Close the programme: global eqeqeq and the decision on the type-aware rules - `task-38.md` (depends on 32 to 37)
 
 ## Execution Order
 
