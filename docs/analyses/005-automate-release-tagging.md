@@ -151,10 +151,10 @@ version alone, and the workflow makes every version commit on `main`.
 
 What settled it is the development version of `main`, decided in
 [ADR 0004](../adr/0004-give-main-a-development-version.md) and carried by `main` since `0.25.3-dev`. Setting the next
-one after each release is a write to `main` that the workflow has to make anyway, right after the tag: until it lands, every
-build of `main` reports the released version again, and a pull request merged in that window is built with it. The App
-then needs a bypass of `default branch - require PR` whatever happens to the release version, and the main argument for
-the bump in the pull request, a workflow that never writes to `main`, is gone. Keeping both version changes in the
+one after each release is a write to `main` that the workflow has to make anyway, right after the tag: until it lands,
+every build of `main` reports the released version again, and a pull request merged in that window is built with it. The
+App then needs a bypass of `default branch - require PR` whatever happens to the release version, and the main argument
+for the bump in the pull request, a workflow that never writes to `main`, is gone. Keeping both version changes in the
 workflow puts the whole version handling in one place:
 
 - the preparation pull request leaves the version alone: it changes `CHANGELOG.md`, the bundle size and test
@@ -444,8 +444,9 @@ jobs targeting it, whoever launched them.
 ## Workflow outline
 
 Trigger `workflow_dispatch`, input `version` (for instance `0.26.0`, without the `v` prefix). A `concurrency` group,
-without cancellation of the run in progress, keeps two launches from running at the same time: both would otherwise pass
-the check that the tag does not exist.
+without cancellation of the run in progress, keeps two launches from running at the same time: both would otherwise
+find no tag and start the release. A launch on another branch than `main` stops at once: the run would use the workflow
+file of that branch.
 
 Before it starts, the workflow execution protection rejects a launch by a user without the Maintain or Admin role.
 
@@ -456,7 +457,7 @@ Before it starts, the workflow execution protection rejects a launch by a user w
    3. check that the head of `main` is the preparation commit: its subject starts with
       `chore(release): prepare version <version>`, otherwise fail, so that a pull request merged in between is never
       released by mistake. "Starts with", since the squash merge appends ` (#N)` to the title of the pull request,
-   4. check that `CHANGELOG.md` has a `## <version>` heading and that the tag `v<version>` does not exist,
+   4. check that `CHANGELOG.md` has a `## <version>` heading,
    5. check that the version of `packages/core/package.json` is a development version that the input does not go below,
       `0.26.0` or above for `0.26.0-dev`, and that the release it follows, given by
       `node scripts/versions.mjs previous-release`, matches the latest tag, given by `git describe --tags --abbrev=0`
@@ -492,10 +493,13 @@ reads what a previous run already did, and resumes:
   `packages/core/package.json` on `main` still carries `<version>`: step 9 failed, for instance because a pull request
   was merged in between. Only step 9 runs. A tag on any other commit stops the run, since its tag workflows would not
   publish this release;
-- `main` has a commit `chore(release): <version>` carrying `<version>`, and the tag does not exist: step 8 failed.
-  The run resumes at step 8 on that commit, then runs step 9.
+- `main` has a commit `chore(release): <version>` carrying `<version>`, the tag does not exist, and `main` still
+  carries `<version>`: step 8 failed. The run resumes at step 8 on that commit, then runs step 9. When `main` moved on
+  to a development version, the tag was deleted after the release, and the run stops rather than publish that commit
+  again.
 
-Any other state goes through every check. The development commit can also be made by hand through a pull request.
+The tag existing while `main` no longer carries `<version>` means the version is released: the run stops. Any other
+state goes through every check. The development commit can also be made by hand through a pull request.
 
 No loop guard is needed: the workflow is launched by hand only, and its commits start the usual workflows of `main`
 (`build.yml`, `generate-website.yml`), not itself.

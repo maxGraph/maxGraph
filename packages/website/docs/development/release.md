@@ -116,7 +116,7 @@ If another pull request is merged before the preparation one, or between its mer
 
 **With the skill**: once the preparation pull request is merged, it launches the workflow with the version and follows the run.
 
-Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch, and enter the version without the `v` prefix, for instance `0.26.0`.
+Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch (the workflow refuses to run on another one), and enter the version without the `v` prefix, for instance `0.26.0`.
 
 Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
 
@@ -138,6 +138,8 @@ The workflow can be re-run: it detects what a previous run already did, and resu
 - **A check fails before any commit**: nothing was changed. Fix the cause, for instance prepare the release again when a pull request was merged after the preparation one, then launch the workflow again.
 - **The release commit exists but not the tag**: re-run the workflow, it creates the tag on that commit, then the development commit.
 - **The tag exists but not the development commit**, for instance because a pull request was merged in the meantime: re-run the workflow, it only creates the development commit. Otherwise, set the development version through a pull request, with `node scripts/update-versions.mjs --next-development`.
+- **The run stops because the tag is not on the release commit**: the tag `v<version>` was created by something else than the workflow. Do not go on, check by hand where it points and why.
+- **The run stops because the version is already released**, or because the release commit exists while `main` moved on to a development version: this version is done, or its tag is missing. Check by hand, and release the next version rather than this one.
 
 A tag cannot be deleted, so a version whose tag exists is released, even if its publication failed. When the package of that version cannot be published, not even [manually](#publish-the-npm-package-manually), release a new patch version with the same content:
 - publish the GitHub release of the failed version as usual, stating at the top of its release notes that the version was not published to npm and naming the patch version that replaces it;
