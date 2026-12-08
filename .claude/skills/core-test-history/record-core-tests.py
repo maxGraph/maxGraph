@@ -10,6 +10,7 @@ Usage, from the root of the repository:
 import argparse
 import csv
 import datetime
+import io
 import os
 import re
 import subprocess
@@ -71,8 +72,9 @@ def main():
         fail(f'--date must be a valid YYYY-MM-DD date, got "{args.date}"')
 
     with open(CSV_PATH, newline='') as csv_file:
-        reader = csv.DictReader(csv_file)
-        header, rows = reader.fieldnames, list(reader)
+        original_content = csv_file.read()
+    reader = csv.DictReader(io.StringIO(original_content, newline=''))
+    header, rows = reader.fieldnames, list(reader)
     if args.replace:
         if not rows or rows[-1]['Description'] != args.description:
             fail(f'--replace: the last row of {CSV_PATH} is not "{args.description}", '
@@ -92,6 +94,9 @@ def main():
     if run_log:
         os.remove(run_log)  # kept only when the run or its parsing fails, to investigate
     if not args.dry_run:
+        with open(CSV_PATH, newline='') as csv_file:
+            if csv_file.read() != original_content:
+                fail(f'{CSV_PATH} changed while the tests ran, nothing written: run the command again')
         with open(CSV_PATH, 'w', newline='') as csv_file:
             writer = csv.DictWriter(csv_file, header, lineterminator='\n')
             writer.writeheader()
