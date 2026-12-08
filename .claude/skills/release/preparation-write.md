@@ -94,13 +94,13 @@ website, such as ADRs, with a permalink pinned to a commit SHA.
 ### 10. CHANGELOG entry
 
 **Prepared again** ([step 0](SKILL.md#0-find-where-the-release-stands), case 4): the `## <target>` section already
-exists, so do not add a second one. Move the entries added to `## Unreleased` since the first preparation into it,
-after its existing entries and with the rules below, and update its release date and summary if the user changes them.
-When the user confirmed another target than the version of that section, for instance a minor version because a
-feature was merged after a patch preparation, rename the section, its heading and its release notes link, to the new
-target first. `## Unreleased` keeps its heading and its note, and ends up with no entry. A block present in both, such
-as `**Breaking Changes**:` or `**Other Changes**:`, is merged into the block of the version section, after its entries.
-The version prepared first is the one of that section, use it in steps 11 and 11c.
+exists, so do not add a second one. Note its version first: it is the version prepared first, used in steps 11 and 11c.
+Move the entries added to `## Unreleased` since the first preparation into it, after its existing entries and with the
+rules below, and update its release date and summary if the user changes them. When the user confirmed another target
+than the version of that section, for instance a minor version because a feature was merged after a patch preparation,
+rename the section, its heading and its release notes link, to the new target first. `## Unreleased` keeps its heading
+and its note, and ends up with no entry. A block present in both, such as `**Breaking Changes**:` or `**Other
+Changes**:`, is merged into the block of the version section, after its entries.
 
 Otherwise, turn the `## Unreleased` section into the entry of the new version, as previous releases did: insert the
 version heading right after the `_**Note:** Yet to be released breaking changes and behavior changes appear here._`
@@ -141,7 +141,7 @@ Append the sizes of `<target>` to both CSV files of `docs/release-history/`: one
 `-` for the previous versions. When the release is prepared again, the row of the version prepared first already
 exists: replace it in place, with `<target>` as its `Version`, rather than adding a second row. A tooling row written
 by the first preparation is named after the previous version, which does not change: keep its name, and update its
-values from the new CI run. A note of `docs/release-history/README.md` written for the version prepared first is
+values the way they were produced, see the bullet below. A note of `docs/release-history/README.md` written for the version prepared first is
 updated with the new figures, and renamed when the target changed. Neither is added a second time.
 
 - When the release contains a toolchain upgrade whose effect was measured or extrapolated, the corresponding
