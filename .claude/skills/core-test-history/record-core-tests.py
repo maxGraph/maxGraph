@@ -10,7 +10,6 @@ Usage, from the root of the repository:
 import argparse
 import csv
 import datetime
-import fcntl
 import io
 import os
 import re
@@ -93,6 +92,11 @@ def main():
         output, run_log = run_tests()
     row = {'Date': args.date, 'Description': args.description, **parse(output)}
     if not args.dry_run:
+        new_content = io.StringIO(newline='')
+        writer = csv.DictWriter(new_content, header, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows + [row])
+        import fcntl  # POSIX only, like the maintainer machines running this script; not needed for --dry-run
         # The lock makes the comparison and the rewrite one step for every run of this script
         with open(CSV_PATH, 'r+', newline='') as csv_file:
             fcntl.flock(csv_file, fcntl.LOCK_EX)
@@ -101,9 +105,7 @@ def main():
                 fail(f'{CSV_PATH} changed while the tests ran, nothing written: {retry}')
             csv_file.seek(0)
             csv_file.truncate()
-            writer = csv.DictWriter(csv_file, header, lineterminator='\n')
-            writer.writeheader()
-            writer.writerows(rows + [row])
+            csv_file.write(new_content.getvalue())
     if run_log:
         os.remove(run_log)  # kept when the run, its parsing or the write fails, to investigate or reuse
     csv.DictWriter(sys.stdout, header, lineterminator='\n').writerow(row)
