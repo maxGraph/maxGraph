@@ -59,13 +59,19 @@ jobs:
           main_version=$(node -p "require('./packages/core/package.json').version")
           if git rev-parse -q --verify "refs/tags/${TAG}" > /dev/null; then
             tag_commit=$(git rev-parse "${TAG}^{commit}")
-            if git merge-base --is-ancestor "$tag_commit" HEAD && [ "$main_version" = "$VERSION" ]; then
-              echo "::notice::The tag ${TAG} exists and main still carries ${VERSION}: only the development commit is left"
-              echo "resume-at=development-commit" >> "$GITHUB_OUTPUT"
-              exit 0
+            if [ "$main_version" != "$VERSION" ]; then
+              echo "::error::The tag ${TAG} already exists and main no longer carries ${VERSION}: this version is already released"
+              exit 1
             fi
-            echo "::error::The tag ${TAG} already exists and main no longer carries ${VERSION}: this version is already released"
-            exit 1
+            # A tag created by hand on another commit would not publish this release: never go on with it
+            tag_subject=$(git log -1 --format=%s "$tag_commit")
+            if ! git merge-base --is-ancestor "$tag_commit" HEAD || [ "$tag_subject" != "chore(release): ${VERSION}" ]; then
+              echo "::error::The tag ${TAG} exists but is not on the release commit of main: '${tag_subject}' (${tag_commit}). Check it by hand"
+              exit 1
+            fi
+            echo "::notice::The tag ${TAG} is on the release commit and main still carries ${VERSION}: only the development commit is left"
+            echo "resume-at=development-commit" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           release_commit=""

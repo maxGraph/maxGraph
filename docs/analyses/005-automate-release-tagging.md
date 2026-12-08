@@ -487,8 +487,10 @@ commit, and shows the released version until the next merge.
 **Re-run after a partial failure.** Before the checks of steps 3 to 5, which a partial run makes fail, the workflow
 reads what a previous run already did, and resumes:
 
-- the tag `v<version>` exists, its commit is an ancestor of `main`, and `packages/core/package.json` on `main` still
-  carries `<version>`: step 9 failed, for instance because a pull request was merged in between. Only step 9 runs;
+- the tag `v<version>` exists on a commit `chore(release): <version>` that is an ancestor of `main`, and
+  `packages/core/package.json` on `main` still carries `<version>`: step 9 failed, for instance because a pull request
+  was merged in between. Only step 9 runs. A tag on any other commit stops the run, since its tag workflows would not
+  publish this release;
 - `main` has a commit `chore(release): <version>` carrying `<version>`, and the tag does not exist: step 8 failed.
   The run resumes at step 8 on that commit, then runs step 9.
 
