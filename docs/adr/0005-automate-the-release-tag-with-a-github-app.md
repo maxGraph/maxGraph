@@ -154,6 +154,12 @@ repositories only.
 - **`main` contradicts itself between the merge of the preparation pull request and the workflow run**: the changelog
   has the heading of the version while `package.json` still carries the development version. Running phase 2 right
   after the merge keeps the window short.
+
+The points below are not new: they already existed with the manual release, such as a commit pushed to `main` without
+a pull request or a tag that cannot be undone, or they move one of its risks to the App, since what a maintainer did by
+bypassing the rulesets, the App and whoever holds its key can now do. They are listed so that the automation is not
+mistaken for their cause, and so that what it changes about them is visible.
+
 - **The release commit is not reviewed**, and the CI of the preparation pull request builds the development version,
   not the final one. The commit is generated, and the CI runs on it once on `main`.
 - **The release date of the changelog is set in the pull request**, so it is wrong if phase 2 slips to another day.
