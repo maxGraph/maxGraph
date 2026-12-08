@@ -41,7 +41,8 @@ summary, appends the row and prints it. It writes nothing, and exits with an err
 - a row with the same description exists: the version is already recorded, report it. When its release is prepared
   again, because pull requests were merged after its preparation, add `--replace`: the row is measured again and
   replaces the existing one, which must be the last row of the file;
-- the date is older than the last row: the history is sorted oldest first, check the date with the user.
+- the date is older than the last row: the history is sorted oldest first, check the date with the user;
+- the file changed while the tests ran: the edit is kept, run the command again with the `--log` it prints.
 
 Add `--log <file>` to read the output of a run already made, instead of running the tests again, and `--dry-run` to
 print the row without writing it. Nothing ties a log to the code it measured: use `--log` only with a run made on the

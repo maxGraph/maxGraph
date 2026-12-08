@@ -91,16 +91,17 @@ def main():
     else:
         output, run_log = run_tests()
     row = {'Date': args.date, 'Description': args.description, **parse(output)}
-    if run_log:
-        os.remove(run_log)  # kept only when the run or its parsing fails, to investigate
     if not args.dry_run:
         with open(CSV_PATH, newline='') as csv_file:
             if csv_file.read() != original_content:
-                fail(f'{CSV_PATH} changed while the tests ran, nothing written: run the command again')
+                retry = f'add --log {run_log} to reuse this run' if run_log else 'run the command again'
+                fail(f'{CSV_PATH} changed while the tests ran, nothing written: {retry}')
         with open(CSV_PATH, 'w', newline='') as csv_file:
             writer = csv.DictWriter(csv_file, header, lineterminator='\n')
             writer.writeheader()
             writer.writerows(rows + [row])
+    if run_log:
+        os.remove(run_log)  # kept when the run, its parsing or the write fails, to investigate or reuse
     csv.DictWriter(sys.stdout, header, lineterminator='\n').writerow(row)
 
 
