@@ -1,8 +1,9 @@
 # ADR 0005: Automate the release tag with a GitHub App
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-11-24, version commits moved to the workflow and updated against the development version of `main` on
-  2026-11-29, hypotheses validated in the playground repository on 2026-12-01
+  2026-11-29, hypotheses validated in the playground repository on 2026-12-01, accepted with its implementation on
+  2026-12-08
 - **Scope**: the release process, `.github/workflows/`, the tag rulesets and the Actions policies of the repository,
   the organization secrets and variables, `scripts/update-versions.mjs`, the
   [release how-to](../../packages/website/docs/development/release.md) and the `prepare-release` skill, renamed

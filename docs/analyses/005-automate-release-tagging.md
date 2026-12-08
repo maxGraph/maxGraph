@@ -571,7 +571,7 @@ the tag signature, the trust being carried by the "Verified" release commit.
 
 Each step is useful on its own.
 
-1. Record the decision in an ADR that links to this analysis.
+1. Record the decision in an ADR that links to this analysis. Done: ADR 0005, accepted on 2026-12-08.
 2. Confirm the hypotheses in a playground repository of the `maxGraph` organization. Done on 2026-12-01, see
    [Validation in the playground](#validation-in-the-playground).
 3. Set the App up for this repository. The `maxgraph-release` App, with the `contents: write` permission only, is
@@ -582,27 +582,29 @@ Each step is useful on its own.
 4. Add a workflow execution protection allowing `workflow_dispatch` on the release workflow to the `Maintain` and
    `Admin` roles only. Done on 2026-12-02, active from the start: before the workflow exists, an Evaluate mode has
    nothing to report, and the same policy was already validated in the playground.
-5. Add the workflow, with every action pinned to a full commit SHA.
+5. Add the workflow, with every action pinned to a full commit SHA. Done on 2026-12-08.
 6. Update the release how-to: the preparation pull request leaves the version alone, and the workflow launch
    replaces the two runs of `update-versions.mjs`, the two manual commits, the tag and the ruleset edits. Fix on the way
    the link of the npm publication workflow, which still points to the `maxgraph-integration-examples` repository.
    State that the title of the preparation pull request starts with `chore(release): prepare version <version>`: the
-   workflow identifies the preparation commit by it.
+   workflow identifies the preparation commit by it. Done on 2026-12-08, the page now presents the three phases.
 7. Rename the `prepare-release` skill to `release`, since it covers the three phases, and update it:
    - phase 1: it prepares a pull request titled `chore(release): prepare version <version>`, without the version bump,
      instead of leaving its changes uncommitted on `main` for the manual release commit. Its check of the previous
      release against the development version stays;
    - phase 2, new: once the pull request is merged, it launches the release workflow with the version and follows the
      run until the tag and the development commit exist;
-   - phase 3: it finalizes the GitHub draft release, as today.
+   - phase 3: it finalizes the GitHub draft release, as today, then renames the announcement discussion and says
+     which discussion to unpin and pin, since the API offers no pin mutation.
 
    Update the references to the old name: the release how-to, the `core-test-history` skill, the bundle sizes scripts
    and README, `create-github-release.yml`, `.gitignore` and `docs/release-history/README.md`. The ADRs and analyses
-   keep it where they describe the process at the time they were written.
-8. Settle the task of [issue #664](https://github.com/maxGraph/maxGraph/issues/664) on protecting the npm publication with an environment: either bind the npm trusted
-   publisher to the `npm-publish` environment and declare it in `publish-npm-package.yml`, which would gate the
-   publication on GitHub's side whatever workflow file the tag carries, or delete that environment, which no workflow
-   uses.
+   keep it where they describe the process at the time they were written. Done on 2026-12-08, the skill is split into
+   one file per phase.
+8. Settle the task of [issue #664](https://github.com/maxGraph/maxGraph/issues/664) on protecting the npm
+   publication with an environment: either bind the npm trusted publisher to the `npm-publish` environment and declare
+   it in `publish-npm-package.yml`, which would gate the publication on GitHub's side whatever workflow file the tag
+   carries, or delete that environment, which no workflow uses.
 9. When GitHub ships scoped secrets, bind the organization secret to `main` and to the release workflow.
 
 ## Method and limits
