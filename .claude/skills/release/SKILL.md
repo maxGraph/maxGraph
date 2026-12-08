@@ -115,7 +115,12 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 
 1. **A preparation pull request is open**:
    `gh pr list -R maxGraph/maxGraph --state open --search 'in:title "chore(release): prepare version"' --json number,title,url`.
-   Report it and stop: it must be reviewed and squash merged first, or closed if it is abandoned.
+   Check that it is still up to date: `git fetch origin pull/<N>/head`, then
+   `git merge-base --is-ancestor origin/main FETCH_HEAD`. When it succeeds, report the pull request and stop: it must
+   be reviewed and squash merged first, or closed if it is abandoned. When it fails, `main` moved past the snapshot
+   the pull request was prepared from, so its release notes and histories describe older code: say it must not be
+   merged, offer to close it with a comment saying why, then prepare again from
+   [step 0](#0-find-where-the-release-stands).
 2. **`packages/core/package.json` of `origin/main` carries a released version**, without the `-dev` suffix: a run of
    the `Release` workflow stopped after the release commit or after the tag. Go to
    [Publication](publication.md#publication-launch-the-release-workflow) with that version, to launch it again: it
