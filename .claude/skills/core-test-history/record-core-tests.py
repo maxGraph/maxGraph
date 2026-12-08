@@ -10,6 +10,7 @@ Usage, from the root of the repository:
 import argparse
 import csv
 import datetime
+import fcntl
 import io
 import os
 import re
@@ -92,11 +93,14 @@ def main():
         output, run_log = run_tests()
     row = {'Date': args.date, 'Description': args.description, **parse(output)}
     if not args.dry_run:
-        with open(CSV_PATH, newline='') as csv_file:
+        # The lock makes the comparison and the rewrite one step for every run of this script
+        with open(CSV_PATH, 'r+', newline='') as csv_file:
+            fcntl.flock(csv_file, fcntl.LOCK_EX)
             if csv_file.read() != original_content:
                 retry = f'add --log {run_log} to reuse this run' if run_log else 'run the command again'
                 fail(f'{CSV_PATH} changed while the tests ran, nothing written: {retry}')
-        with open(CSV_PATH, 'w', newline='') as csv_file:
+            csv_file.seek(0)
+            csv_file.truncate()
             writer = csv.DictWriter(csv_file, header, lineterminator='\n')
             writer.writeheader()
             writer.writerows(rows + [row])
