@@ -495,7 +495,7 @@ reads what a previous run already did, and resumes:
   publish this release;
 - `main` has a commit `chore(release): <version>` carrying `<version>`, the tag does not exist, and `main` still
   carries `<version>`: step 8 failed. The run resumes at step 8 on that commit, then runs step 9. When `main` moved on
-  to a development version, the tag was deleted after the release, and the run stops rather than publish that commit
+  to a development version, the tag of a past release is missing, and the run stops rather than publish that commit
   again.
 
 The tag existing while `main` no longer carries `<version>` means the version is released: the run stops. Any other

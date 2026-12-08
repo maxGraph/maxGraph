@@ -9,16 +9,17 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
 2. **Ask** with a menu whether to launch the workflow, saying that the tag publishes the package to npm and cannot be
    deleted.
 3. **Launch** it, then find its run, titled `Release <target>`. `gh workflow run` returns before the run exists, so
-   the latest run may still be a previous one: keep the launch time, one minute early so that a local clock ahead of
-   GitHub's does not hide the run, and list again every 5 seconds until a run created after it shows up. After 2
+   the latest run may still be a previous one: keep the id of the latest run before launching, since run ids only
+   grow, and list again every 5 seconds until a newer run shows up. This does not depend on the local clock. After 2
    minutes, stop polling, show the 3 latest runs with their creation time and ask the user which one to follow.
 
    ```bash
-   launched_at=$(date -u -d '-1 minute' +%Y-%m-%dT%H:%M:%SZ)
+   previous_id=$(gh run list -R maxGraph/maxGraph --workflow release.yml --limit 1 \
+     --json databaseId --jq '.[0].databaseId // 0')
    gh workflow run release.yml -R maxGraph/maxGraph --ref main -f version=<target>
    gh run list -R maxGraph/maxGraph --workflow release.yml --event workflow_dispatch --limit 5 \
      --json databaseId,url,status,createdAt,displayTitle \
-     --jq "[.[] | select(.createdAt >= \"$launched_at\" and .displayTitle == \"Release <target>\")][0] // empty"
+     --jq "[.[] | select(.databaseId > ${previous_id:-0} and .displayTitle == \"Release <target>\")][0] // empty"
    ```
 
 4. **Follow** it with `gh run watch <run id> -R maxGraph/maxGraph --exit-status`, run in the background, and report its

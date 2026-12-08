@@ -22,7 +22,7 @@ run-name: Release ${{ inputs.version }}
 
 permissions: {}
 
-# Two runs at the same time would both pass the check that the tag does not exist
+# Two runs at the same time would both find no tag and start the release
 concurrency:
   group: release
   cancel-in-progress: false
@@ -97,7 +97,7 @@ jobs:
           done < <(git log --format='%H%x09%s' "${latest_tag}..HEAD")
           if [ -n "$release_commit" ]; then
             commit_version=$(git show "${release_commit}:packages/core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
-            # A tag deleted after the development commit must not be created again, it would publish an old commit
+            # The tag of a past release is missing: creating it now would publish an old commit
             if [ "$commit_version" = "$VERSION" ] && [ "$main_version" != "$VERSION" ]; then
               echo "::error::The release commit ${release_commit} exists, but main moved on to ${main_version}. Check by hand why the tag ${TAG} is missing"
               exit 1

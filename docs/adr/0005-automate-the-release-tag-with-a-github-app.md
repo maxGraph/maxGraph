@@ -53,7 +53,7 @@ let only maintainers launch the release workflow, which [issue #664](https://git
 2. **Publication, through a `workflow_dispatch` workflow** taking the released version as input, never a pre-release.
    Two launches never run at the same time. It checks that the head of `main` is the preparation commit, so that a
    pull request merged after it is never released by mistake: when one was, the preparation is redone. It also checks
-   that the changelog has the entry of the version, that `main` carries the development version following the latest
+   that the changelog has the entry of the version, and that `main` carries the development version following the latest
    release. An existing tag makes it resume a previous run or stop, never start over. Then:
    1. it creates the **release commit** on `main`, setting the released version, signed by GitHub;
    2. it creates a **lightweight tag** `v<version>` on that commit. The existing tag workflows then publish the package
