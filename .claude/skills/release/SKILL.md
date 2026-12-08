@@ -123,18 +123,24 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 3. **The head of `origin/main` is a preparation commit**, its subject starting with
    `chore(release): prepare version <version>`, and the tag `v<version>` does not exist: the preparation is merged.
    Go to [Publication](publication.md#publication-launch-the-release-workflow) with that version.
-4. **The latest tag, `git describe --tags --abbrev=0 origin/main`, has no GitHub release yet**
+4. **`CHANGELOG.md` of `origin/main` has a `## <version>` section and the tag `v<version>` does not exist**: a
+   preparation was merged, then other pull requests, so the release must be **prepared again**. Go to
+   [step 1](preparation-collect.md#1-determine-the-versions) with that version as the target. Part 2 then updates the
+   entries of that version in place rather than adding them a second time, see steps 10, 11 and 11c.
+5. **The latest tag, `git describe --tags --abbrev=0 origin/main`, has no GitHub release yet**
    (`gh release view <tag>` fails): the `Create GitHub release` workflow started by the tag is still running, or
    failed. Find its run (`gh run list -R maxGraph/maxGraph --workflow create-github-release.yml --limit 5`), report
    it and stop.
-5. **The GitHub release of the latest tag is still a draft** (`gh release view <tag> --json isDraft -q .isDraft`
+6. **The GitHub release of the latest tag is still a draft** (`gh release view <tag> --json isDraft -q .isDraft`
    returns `true`): the tag is the version being released. It is the target, the previous version is the tag before
    it (`git describe --tags --abbrev=0 <tag>^`), and the commit range is `v<previous>..v<target>`. Go to
    [Finalization](finalization.md#finalization-finalize-the-github-release).
-6. **The GitHub release of the latest tag is published**, and the user asks about its announcement, or the title of its
-   discussion (`gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url`) is not
-   `✨ Announcing maxGraph <version> 🎉`: go to [step 13](finalization.md#13-announcement).
-7. **Otherwise**, a new release starts: go on with [step 1](preparation-collect.md#1-determine-the-versions).
+7. **The GitHub release of the latest tag is published**, and the user asks about its announcement, or the title of its
+   discussion is not `✨ Announcing maxGraph <version> 🎉`: go to [step 13](finalization.md#13-announcement). Take the
+   discussion number at the end of `gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url`, then read
+   the title:
+   `gh api graphql -f query='{repository(owner:"maxGraph",name:"maxGraph"){discussion(number:<N>){title}}}' -q .data.repository.discussion.title`.
+8. **Otherwise**, a new release starts: go on with [step 1](preparation-collect.md#1-determine-the-versions).
 
 ## Success criteria
 

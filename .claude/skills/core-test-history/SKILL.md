@@ -38,7 +38,9 @@ summary, appends the row and prints it. It writes nothing, and exits with an err
 
 - the tests fail, or a summary line is missing: report the error and the log path it prints, do not record a
   partial row;
-- a row with the same description exists: the version is already recorded, report it;
+- a row with the same description exists: the version is already recorded, report it. When its release is prepared
+  again, because pull requests were merged after its preparation, add `--replace`: the row is measured again and
+  replaces the existing one, which must be the last row of the file;
 - the date is older than the last row: the history is sorted oldest first, check the date with the user.
 
 Add `--log <file>` to read the output of a run already made, instead of running the tests again, and `--dry-run` to

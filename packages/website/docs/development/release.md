@@ -108,7 +108,7 @@ For more details, see the [0.1.0 Changelog](https://github.com/maxGraph/maxGraph
 
 Then squash merge it. Its squash merge on `main` is the **preparation commit**.
 
-If another pull request is merged before the preparation one, or between its merge and the publication, prepare the release again: the release notes, the bundle sizes and the test history describe the code the skill measured. The publication workflow refuses to run when the head of `main` is not the preparation commit, so a pull request merged in between is never released by mistake.
+If another pull request is merged before the preparation one, or between its merge and the publication, prepare the release again: the release notes, the bundle sizes and the test history describe the code the skill measured. Preparing again updates the entries of the version in place: the new entries of `## Unreleased` move into its `CHANGELOG.md` section, and its rows of the bundle size and test histories are measured again and replaced, never added a second time. The test history script does it with `--replace`. The publication workflow refuses to run when the head of `main` is not the preparation commit, so a pull request merged in between is never released by mistake.
 
 ## Phase 2: Publication
 

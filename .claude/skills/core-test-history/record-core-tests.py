@@ -4,7 +4,8 @@
 Usage, from the root of the repository:
   record-core-tests.py --description v0.26.0 --date 2026-12-15             # runs the tests with coverage
   record-core-tests.py --description v0.26.0 --date 2026-12-15 --log FILE  # reads the output of a previous run
-  add --dry-run to print the row without writing it.
+  add --dry-run to print the row without writing it, and --replace to measure again a version whose row is the last
+  one, when its release is prepared again.
 """
 import argparse
 import csv
@@ -59,6 +60,8 @@ def main():
     parser.add_argument('--date', required=True, help='YYYY-MM-DD, the date of the release tag')
     parser.add_argument('--log', help='output of a previous run of the tests with coverage')
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--replace', action='store_true',
+                        help='replace the row with this description, which must be the last one')
     args = parser.parse_args()
     try:
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', args.date):
@@ -70,8 +73,13 @@ def main():
     with open(CSV_PATH, newline='') as csv_file:
         reader = csv.DictReader(csv_file)
         header, rows = reader.fieldnames, list(reader)
+    if args.replace:
+        if not rows or rows[-1]['Description'] != args.description:
+            fail(f'--replace: the last row of {CSV_PATH} is not "{args.description}", only the last row can be replaced')
+        rows = rows[:-1]
     if any(row['Description'] == args.description for row in rows):
-        fail(f'a row "{args.description}" already exists in {CSV_PATH}')
+        fail(f'a row "{args.description}" already exists in {CSV_PATH}, add --replace if it is the last row and its '
+             'release is prepared again')
     if rows and rows[-1]['Date'] > args.date:
         fail(f'{args.date} is older than the last row ({rows[-1]["Date"]}), rows are sorted oldest first')
 
@@ -83,8 +91,10 @@ def main():
     if run_log:
         os.remove(run_log)  # kept only when the run or its parsing fails, to investigate
     if not args.dry_run:
-        with open(CSV_PATH, 'a', newline='') as csv_file:
-            csv.DictWriter(csv_file, header, lineterminator='\n').writerow(row)
+        with open(CSV_PATH, 'w', newline='') as csv_file:
+            writer = csv.DictWriter(csv_file, header, lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(rows + [row])
     csv.DictWriter(sys.stdout, header, lineterminator='\n').writerow(row)
 
 

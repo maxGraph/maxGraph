@@ -123,12 +123,16 @@ For more details, see the [<target> Changelog](https://github.com/maxGraph/maxGr
   than the summary and the breaking changes.
 - Keep an existing `**Behavior Changes**:` or `**Other Changes**:` section as is.
 - `CHANGELOG.md` is not a release notes body: keep its existing wrapping style.
+- **Prepared again**: when the `## <target>` section already exists, do not add a second one. Move the entries added
+  to `## Unreleased` since the first preparation into it, with the same rules, and update its release date and
+  summary if the user changes them.
 
 ### 11. Bundle size history
 
 Append the sizes of `<target>` to both CSV files of `docs/release-history/`: one row, `Version` set to
 `<target>`, values as printed by the CI, in the column order of the header. A new example gets a new column, with
-`-` for the previous versions.
+`-` for the previous versions. When the release is prepared again, a `<target>` row already exists: replace its
+values in place rather than adding a second row.
 
 - When the release contains a toolchain upgrade whose effect was measured or extrapolated, the corresponding
   `<previous> (...)` tooling row is added to the CSV at the same time, before the `<target>` row. For the
@@ -171,7 +175,8 @@ request that caused it.
 Follow the [`core-test-history`](../core-test-history/SKILL.md) skill with `v<target>` and the release date asked in
 [step 10](#10-changelog-entry). It runs the tests of `packages/core` with coverage on the release snapshot, appends the
 row to `docs/release-history/core-tests.csv` and compares it with the previous release: include that comparison in
-the final report. The working tree already holds the uncommitted changes of steps 10 to 11b, which are outside
+the final report. When the release is prepared again, the `v<target>` row already exists: pass `--replace`, so that
+it is measured again and replaced. The working tree already holds the uncommitted changes of steps 10 to 11b, which are outside
 `packages/core`, as the skill expects. The snapshot still carries the development version, `0.25.3-dev` for instance:
 that is expected, the release commit only replaces the version strings, so the tested code is the released one.
 
