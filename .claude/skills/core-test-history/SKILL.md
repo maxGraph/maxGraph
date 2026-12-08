@@ -54,5 +54,5 @@ in the report.
 When the jest configuration of `packages/core` changed since the previous release, say so, since it can move the
 totals by itself.
 
-Leave the CSV change uncommitted: during a release preparation it goes into the
-`chore(release): prepare version <version>` commit.
+Leave the CSV change uncommitted: during a release preparation, the release skill commits it in the
+`chore(release): prepare version <version>` pull request.

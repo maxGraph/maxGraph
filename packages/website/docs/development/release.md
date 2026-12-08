@@ -152,7 +152,7 @@ If the [Publish NPM Package](https://github.com/maxGraph/maxGraph/actions/workfl
 
 ## Phase 3: Finalization
 
-**With the skill**: run `/release` once the draft GitHub release exists. It replaces the top of the draft with the prepared release notes and keeps the `Resources` section. Then review the draft, tick the announcement checkbox and publish it, as described below.
+**With the skill**: run `/release` once the draft GitHub release exists. It replaces the top of the draft with the prepared release notes and keeps the `Resources` section. Then review the draft, tick the announcement checkbox and publish it, as described below. Run `/release` again once the release is published: it renames the announcement, and tells you which discussion to unpin and to pin, since GitHub offers no API to do it.
 
 The `Create GitHub release` workflow has initiated a new draft GitHub release, which needs to be updated and published.
 For more details about GitHub release, follow the [GitHub help](https://help.github.com/en/github/administering-a-repository/managing-releases-in-a-repository#creating-a-release)

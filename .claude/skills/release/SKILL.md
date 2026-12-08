@@ -1,16 +1,25 @@
 ---
 name: release
-description: "Prepare a maxGraph release: compute the version, collect breaking changes, features, documentation changes and example bundle sizes, then write the CHANGELOG entry, the bundle size history, the core test history, the tightened size budgets of the examples and the GitHub release notes, and optionally update the GitHub draft release. Use when the user asks to prepare a release, its release notes or its CHANGELOG entry."
+description: "Run a maxGraph release through its three phases, detecting which one the release is in: prepare it in a pull request (version, milestone, release notes, CHANGELOG entry, bundle size and test histories, size budgets of the examples), launch the Release workflow once that pull request is merged and follow the npm publication and the draft GitHub release, then finalize the GitHub release notes and its announcement. Use when the user asks to prepare, publish or finalize a release, or to write its release notes or its CHANGELOG entry."
 disable-model-invocation: true
 argument-hint: "[target-version]"
 ---
 
 # Release
 
-Follow the "Preparation" section of the release how-to (`packages/website/docs/development/release.md`). The skill
-collects the information of the release (phase 1), then writes the `CHANGELOG.md` entry, the bundle size history, the
-core test history and the top section of the GitHub release body, everything **before** `## Resources` (phase 2). Once
-the tag is pushed, it finalizes the GitHub draft release (phase 3).
+Follow the release how-to (`packages/website/docs/development/release.md`), which describes the three phases of a
+release. Each run of the skill finds where the release stands ([step 0](#0-find-where-the-release-stands)) and does the
+next phase:
+
+- **Preparation**: it collects the information of the release ([part 1](#preparation-part-1-collect-the-information)), writes the `CHANGELOG.md` entry, the
+  bundle size history, the core test history, the size budgets and the top section of the GitHub release body,
+  everything **before** `## Resources`, then commits them on a branch and opens the preparation pull request
+  ([part 2](#preparation-part-2-write-the-release-content-and-open-the-pull-request));
+- **Publication**: once that pull request is merged, it launches the `Release` workflow, which creates the release
+  commit, the tag and the development commit, and follows it and the workflows started by the tag
+  ([Publication](#publication-launch-the-release-workflow));
+- **Finalization**: once the draft GitHub release exists, it updates it, then names and pins its announcement
+  ([Finalization](#finalization-finalize-the-github-release)).
 
 The release notes are written **before** the release procedure starts: the one-line summary of the `CHANGELOG.md`
 entry is derived from them.
@@ -51,7 +60,7 @@ entry is derived from them.
   summary is drafted by the skill, not left blank.
 - **Never delete `## Resources` or anything after it** in the draft (see [step 12](#12-update-the-draft)).
   That content is auto-generated (`generateReleaseNotes: true`) and cannot be regenerated.
-- **An empty commit filter result is a valid outcome.** The `git log ... | grep` lookups of phase 1 exit with
+- **An empty commit filter result is a valid outcome.** The `git log ... | grep` lookups of part 1 exit with
   code 1 when the release contains no commit of that type. Read it as "no such commits": drop the corresponding
   section and move on, instead of retrying with looser patterns.
 - **Do NOT hard-wrap the release notes prose.** GitHub release notes render a single newline as a visible line
@@ -72,7 +81,7 @@ entry is derived from them.
     cannot turn that warning off. This leaves 3 candidates per question. A question submitted empty all the same
     means "none": take it as is, without asking again.
   - Fall back to a numbered text list only when the tool is not available.
-- **Run the independent collection tasks in parallel.** Most of phase 1 reads data that no other read depends on:
+- **Run the independent collection tasks in parallel.** Most of part 1 reads data that no other read depends on:
   issue several tool calls in the same message, or run shell commands as background jobs ending with `wait`, instead
   of one after the other. For instance:
   - the commit lookups of steps 2, 3, 4 and 6 (breaking changes, `@deprecated` tags, features, fixes, documentation);
@@ -82,12 +91,40 @@ entry is derived from them.
 
   Keep sequential what depends on a previous result (the job ids before their logs, the closed issues before their
   media) and every question to the user: a validation can change what the next step collects.
-- **Leave the repository changes uncommitted.** The `CHANGELOG.md` entry, the new rows of the bundle size
-  history and of the core test history, and the tightened size budgets of the examples go into the
-  `chore(release): prepare version <version>` commit of the release procedure, together with the version updates. Do
-  not commit or push them.
+- **Commit the repository changes on a preparation branch, never on `main`.** The `CHANGELOG.md` entry, the new rows
+  of the bundle size history and of the core test history, and the tightened size budgets of the examples go into the
+  `chore(release): prepare version <version>` pull request. The version itself is left alone: the `Release` workflow
+  sets it.
+- **Never make the release commit, the tag or the development commit yourself**, and never push to `main`: the
+  `Release` workflow does it.
 
-## Phase 1: collect the information
+## Preparation, part 1: collect the information
+
+### 0. Find where the release stands
+
+Run `git fetch --tags origin main`, then take the first case that matches:
+
+1. **A preparation pull request is open**:
+   `gh pr list -R maxGraph/maxGraph --state open --search 'in:title "chore(release): prepare version"' --json number,title,url`.
+   Report it and stop: it must be reviewed and squash merged first, or closed if it is abandoned.
+2. **`packages/core/package.json` of `origin/main` carries a released version**, without the `-dev` suffix: a run of
+   the `Release` workflow stopped after the release commit. Go to [Publication](#publication-launch-the-release-workflow) with that version, to launch it
+   again: it resumes where the previous run stopped.
+3. **The head of `origin/main` is a preparation commit**, its subject starting with
+   `chore(release): prepare version <version>`, and the tag `v<version>` does not exist: the preparation is merged.
+   Go to [Publication](#publication-launch-the-release-workflow) with that version.
+4. **The latest tag, `git describe --tags --abbrev=0 origin/main`, has no GitHub release yet**
+   (`gh release view <tag>` fails): the `Create GitHub release` workflow started by the tag is still running, or
+   failed. Find its run (`gh run list -R maxGraph/maxGraph --workflow create-github-release.yml --limit 5`), report
+   it and stop.
+5. **The GitHub release of the latest tag is still a draft** (`gh release view <tag> --json isDraft -q .isDraft`
+   returns `true`): the tag is the version being released. It is the target, the previous version is the tag before
+   it (`git describe --tags --abbrev=0 <tag>^`), and the commit range is `v<previous>..v<target>`. Go to
+   [Finalization](#finalization-finalize-the-github-release).
+6. **The GitHub release of the latest tag is published**, and the user asks about its announcement, or the title of its
+   discussion (`gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url`) is not
+   `✨ Announcing maxGraph <version> 🎉`: go to [step 13](#13-announcement).
+7. **Otherwise**, a new release starts: go on with [step 1](#1-determine-the-versions).
 
 ### 1. Determine the versions
 
@@ -97,10 +134,10 @@ of `packages/website/docs/development/release.md`).
 
 - **Release branch**: releases are done from `main`, and the skill may run from another branch (the one carrying
   a change to the skill, for instance). Always work on `origin/main`, never on `HEAD`: run
-  `git fetch --tags origin main` first. All the commands of this skill use `origin/main`. Writing the files
-  requires being on `main` itself, see [phase 2](#phase-2-write-the-release-content).
-- **Release snapshot**: record the SHA phase 1 works on, `git rev-parse origin/main`, and report it. The pauses of
-  phase 1 can last long enough for a pull request to be merged, so phase 2 checks that `origin/main` is still at that
+  `git fetch --tags origin main` first. All the commands of this skill use `origin/main`. The files are written on
+  a preparation branch created from it, see [part 2](#preparation-part-2-write-the-release-content-and-open-the-pull-request).
+- **Release snapshot**: record the SHA part 1 works on, `git rev-parse origin/main`, and report it. The pauses of
+  part 1 can last long enough for a pull request to be merged, so part 2 checks that `origin/main` is still at that
   SHA.
 - **Previous version**: known twice, and both must agree (see
   [ADR 0004](../../../docs/adr/0004-give-main-a-development-version.md)):
@@ -119,14 +156,8 @@ of `packages/website/docs/development/release.md`).
   go on. When any of the three commands fails (for instance, the version of `origin/main` is not a development
   version, or no tag is reachable) or the two values differ, **stop** and report both values: the development version
   was not set after the previous release, or was changed by hand. Do not go on with either value until the user
-  explains the difference. In the finalize phase below, this check does not apply: `origin/main` already carries the
-  development version following the target.
-  - **Finalize phase**: if the GitHub release of that tag is still a draft
-    (`gh release view <tag> --json isDraft -q .isDraft` returns `true`), the tag is the version being
-    released: it is the target, and the previous version is the tag before it
-    (`git describe --tags --abbrev=0 <tag>^`). Skip the computation below and go to
-    [phase 3](#phase-3-finalize-the-github-release).
-- **Commit range**: `v<previous>..origin/main`, or `v<previous>..v<target>` in the finalize phase.
+  explains the difference.
+- **Commit range**: `v<previous>..origin/main`.
 - **Bump type**, from the commits of the range:
   - breaking change: a `!` after the type or scope (`type!:`, `type(scope)!:`), or a
     `BREAKING CHANGE:` footer (same lookups as [step 2](#2-breaking-changes-and-deprecations));
@@ -406,23 +437,25 @@ updates code samples without changing what they teach, or concerns the configura
 **Present a pre-list** of the qualifying candidates, and of the borderline ones with the criterion
 hesitated on, and let the user validate it **before** writing the paragraph, as for the highlights.
 
-## Phase 2: write the release content
+## Preparation, part 2: write the release content and open the pull request
 
-Write the release notes first (steps 7 to 9), then derive the `CHANGELOG.md` entry from them (step 10).
+Write the release notes first (steps 7 to 9), then derive the `CHANGELOG.md` entry from them (step 10), and end with
+the preparation pull request (step 11d).
 
-**Write on an up-to-date `main`.** Phase 1 only reads, so it can run from any branch. Phase 2 writes `CHANGELOG.md`, the
-bundle size history and the core test history, which belong to the release commit made on `main`: written from another
-branch, they would start from that branch's version of these files. Before step 7:
+**Write on a preparation branch created from the release snapshot.** Part 1 only reads, so it can run from any branch.
+Part 2 writes `CHANGELOG.md`, the bundle size history and the core test history, which must start from the version of
+these files on `origin/main`: written on another branch, they would start from that branch's version. Before step 7:
 
 1. Refresh the remote ref, since the local `origin/main` dates from step 1: `git fetch --tags origin main`.
 2. Check that `origin/main` is still at the release snapshot recorded in [step 1](#1-determine-the-versions). If it
    moved, stop and list the new commits (`git log --oneline <snapshot>..origin/main`): they would be missing from the
-   version, the content and the sizes. Restart phase 1 on the new range, offering the answers already given as the
+   version, the content and the sizes. Restart part 1 on the new range, offering the answers already given as the
    default choices so that the user only reviews what the new commits change.
-3. Check that the current branch is `main`, that `git rev-parse HEAD` equals `git rev-parse origin/main`, and that
-   the working tree is clean. Compare the SHAs directly rather than reading `git status -sb`, which compares with the
-   configured upstream, not necessarily `origin/main`. If a check fails, stop and ask the user to switch and update
-   (`git switch main && git pull`), and never switch, pull or stash yourself.
+3. Check that the working tree is clean. If it is not, stop and ask the user to commit or put the changes aside, and
+   never stash or discard them yourself.
+4. Ask the user, with a menu, to create the branch `chore/prepare_release_<target>` from the snapshot and switch to it:
+   `git switch -c chore/prepare_release_<target> <snapshot>`. When the branch already exists, from a previous run,
+   stop and ask the user what to do with it.
 
 ### 7. Release notes body
 
@@ -446,7 +479,7 @@ and Documentation paragraphs).
   `CHANGELOG.md` entry.
 
 Write the result to `RELEASE_NOTES_DRAFT.md` at the repo root (ignored by `.gitignore`), unless the draft release
-already exists (see [phase 3](#phase-3-finalize-the-github-release)).
+already exists (see [Finalization](#finalization-finalize-the-github-release)).
 
 ### 8. Bundle size paragraph
 
@@ -570,7 +603,7 @@ When a budget is above the expected one, tighten it:
   `dist/main.*.js` and `dist/*.css`, then round the sum up to the next kB.
 
 Never raise a budget here: a size above its budget already failed the CI, and that growth is checked in the pull
-request that caused it. Leave the changes uncommitted, like the CSV rows.
+request that caused it.
 
 ### 11c. Core test history
 
@@ -579,51 +612,85 @@ Follow the [`core-test-history`](../core-test-history/SKILL.md) skill with `v<ta
 row to `docs/release-history/core-tests.csv` and compares it with the previous release: include that comparison in
 the final report. The working tree already holds the uncommitted changes of steps 10 to 11b, which are outside
 `packages/core`, as the skill expects. The snapshot still carries the development version, `0.25.3-dev` for instance:
-that is expected, the release commit only replaces the version strings, so the tested code is the released one. Leave
-the row uncommitted, like the other history rows.
+that is expected, the release commit only replaces the version strings, so the tested code is the released one.
 
-### Report the files left for the release commit
+### 11d. Preparation pull request
 
-At the end of phase 2, tell the user which files were changed and left uncommitted, so they can review them and
-reuse them later in the release procedure:
+List the files changed, so the user can review them before anything is committed:
 
-- `CHANGELOG.md`, with the entry of `<target>`: to include in the `chore(release): prepare version <target>` commit;
+- `CHANGELOG.md`, with the entry of `<target>`;
 - `docs/release-history/maxgraph-examples.csv` and `docs/release-history/maxgraph-integration-examples.csv`,
-  and `docs/release-history/README.md` when a note was added: to include in the same commit;
-- `docs/release-history/core-tests.csv`, with the `v<target>` row and its comparison with the previous release: to
-  include in the same commit;
+  and `docs/release-history/README.md` when a note was added;
+- `docs/release-history/core-tests.csv`, with the `v<target>` row and its comparison with the previous release;
 - the `webpack.config.js` and `vite.config.js` files of the examples whose budget was tightened in
-  [step 11b](#11b-size-budgets-of-the-examples), with the old and new values: to include in the same commit;
-- `RELEASE_NOTES_DRAFT.md`, ignored by git: the release notes body, reused in
-  [phase 3](#phase-3-finalize-the-github-release) to update the draft release.
+  [step 11b](#11b-size-budgets-of-the-examples), with the old and new values;
+- `RELEASE_NOTES_DRAFT.md`, ignored by git and never committed: the release notes body, reused in
+  [Finalization](#finalization-finalize-the-github-release) to update the draft release.
 
-Also list the existing `CHANGELOG.md` entries left unchanged although detailed (see
-[step 10](#10-changelog-entry)).
+Also list the existing `CHANGELOG.md` entries left unchanged although detailed (see [step 10](#10-changelog-entry)),
+and give the media assessment of the highlights, one line per highlight and per selected fix: the media found in the PR
+and in each closed issue, those chosen and inserted, or "no media found in #NNNN, nor in the issues it closes" so that
+the maintainer can decide whether to add a screenshot or a video by hand. Flag the media named by their position
+because nothing explained them.
 
-Remind the user of the two version commits of the release procedure, which the skill does not make: the release commit
-sets `<target>` with `node scripts/update-versions.mjs <target>`, then, once the tag is created on it, a second commit
-sets the next development version with `node scripts/update-versions.mjs --next-development`, `0.25.3-dev` after
-`0.25.2`. Both are pushed together with the tag.
+Once the user has reviewed the files, ask with a menu whether to commit them and open the pull request. Then:
 
-Then give the media assessment of the highlights, one line per highlight and per selected fix: the media found in
-the PR and in each closed issue, those chosen and inserted, or "no media found in #NNNN, nor in the issues it closes"
-so that the maintainer can decide whether to add a screenshot or a video by hand. Flag the media named by their
-position because nothing explained them.
+1. Commit them, with the subject `chore(release): prepare version <target>` and a body following the commit
+   conventions of the repository.
+2. Push the branch: `git push -u origin chore/prepare_release_<target>`.
+3. Open the pull request. Its title is **exactly** `chore(release): prepare version <target>`: the squash merge keeps
+   it as the subject of the preparation commit, and the `Release` workflow recognizes the preparation commit by it.
+   Its description gives the one-line summary, the milestone, the files changed, and reminds the reviewer to merge
+   nothing else between this merge and the launch of the `Release` workflow. Propose the labels and let the user
+   choose.
 
-## Phase 3: finalize the GitHub release
+Then tell the user the next steps: review and squash merge the pull request without changing its title, ideally on the
+day of the release date written in `CHANGELOG.md`, then run `/release` again, which launches the publication.
+
+## Publication: launch the release workflow
+
+The `Release` workflow (`.github/workflows/release.yml`) creates the release commit, the tag `v<target>` and the
+development commit, all signed by GitHub, then checks that the tag started the workflows publishing the package and
+creating the draft GitHub release. See the "Phase 2: Publication" section of the release how-to.
+
+1. **Show what will be released**: the head of `origin/main`, the preparation commit found in
+   [step 0](#0-find-where-the-release-stands), or the release commit when a previous run stopped after it.
+2. **Ask** with a menu whether to launch the workflow, saying that the tag publishes the package to npm and cannot be
+   deleted.
+3. **Launch** it, then find its run, created after the launch:
+
+   ```bash
+   gh workflow run release.yml -R maxGraph/maxGraph --ref main -f version=<target>
+   gh run list -R maxGraph/maxGraph --workflow release.yml --limit 1 --json databaseId,url,status,createdAt
+   ```
+
+4. **Follow** it with `gh run watch <run id> -R maxGraph/maxGraph --exit-status`, run in the background, and report its
+   URL at once.
+   - **`startup_failure`, without any job**: the user is not allowed to launch the workflow, see the how-to. Stop.
+   - **Failure**: show the failing step and its error, `gh run view <run id> -R maxGraph/maxGraph --log-failed`, match
+     it with the "When the workflow fails" section of the how-to, and say what to do. Offer to launch the workflow
+     again only once the cause is fixed: a new run resumes where the failed one stopped.
+   - **Success**: `gh run view <run id> -R maxGraph/maxGraph` lists the notices of the run: the commits, the tag, and
+     the runs of the `Publish NPM Package` and `Create GitHub release` workflows, or a warning that one of them was not
+     found. Report them.
+5. **Follow the two runs started by the tag**, in the background too, and report each conclusion. When
+   `Publish NPM Package` fails, point to the "Publish the npm package manually" section of the how-to, and to the case
+   of a package that cannot be published. When `Create GitHub release` succeeds, the draft release exists: go on with
+   [Finalization](#finalization-finalize-the-github-release).
+
+## Finalization: finalize the GitHub release
 
 ### 12. Update the draft
 
-The skill runs in two phases (see the release how-to in `packages/website/docs/development/release.md`):
-the content is prepared **before** the tag is pushed, when the GitHub draft release does not exist yet,
-and the draft is finalized **after** the release workflow has created it.
+The content is prepared **before** the tag exists, when the GitHub draft release does not exist yet, and the draft is
+finalized **after** the `Create GitHub release` workflow has created it.
 
 First check whether the draft exists: `gh release view v<target> --json isDraft -q .isDraft`.
 
-- **No release found** (preparation phase): write to a file, see the alternative below. Do not offer to
+- **No release found** (preparation): write to a file, see the alternative below. Do not offer to
   update the draft.
-- **Draft found** (finalize phase): when the user is OK with the content, ask whether to update it in
-  place. If a `RELEASE_NOTES_DRAFT.md` from the preparation phase exists, start from it and refresh what
+- **Draft found** (finalization): when the user is OK with the content, ask whether to update it in
+  place. If a `RELEASE_NOTES_DRAFT.md` from the preparation exists, start from it and refresh what
   may have changed since (commits merged after the preparation, final bundle sizes).
 - **Release found but already published** (`isDraft` is `false`): stop and ask the user.
 
@@ -650,6 +717,30 @@ editing (do not risk overwriting content that cannot be regenerated).
 When the draft does not exist yet, or the user prefers not to touch it, write the generated top section
 to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.gitignore`.
 
+### 13. Announcement
+
+The user publishes the release, never the skill, after ticking the box creating a discussion in the `Announces`
+category. Once it is published:
+
+1. **Find the discussion**: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q .discussion_url`. When it is
+   empty, the box was not ticked: say so and stop.
+2. **Title**: the announcements are titled `✨ Announcing maxGraph <version> 🎉`. Propose that title with a menu, then
+   apply it with the GraphQL `updateDiscussion` mutation, the discussion id being read with
+   `repository(owner: "maxGraph", name: "maxGraph") { discussion(number: <N>) { id title } }`. Print the old and the
+   new title.
+3. **Pins**: GitHub has no API to pin or unpin a discussion, so the user does it on the discussion page. Read the
+   pinned discussions:
+
+   ```bash
+   gh api graphql -f query='{repository(owner:"maxGraph",name:"maxGraph"){pinnedDiscussions(first:10){nodes{discussion{number title url category{name}}}}}}'
+   ```
+
+   A repository pins at most 4 discussions. When fewer are pinned, ask the user to pin the new announcement. When 4
+   are, take among the pinned ones of the `Announces` category the one of the oldest version, compared by the version
+   number in its title and not by date, and ask the user to unpin it first. Print what to do with the links, for
+   instance `unpin #1225 (0.25.0), then pin #1360 (0.26.0)`, and say that it cannot be done through the API. Once the
+   user says it is done, read the pinned discussions again and report them.
+
 ## Success criteria
 
 - No `TODO` or template placeholder left, including the prompts about screenshots and examples.
@@ -665,6 +756,8 @@ to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.
 - No example budget is above its size rounded up to the next kB.
 - The Documentation paragraph, when present, only holds changes the user validated, each linking to its
   published page and its `#PR`.
-- The `CHANGELOG.md`, CSV and budget changes are left uncommitted, and the user is told which files they are.
+- The `CHANGELOG.md`, CSV and budget changes are committed on the preparation branch only, and the pull request is
+  titled `chore(release): prepare version <target>`.
+- The skill never makes the release commit, the tag or the development commit, and never pushes to `main`.
 - The `## Resources` section and everything after it is preserved unchanged in the draft.
 - The release date on the draft's first line is preserved (never overwritten by the placeholder).
