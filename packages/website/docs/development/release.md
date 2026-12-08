@@ -136,10 +136,10 @@ The summary of the `Release` run links both runs. If it shows a warning instead,
 The workflow can be re-run: it detects what a previous run already did, and resumes.
 
 - **A check fails before any commit**: nothing was changed. Fix the cause, for instance prepare the release again when a pull request was merged after the preparation one, then launch the workflow again.
-- **The release commit exists but not the tag**: re-run the workflow, it creates the tag on that commit, then the development commit.
+- **The release commit exists but not the tag**, and `main` still carries the version: re-run the workflow, it creates the tag on that commit, then the development commit.
 - **The tag exists but not the development commit**, for instance because a pull request was merged in the meantime: re-run the workflow, it only creates the development commit. Otherwise, set the development version through a pull request, with `node scripts/update-versions.mjs --next-development`.
-- **The run stops because the tag is not on the release commit**: the tag `v<version>` exists while `main` still carries the version, but it points to another commit than the release commit of the workflow. Do not go on, check by hand where it points and why.
-- **The run stops because the version is already released**: the tag `v<version>` exists and `main` no longer carries the version. Check where the tag points: normally on the release commit of a past run, and the version is done.
+- **The run stops because the tag is not on the release commit**: the tag `v<version>` exists while `main` still carries the version, but it points to a commit that is not the `chore(release): <version>` commit of `main`. Do not go on, check by hand where it points and why.
+- **The run stops because the version is already released**: the tag `v<version>` exists and `main` no longer carries the version. Check where the tag points: normally on the release commit of a past run, and the version is done. Otherwise, see the previous case.
 - **The run stops because the release commit exists while `main` moved on to a development version**: the tag of that release is missing. Check by hand why, and do not create it: it would publish an old commit.
 
 A tag cannot be deleted, so a version whose tag exists is released, even if its publication failed. When the package of that version cannot be published, not even [manually](#publish-the-npm-package-manually), release a new patch version with the same content:
