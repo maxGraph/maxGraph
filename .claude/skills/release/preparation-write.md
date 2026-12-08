@@ -98,7 +98,8 @@ exists, so do not add a second one. Move the entries added to `## Unreleased` si
 after its existing entries and with the rules below, and update its release date and summary if the user changes them.
 When the user confirmed another target than the version of that section, for instance a minor version because a
 feature was merged after a patch preparation, rename the section, its heading and its release notes link, to the new
-target first.
+target first. `## Unreleased` keeps its heading and its note, and ends up with no entry. A block present in both, such
+as `**Other Changes**:`, is merged into the block of the version section, after its entries.
 
 Otherwise, turn the `## Unreleased` section into the entry of the new version, as previous releases did: insert the
 version heading right after the `_**Note:** Yet to be released breaking changes and behavior changes appear here._`
@@ -136,7 +137,9 @@ For more details, see the [<target> Changelog](https://github.com/maxGraph/maxGr
 Append the sizes of `<target>` to both CSV files of `docs/release-history/`: one row, `Version` set to
 `<target>`, values as printed by the CI, in the column order of the header. A new example gets a new column, with
 `-` for the previous versions. When the release is prepared again, the row of the version prepared first already
-exists: replace it in place, with `<target>` as its `Version`, rather than adding a second row.
+exists: replace it in place, with `<target>` as its `Version`, rather than adding a second row. Keep a tooling row
+and a note of `docs/release-history/README.md` written by the first preparation, and rename them when the target
+changed, rather than adding them again.
 
 - When the release contains a toolchain upgrade whose effect was measured or extrapolated, the corresponding
   `<previous> (...)` tooling row is added to the CSV at the same time, before the `<target>` row. For the
@@ -183,9 +186,10 @@ the final report. The working tree already holds the uncommitted changes of step
 `packages/core`, as the skill expects. The snapshot still carries the development version, `0.25.3-dev` for instance:
 that is expected, the release commit only replaces the version strings, so the tested code is the released one.
 
-When the release is prepared again, the last row of `core-tests.csv` is the one of the version prepared first. If it
-is `v<target>`, pass `--replace`, so that it is measured again and replaced. If the target changed, remove that last
-row by hand first, then record `v<target>` without `--replace`.
+When the release is prepared again, the last row of `core-tests.csv` should be the one of the version prepared first.
+Check it: if another row was added after it, stop and ask the user. If it is `v<target>`, pass `--replace`, so that it
+is measured again and replaced. If the target changed, remove that last row by hand first, then record `v<target>`
+without `--replace`.
 
 ### 11d. Preparation pull request
 

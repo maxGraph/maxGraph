@@ -139,8 +139,8 @@ Run `git fetch --tags origin main`, then take the first case that matches:
    [Finalization](finalization.md#finalization-finalize-the-github-release).
 7. **The GitHub release of the latest tag is published**, and the user asks about its announcement, or the title of its
    discussion is not `✨ Announcing maxGraph <version> 🎉`: go to [step 13](finalization.md#13-announcement). Take the
-   discussion number at the end of `gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url` (empty: the
-   release has no discussion, nothing to check), then read the title:
+   discussion number at the end of `gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url`
+   (empty: the release has no discussion, nothing to check), then read the title:
    `gh api graphql -f query='{repository(owner:"maxGraph",name:"maxGraph"){discussion(number:<N>){title}}}' -q .data.repository.discussion.title`.
 8. **Otherwise**, a new release starts: go on with [step 1](preparation-collect.md#1-determine-the-versions).
 
