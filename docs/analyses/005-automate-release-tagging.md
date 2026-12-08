@@ -123,8 +123,8 @@ The changelog preparation stays manual, and the release mechanism is not replace
   auto-merge, so any actor allowed to merge can merge a pull request as soon as it is opened. The ruleset also sets
   `require_extra_approval_for_unattributed_changes`, a parameter not documented at the time of writing. Only squash
   merges are enabled on the repository. Read on 2026-11-29.
-- No ruleset requires signed commits. The signature of the release commit is a project policy stated in [issue #664](https://github.com/maxGraph/maxGraph/issues/664),
-  not something GitHub enforces.
+- No ruleset requires signed commits. The signature of the release commit is a project policy stated in
+  [issue #664](https://github.com/maxGraph/maxGraph/issues/664), not something GitHub enforces.
 - A GitHub App cannot be a team member, so an App has to be added to a bypass list as an actor of its own.
 - The bypass lists are returned by the API only to an account with the admin role. With the maintain role,
   `bypass_actors` is `null`, which reads as "no bypass" although there is one.
@@ -150,8 +150,8 @@ the changelog, the release stays a single reviewed commit, and the workflow only
 version alone, and the workflow makes every version commit on `main`.
 
 What settled it is the development version of `main`, decided in
-[ADR 0004](../adr/0004-give-main-a-development-version.md) and carried by `main` since `0.25.3-dev`. Setting the next one
-after each release is a write to `main` that the workflow has to make anyway, right after the tag: until it lands, every
+[ADR 0004](../adr/0004-give-main-a-development-version.md) and carried by `main` since `0.25.3-dev`. Setting the next
+one after each release is a write to `main` that the workflow has to make anyway, right after the tag: until it lands, every
 build of `main` reports the released version again, and a pull request merged in that window is built with it. The App
 then needs a bypass of `default branch - require PR` whatever happens to the release version, and the main argument for
 the bump in the pull request, a workflow that never writes to `main`, is gone. Keeping both version changes in the
@@ -457,10 +457,11 @@ Before it starts, the workflow execution protection rejects a launch by a user w
       `chore(release): prepare version <version>`, otherwise fail, so that a pull request merged in between is never
       released by mistake. "Starts with", since the squash merge appends ` (#N)` to the title of the pull request,
    4. check that `CHANGELOG.md` has a `## <version>` heading and that the tag `v<version>` does not exist,
-   5. check that the version of `packages/core/package.json` is a development version below the input, and that the
-      release it follows, given by `node scripts/versions.mjs previous-release`, matches the latest tag, given by
-      `git describe --tags --abbrev=0` as the `prepare-release` skill does. `--tags` is needed: the new tags are
-      lightweight, and `git describe` ignores them without it,
+   5. check that the version of `packages/core/package.json` is a development version that the input does not go below,
+      `0.26.0` or above for `0.26.0-dev`, and that the release it follows, given by
+      `node scripts/versions.mjs previous-release`, matches the latest tag, given by `git describe --tags --abbrev=0`
+      as the `prepare-release` skill does. `--tags` is needed: the new tags are lightweight, and `git describe` ignores
+      them without it,
    6. get the App installation token with `actions/create-github-app-token`, which takes the client ID of the App, its
       `app-id` input being deprecated,
    7. run `update-versions.mjs <version>` and create the **release commit** `chore(release): <version>` on `main` with
@@ -622,7 +623,7 @@ Each step is useful on its own.
   reproduced.
 - The repository roles were read through the collaborators endpoint on 2026-11-24.
 - The workflow execution protections are described from the GitHub changelog and documentation, and a policy was
-  tried in the playground repository on 2026-12-01; none was created on this repository.
+  tried in the playground repository on 2026-12-01, then created on this repository on 2026-12-02.
 - Statements marked "as far as could be found" or "not verified" were not tested.
-- Nothing was implemented or tested on this repository for this analysis. The tests ran in the playground repository,
-  whose setup mirrors this one.
+- The hypotheses were tested in the playground repository only, whose setup mirrors this one. On this repository, the
+  workflow checks were simulated locally, and the workflow has not run before the first release that uses it.

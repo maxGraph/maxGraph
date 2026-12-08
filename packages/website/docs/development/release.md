@@ -120,7 +120,7 @@ Once the preparation pull request is merged, launch the [Release workflow](https
 
 Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
 
-The workflow first checks that `main` is ready: the head of `main` is the preparation commit of this version, `CHANGELOG.md` has its entry, the tag does not exist yet, and `main` carries the development version following the latest release. Then, in a few seconds:
+The workflow first checks that `main` is ready: the head of `main` is the preparation commit of this version, `CHANGELOG.md` has its entry, and `main` carries the development version following the latest release. Then, in a few seconds:
 1. it creates the **release commit** `chore(release): <version>` on `main`, setting the released version;
 2. it creates the tag `v<version>` on that commit;
 3. it creates the commit `chore(release): start the development of <next development version> [skip ci]` on `main`, which sets the next development version, `0.26.1-dev` after `0.26.0`. The `[skip ci]` marker avoids building `main` a second time for a change of version only.
