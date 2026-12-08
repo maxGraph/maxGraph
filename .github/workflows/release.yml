@@ -224,12 +224,13 @@ jobs:
         id: tag-workflows
         env:
           GH_TOKEN: ${{ github.token }}
+        # A failing API call counts as "not found yet" and is retried: the step must reach the warning and the summary
         run: |
           for workflow in publish-npm-package.yml create-github-release.yml; do
             run_url=""
             for attempt in $(seq 1 12); do
               run_url=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?event=push&per_page=20" \
-                --jq "[.workflow_runs[] | select(.head_branch == \"${TAG}\")][0].html_url // empty")
+                --jq "[.workflow_runs[] | select(.head_branch == \"${TAG}\")][0].html_url // empty") || run_url=""
               [ -n "$run_url" ] && break
               echo "No run of ${workflow} for ${TAG} yet, attempt ${attempt}/12"
               sleep 10
