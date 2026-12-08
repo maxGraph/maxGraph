@@ -75,11 +75,12 @@ def main():
         header, rows = reader.fieldnames, list(reader)
     if args.replace:
         if not rows or rows[-1]['Description'] != args.description:
-            fail(f'--replace: the last row of {CSV_PATH} is not "{args.description}", only the last row can be replaced')
+            fail(f'--replace: the last row of {CSV_PATH} is not "{args.description}", '
+                 'only the last row can be replaced')
         rows = rows[:-1]
     if any(row['Description'] == args.description for row in rows):
-        fail(f'a row "{args.description}" already exists in {CSV_PATH}, add --replace if it is the last row and its '
-             'release is prepared again')
+        hint = '' if args.replace else ', add --replace if it is the last row and its release is prepared again'
+        fail(f'a row "{args.description}" already exists in {CSV_PATH}{hint}')
     if rows and rows[-1]['Date'] > args.date:
         fail(f'{args.date} is older than the last row ({rows[-1]["Date"]}), rows are sorted oldest first')
 
