@@ -109,8 +109,19 @@ repositories only.
   cannot create the tag under the tag rulesets, and the release workflows would stop reacting to a tag pushed by
   hand, the fallback when the automation fails.
 - **A tag signed with a key of the App.** Signed, but displayed "Unverified", for one more secret.
-- **A machine user with a personal access token and a GPG key.** The only way to keep a "Verified" tag, at the cost of
-  an extra account to secure, a token to rotate and a key to manage.
+- **A machine user with a personal access token and a GPG key**, a regular GitHub account used only by the automation.
+  The only way to keep a "Verified" tag, and the tag signature is all it brings over the App: its token triggers the
+  tag workflows too, and its commits created through the API are signed by GitHub too. Rejected for what it costs:
+  - a person must own the account and hold its password, second factor, recovery codes and verified email, then hand
+    them over when stepping back, where the App belongs to the organization;
+  - the token is long-lived, renewed by hand before it expires or valid until a leak is noticed, where the App key
+    produces tokens valid for one hour, created for each run;
+  - the token acts as a collaborator with a role, on an account that can sign in, where the App only holds
+    `contents: write` on the repositories it is installed on;
+  - the GPG private key is one more secret, and the commits and tags look like those of a person instead of
+    `maxgraph-release[bot]`.
+
+  See [analysis 005](../analyses/005-automate-release-tagging.md#option-d-machine-user).
 - **The App key as a secret of a `release` environment restricted to `main`.** It would keep the key away from
   workflows run on other branches, but environments are per repository, so the key would be copied into each
   repository using the App, the playground included.

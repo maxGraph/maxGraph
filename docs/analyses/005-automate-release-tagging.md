@@ -19,6 +19,20 @@
   [release how-to](../../packages/website/docs/development/release.md), the
   [playground repository](https://github.com/maxGraph/gh-actions-playground) where the hypotheses were tested
 
+The analysis goes from the problem and its constraints, through two decisions, to their price, then to the design
+and its validation:
+
+1. the [current process](#current-process), the [target process](#target-process) in three phases, and the
+   [repository settings](#repository-state-relevant-to-the-automation) the automation has to work with;
+2. the first decision, [where the version commits go](#where-the-version-bump-goes): all in the workflow, created
+   through the GitHub API so that they are signed;
+3. the second decision, [how to create a tag that triggers the release workflows](#creating-a-tag-that-triggers-the-release-workflows):
+   options A to D, option B, a GitHub App, being chosen;
+4. their price, [the tag signature](#what-is-lost-the-tag-signature);
+5. the security of the launch: [who may launch the workflow and where the App credentials live](#restricting-the-launch-to-the-maintain-role);
+6. the resulting [workflow outline](#workflow-outline), its [validation in the playground](#validation-in-the-playground),
+   the [risks](#risks-and-points-to-verify), and the [action plan](#proposed-action-plan) with what is done.
+
 ## Summary
 
 | Option for creating the tag | Triggers the tag workflows | Tag signature | Ruleset bypass needed | Secrets |
@@ -310,9 +324,26 @@ account where a key can be registered. A second secret for a signature nobody se
 
 ### Option D: machine user
 
-A machine account added to the bypass lists, with a personal access token and a GPG key registered on its profile,
-gives a "Verified" signed tag, as today. It costs an extra account to secure, a token to rotate, and a key to manage,
-for the tag signature only.
+A machine account, a regular GitHub account used only by the automation, added to the bypass lists, with a personal
+access token and a GPG key registered on its profile, gives a "Verified" signed tag, as today. Its token also triggers
+the tag workflows, and its commits created through the GitHub API are signed by GitHub, like those of the App. The tag
+signature is the only thing it brings over option B.
+
+What it costs, compared with a GitHub App:
+
+- **An account to own and secure.** GitHub requires a person to create a machine account and to be responsible for
+  it. It has a password, a second factor, recovery codes and a verified email address, which the GPG key needs to be
+  "Verified". Someone has to hold them, and hand them over when they step back from the project. An App belongs to the
+  organization, and only its private key is a secret.
+- **A long-lived token.** The workflow would use the personal access token as is. It is valid until it expires, so it
+  must be renewed by hand before that date, or it never expires and stays usable for as long as nobody notices a leak.
+  The App private key only produces installation tokens valid for one hour, created for each run.
+- **Broader rights.** The token acts as a user who is a collaborator of the repository, with a role, and the account
+  can sign in to the web interface. The App holds only the `contents: write` permission, on the repositories where it
+  is installed, and cannot sign in.
+- **A key to manage**: the GPG private key, a second secret given to the workflow.
+- **A less visible actor.** Its commits and tags look like those of a person, where the App shows as
+  `maxgraph-release[bot]`.
 
 ## What is lost: the tag signature
 
