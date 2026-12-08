@@ -117,8 +117,9 @@ Run `git fetch --tags origin main`, then take the first case that matches:
    `gh pr list -R maxGraph/maxGraph --state open --search 'in:title "chore(release): prepare version"' --json number,title,url`.
    Report it and stop: it must be reviewed and squash merged first, or closed if it is abandoned.
 2. **`packages/core/package.json` of `origin/main` carries a released version**, without the `-dev` suffix: a run of
-   the `Release` workflow stopped after the release commit. Go to [Publication](publication.md#publication-launch-the-release-workflow) with that version, to launch it
-   again: it resumes where the previous run stopped.
+   the `Release` workflow stopped after the release commit or after the tag. Go to
+   [Publication](publication.md#publication-launch-the-release-workflow) with that version, to launch it again: it
+   resumes where the previous run stopped.
 3. **The head of `origin/main` is a preparation commit**, its subject starting with
    `chore(release): prepare version <version>`, and the tag `v<version>` does not exist: the preparation is merged.
    Go to [Publication](publication.md#publication-launch-the-release-workflow) with that version.

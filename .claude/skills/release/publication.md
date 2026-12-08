@@ -8,11 +8,14 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
    [step 0](SKILL.md#0-find-where-the-release-stands), or the release commit when a previous run stopped after it.
 2. **Ask** with a menu whether to launch the workflow, saying that the tag publishes the package to npm and cannot be
    deleted.
-3. **Launch** it, then find its run, created after the launch:
+3. **Launch** it, then find its run. `gh workflow run` returns before the run exists, so the latest run may still be a
+   previous one: keep the launch time, and list again every few seconds until the latest run was created after it.
 
    ```bash
+   launched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
    gh workflow run release.yml -R maxGraph/maxGraph --ref main -f version=<target>
-   gh run list -R maxGraph/maxGraph --workflow release.yml --limit 1 --json databaseId,url,status,createdAt
+   gh run list -R maxGraph/maxGraph --workflow release.yml --event workflow_dispatch --limit 1 \
+     --json databaseId,url,status,createdAt --jq ".[] | select(.createdAt >= \"$launched_at\")"
    ```
 
 4. **Follow** it with `gh run watch <run id> -R maxGraph/maxGraph --exit-status`, run in the background, and report its
@@ -24,7 +27,15 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
    - **Success**: `gh run view <run id> -R maxGraph/maxGraph` lists the notices of the run: the commits, the tag, and
      the runs of the `Publish NPM Package` and `Create GitHub release` workflows, or a warning that one of them was not
      found. Report them.
-5. **Follow the two runs started by the tag**, in the background too, and report each conclusion. When
+5. **Follow the two runs started by the tag**, in the background too, and report each conclusion. Find each one by
+   the tag, which is the branch of its run:
+
+   ```bash
+   gh run list -R maxGraph/maxGraph --workflow publish-npm-package.yml --branch v<target> --event push --limit 1 \
+     --json databaseId,url,status,conclusion
+   ```
+
+   and the same with `create-github-release.yml`. When
    `Publish NPM Package` fails, point to the "Publish the npm package manually" section of the how-to, and to the case
    of a package that cannot be published. When `Create GitHub release` succeeds, the draft release exists: go on with
    [Finalization](finalization.md#finalization-finalize-the-github-release).

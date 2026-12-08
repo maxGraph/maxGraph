@@ -35,6 +35,14 @@ jobs:
       VERSION: ${{ inputs.version }}
       TAG: v${{ inputs.version }}
     steps:
+      # The run uses the workflow file of the branch it was launched on, which must be the reviewed one of main
+      - name: Check that the workflow runs from main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Launch the workflow on the main branch, not on ${GITHUB_REF}"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -74,13 +82,14 @@ jobs:
             exit 0
           fi
 
+          latest_tag=$(git describe --tags --abbrev=0)
           release_commit=""
           while IFS=$'\t' read -r sha subject; do
             if [ "$subject" = "chore(release): ${VERSION}" ]; then
               release_commit=$sha
               break
             fi
-          done < <(git log --format='%H%x09%s' "$(git describe --tags --abbrev=0)..HEAD")
+          done < <(git log --format='%H%x09%s' "${latest_tag}..HEAD")
           if [ -n "$release_commit" ]; then
             commit_version=$(git show "${release_commit}:packages/core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
             if [ "$commit_version" = "$VERSION" ]; then
