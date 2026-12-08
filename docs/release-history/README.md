@@ -117,7 +117,7 @@ of the measured code:
 
 - The rows before `v0.25.0` that are releases were measured afterwards, by running the tests again on each release tag.
 - The intermediate measures and the rows from `v0.25.0` were recorded by the maintainers when they were taken.
-- New releases are added by the `core-test-history` skill, which the `prepare-release` skill calls.
+- New releases are added by the `core-test-history` skill, which the `release` skill calls.
 
 ### Notes on some versions
 

@@ -1,11 +1,11 @@
 ---
-name: prepare-release
+name: release
 description: "Prepare a maxGraph release: compute the version, collect breaking changes, features, documentation changes and example bundle sizes, then write the CHANGELOG entry, the bundle size history, the core test history, the tightened size budgets of the examples and the GitHub release notes, and optionally update the GitHub draft release. Use when the user asks to prepare a release, its release notes or its CHANGELOG entry."
 disable-model-invocation: true
 argument-hint: "[target-version]"
 ---
 
-# Prepare a release
+# Release
 
 Follow the "Preparation" section of the release how-to (`packages/website/docs/development/release.md`). The skill
 collects the information of the release (phase 1), then writes the `CHANGELOG.md` entry, the bundle size history, the
@@ -247,8 +247,8 @@ the screenshot of the behavior before the fix:
 # issues closed by the PR
 gh pr view <NNNN> -R maxGraph/maxGraph --json closingIssuesReferences -q '.closingIssuesReferences[].number'
 # media of the PR, then of each closed issue, with their context
-.claude/skills/prepare-release/collect-media.sh pr <NNNN>
-.claude/skills/prepare-release/collect-media.sh issue <issue number>
+.claude/skills/release/collect-media.sh pr <NNNN>
+.claude/skills/release/collect-media.sh issue <issue number>
 ```
 
 The script ignores the comments and the badges of the bots (SonarQube, CodeRabbit, Dependabot), and prints one line

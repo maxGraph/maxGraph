@@ -1,6 +1,6 @@
 ---
 name: core-test-history
-description: "Run the tests of packages/core with coverage and append the number of test suites, of tests and the coverage counts to the history in docs/release-history/core-tests.csv. Use when preparing a release (the prepare-release skill calls it), or when the user asks to record the tests and coverage of the core package."
+description: "Run the tests of packages/core with coverage and append the number of test suites, of tests and the coverage counts to the history in docs/release-history/core-tests.csv. Use when preparing a release (the release skill calls it), or when the user asks to record the tests and coverage of the core package."
 disable-model-invocation: true
 argument-hint: "<v<version>> <YYYY-MM-DD>"
 ---
