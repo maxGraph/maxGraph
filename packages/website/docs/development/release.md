@@ -16,7 +16,7 @@ The `release` Claude Code skill (`.claude/skills/release`), invoked with `/relea
 
 Run the three phases one after the other, ideally the same day: between the merge of the preparation pull request and the publication, `CHANGELOG.md` already describes the version while the code still carries the development version. Do not merge any other pull request in between.
 
-The reasons behind this process are recorded in [ADR 0005](https://github.com/maxGraph/maxGraph/blob/bc3f4b312c274cf0c39ec6b6dd029cea089417db/docs/adr/0005-automate-the-release-tag-with-a-github-app.md).
+The reasons behind this process are recorded in [ADR 0005](https://github.com/maxGraph/maxGraph/blob/1be4c51a1c03b2dccd9e3851f1331c4b8aec4bf3/docs/adr/0005-automate-the-release-tag-with-a-github-app.md).
 
 ## Prerequisites
 
