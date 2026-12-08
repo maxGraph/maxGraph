@@ -18,6 +18,8 @@ on:
         description: 'Version to release, X.Y.Z without the "v" prefix. The head of main must be the merge of the pull request "chore(release): prepare version X.Y.Z"'
         required: true
 
+run-name: Release ${{ inputs.version }}
+
 permissions: {}
 
 # Two runs at the same time would both pass the check that the tag does not exist
@@ -82,7 +84,10 @@ jobs:
             exit 0
           fi
 
-          latest_tag=$(git describe --tags --abbrev=0)
+          if ! latest_tag=$(git describe --tags --abbrev=0); then
+            echo "::error::No tag found in the history of main"
+            exit 1
+          fi
           release_commit=""
           while IFS=$'\t' read -r sha subject; do
             if [ "$subject" = "chore(release): ${VERSION}" ]; then
@@ -92,6 +97,11 @@ jobs:
           done < <(git log --format='%H%x09%s' "${latest_tag}..HEAD")
           if [ -n "$release_commit" ]; then
             commit_version=$(git show "${release_commit}:packages/core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+            # A tag deleted after the development commit must not be created again, it would publish an old commit
+            if [ "$commit_version" = "$VERSION" ] && [ "$main_version" != "$VERSION" ]; then
+              echo "::error::The release commit ${release_commit} exists, but main moved on to ${main_version}. Check by hand why the tag ${TAG} is missing"
+              exit 1
+            fi
             if [ "$commit_version" = "$VERSION" ]; then
               echo "::notice::The release commit ${release_commit} exists without the tag: resuming at the tag"
               echo "resume-at=tag" >> "$GITHUB_OUTPUT"
