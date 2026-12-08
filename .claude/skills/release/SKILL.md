@@ -115,13 +115,14 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 
 1. **A preparation pull request is open**:
    `gh pr list -R maxGraph/maxGraph --state open --search 'in:title "chore(release): prepare version"' --json number,title,url`.
-   For each one, check that it is still up to date: `git fetch origin pull/<N>/head` (stop and report if it fails),
-   then `git merge-base --is-ancestor origin/main FETCH_HEAD` must succeed and
-   `git rev-list --merges origin/main..FETCH_HEAD` must print nothing. When both hold, report the pull request and
-   stop: it must be reviewed and squash merged first, or closed if it is abandoned. Otherwise `main` moved past the
-   snapshot the pull request was prepared from, even if `main` was merged into it afterwards, so its release notes and
-   histories describe older code: say it must not be merged, offer to close it with a comment saying why, then prepare
-   again from [step 0](#0-find-where-the-release-stands).
+   For each one, check that it is still up to date: the `Release snapshot: <SHA>` line of its description
+   (`gh pr view <N> -R maxGraph/maxGraph --json body -q .body`) must be the SHA of `origin/main`. When it is, report
+   the pull request and stop: it must be reviewed and squash merged first, or closed if it is abandoned. Otherwise
+   `main` moved past the snapshot the pull request was measured on, even if the branch was later rebased on `main` or
+   merged with it, so its release notes and histories describe older code: say it must not be merged, offer to close
+   it with a comment saying why, then prepare again from [step 0](#0-find-where-the-release-stands). A description
+   without that line comes from an older version of the skill: treat the pull request as out of date and ask the
+   user.
 2. **`packages/core/package.json` of `origin/main` carries a released version**, without the `-dev` suffix: a run of
    the `Release` workflow stopped after the release commit or after the tag. Go to
    [Publication](publication.md#publication-launch-the-release-workflow) with that version, to launch it again: it

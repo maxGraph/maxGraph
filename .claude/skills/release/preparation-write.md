@@ -222,7 +222,9 @@ Once the user has reviewed the files, ask with a menu whether to commit them and
 3. Open the pull request. Its title is **exactly** `chore(release): prepare version <target>`: the squash merge keeps
    it as the subject of the preparation commit, and the `Release` workflow recognizes the preparation commit by it.
    Its description gives the one-line summary, the milestone, the files changed, and reminds the reviewer to merge
-   nothing else between this merge and the launch of the `Release` workflow. Propose the labels and let the user
+   nothing else between this merge and the launch of the `Release` workflow. It ends with the line
+   `Release snapshot: <full SHA of the snapshot>`, which [step 0](SKILL.md#0-find-where-the-release-stands) compares
+   with `origin/main` to tell whether the pull request is still up to date. Propose the labels and let the user
    choose.
 
 Then tell the user the next steps: review and squash merge the pull request without changing its title, ideally on the
