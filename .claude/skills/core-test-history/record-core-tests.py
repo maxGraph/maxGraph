@@ -97,15 +97,24 @@ def main():
         writer.writeheader()
         writer.writerows(rows + [row])
         import fcntl  # POSIX only, like the maintainer machines running this script; not needed for --dry-run
-        # The lock makes the comparison and the rewrite one step for every run of this script
-        with open(CSV_PATH, 'r+', newline='') as csv_file:
-            fcntl.flock(csv_file, fcntl.LOCK_EX)
-            if csv_file.read() != original_content:
-                retry = f'add --log {run_log} to reuse this run' if run_log else 'run the command again'
-                fail(f'{CSV_PATH} changed while the tests ran, nothing written: {retry}')
-            csv_file.seek(0)
-            csv_file.truncate()
-            csv_file.write(new_content.getvalue())
+        # A lock on a separate file, which the replacement below does not change, makes the comparison and the write
+        # one step for every run of this script. The new content goes to a temporary file first, so that the history
+        # is never left partial: os.replace swaps it in at once.
+        lock_path = os.path.join(tempfile.gettempdir(), 'maxgraph-core-tests-csv.lock')
+        with open(lock_path, 'w') as lock_file:
+            fcntl.flock(lock_file, fcntl.LOCK_EX)
+            with open(CSV_PATH, newline='') as csv_file:
+                if csv_file.read() != original_content:
+                    retry = f'add --log {run_log} to reuse this run' if run_log else 'run the command again'
+                    fail(f'{CSV_PATH} changed while the tests ran, nothing written: {retry}')
+            temporary_path = CSV_PATH + '.tmp'
+            try:
+                with open(temporary_path, 'w', newline='') as temporary_file:
+                    temporary_file.write(new_content.getvalue())
+                os.replace(temporary_path, CSV_PATH)
+            finally:
+                if os.path.exists(temporary_path):
+                    os.remove(temporary_path)
     if run_log:
         os.remove(run_log)  # kept when the run, its parsing or the write fails, to investigate or reuse
     csv.DictWriter(sys.stdout, header, lineterminator='\n').writerow(row)
