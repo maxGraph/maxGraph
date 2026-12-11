@@ -43,3 +43,5 @@ out/
 RELEASE_NOTES_DRAFT.md
 RELEASE_BODY_CURRENT.md
 RELEASE_BODY_NEW.md
+# left by an interrupted run of record-core-tests.py
+docs/release-history/*.tmp

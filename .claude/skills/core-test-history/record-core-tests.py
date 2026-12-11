@@ -13,9 +13,15 @@ import datetime
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+
+try:
+    import fcntl  # POSIX only, used to lock the history while it is rewritten
+except ImportError:
+    fcntl = None
 
 CSV_PATH = 'docs/release-history/core-tests.csv'
 TEST_COMMAND = ['npm', 'test', '-w', 'packages/core', '--', '--coverage']
@@ -86,6 +92,8 @@ def main():
     if rows and rows[-1]['Date'] > args.date:
         fail(f'{args.date} is older than the last row ({rows[-1]["Date"]}), rows are sorted oldest first')
 
+    if not args.dry_run and fcntl is None:  # checked before the tests run rather than after
+        fail('writing the history needs a POSIX system (fcntl), use --dry-run elsewhere')
     if args.log:
         output, run_log = open(args.log, errors='replace').read(), None
     else:
@@ -96,11 +104,12 @@ def main():
         writer = csv.DictWriter(new_content, header, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows + [row])
-        import fcntl  # POSIX only, like the maintainer machines running this script; not needed for --dry-run
         # A lock on a separate file, which the replacement below does not change, makes the comparison and the write
         # one step for every run of this script. The new content goes to a temporary file first, so that the history
         # is never left partial: os.replace swaps it in at once.
-        lock_path = os.path.join(tempfile.gettempdir(), 'maxgraph-core-tests-csv.lock')
+        # In the git directory: the same for every shell of this clone, whatever TMPDIR says, and never committed
+        lock_path = subprocess.run(['git', 'rev-parse', '--git-path', 'core-tests-csv.lock'],
+                                   capture_output=True, text=True, check=True).stdout.strip()
         with open(lock_path, 'w') as lock_file:
             fcntl.flock(lock_file, fcntl.LOCK_EX)
             with open(CSV_PATH, newline='') as csv_file:
@@ -111,6 +120,7 @@ def main():
             try:
                 with open(temporary_path, 'w', newline='') as temporary_file:
                     temporary_file.write(new_content.getvalue())
+                shutil.copymode(CSV_PATH, temporary_path)
                 os.replace(temporary_path, CSV_PATH)
             finally:
                 if os.path.exists(temporary_path):
