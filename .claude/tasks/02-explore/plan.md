@@ -276,6 +276,10 @@ Every folder PR follows the same procedure, so it is described once.
 5. `?.` / `??`: apply `prefer-optional-chain` by hand: run it through the scan config to list the sites, but its
    `--fix` changes nothing there, since the rule only offers suggestions on them (seen on `view/layout`). Apply also
    the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
+   Then turn `x ?? false` into `!!x` when `x` is typed `boolean` (nullable or not), including the `?? false` this
+   step just produced: both give the same boolean, and `!!` says so. Keep `?? false` when `x` can hold another value
+   (number, string, object, `any`): `??` returns that value unchanged where `!!` would turn it into a boolean. Found
+   on `view/layout`, after the PR was opened (`HierarchicalLayout.getEdgesBetween`).
    **Never** the `||` defaults (`preferNullishOverOr`): each is a behaviour change, listed in the PR description for a
    later decision. Then remove the `isNullish` imports these rewrites left unused: the lint of the repository does not
    report them (`no-unused-vars` is off), the code analysis of the pull request does (found on `view/layout`).
