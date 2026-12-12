@@ -279,11 +279,10 @@ Every folder PR follows the same procedure, so it is described once.
    Then run `eslint --fix` on the folder once its config object enables `logical-assignment-operators` (see
    `eslint.config.mjs` below): it turns `x = x ?? d`, `x = x || d`, `if (x == null) x = d` and `if (!x) x = d` into
    `??=` and `||=`, with the same semantics (decided, `??=` preferred to `x = !!x` for a boolean default). Elsewhere,
-   an `x ?? false` expression becomes
-   `!!x` when `x` is typed `boolean` (nullable or not): both give the same boolean. Keep `?? false` when `x` can hold
-   another value (number, string, object, `any`): `??` returns that value unchanged where `!!` would turn it into a
-   boolean. Found on `view/layout` after the PR was opened (`HierarchicalLayout.getEdgesBetween`,
-   `GraphLayout.traverse`).
+   an `x ?? false` expression becomes `!!x` when `x` is typed `boolean` (nullable or not): both give the same boolean.
+   Keep `?? false` when `x` can hold another value (number, string, object, `any`): `??` returns that value unchanged
+   where `!!` would turn it into a boolean. Found on `view/layout` after the PR was opened
+   (`HierarchicalLayout.getEdgesBetween`, `GraphLayout.traverse`).
    **Never** the `||` defaults (`preferNullishOverOr`): each is a behaviour change, listed in the PR description for a
    later decision. Then remove the `isNullish` imports these rewrites left unused: the lint of the repository does not
    report them (`no-unused-vars` is off), the code analysis of the pull request does (found on `view/layout`).
