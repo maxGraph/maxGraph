@@ -842,9 +842,7 @@ export class CompactTreeLayout extends GraphLayout {
 
           // Implements set semantic
           const parentsChanged = <{ [id: string]: Cell }>this.parentsChanged;
-          if (!parentsChanged[id]) {
-            parentsChanged[id] = parent;
-          }
+          parentsChanged[id] ||= parent;
         }
       }
 

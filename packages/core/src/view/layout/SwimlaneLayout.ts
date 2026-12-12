@@ -209,9 +209,7 @@ class SwimlaneLayout extends GraphLayout {
       return;
     }
 
-    if (!parent) {
-      parent = <Cell>swimlanes[0].getParent();
-    }
+    parent ||= <Cell>swimlanes[0].getParent();
 
     //  Maintaining parent location
     this.parentX = null;
@@ -737,9 +735,7 @@ class SwimlaneLayout extends GraphLayout {
         (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
         currentComp[vertexID] ??= vertex;
-        if (!allVertices[vertexID]) {
-          allVertices[vertexID] = vertex;
-        }
+        allVertices[vertexID] ||= vertex;
 
         if (filledVertexSet) {
           delete filledVertexSet[vertexID];

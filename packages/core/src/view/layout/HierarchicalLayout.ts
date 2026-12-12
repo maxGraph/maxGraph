@@ -605,9 +605,7 @@ class HierarchicalLayout extends GraphLayout {
         (!filledVertexSet ? true : filledVertexSet[vertexID])
       ) {
         currentComp[vertexID] ??= vertex;
-        if (!allVertices[vertexID]) {
-          allVertices[vertexID] = vertex;
-        }
+        allVertices[vertexID] ||= vertex;
 
         if (filledVertexSet) {
           delete filledVertexSet[vertexID];

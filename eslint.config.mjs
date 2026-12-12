@@ -102,7 +102,8 @@ export default tsEslint.config(
     },
   },
 
-  // Strict equality, enabled folder by folder as the loose null checks inherited from mxGraph are replaced
+  // Strict equality and logical assignment operators, enabled folder by folder as the null checks inherited from mxGraph
+  // are replaced
   {
     files: ['packages/core/src/view/layout/**/*.ts'],
     ignores: [
@@ -113,6 +114,11 @@ export default tsEslint.config(
     ],
     rules: {
       eqeqeq: ['error', 'always'],
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
     },
   },
 

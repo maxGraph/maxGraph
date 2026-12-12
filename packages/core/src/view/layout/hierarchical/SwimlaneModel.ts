@@ -62,9 +62,7 @@ class SwimlaneModel {
     this.maxRank = 0;
     const internalVertices: GraphHierarchyNode[] = [];
 
-    if (!vertices) {
-      vertices = graph.getChildVertices(parent);
-    }
+    vertices ||= graph.getChildVertices(parent);
 
     this.maxRank = this.SOURCESCANSTARTRANK;
     // map of cells to internal cell needed for second run through

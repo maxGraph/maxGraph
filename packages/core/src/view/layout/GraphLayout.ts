@@ -148,7 +148,7 @@ class GraphLayout {
   traverse({ vertex, directed, func, edge, visited }: GraphLayoutTraverseArgs): void {
     if (func && vertex) {
       directed ??= true;
-      visited = visited || new Map();
+      visited ||= new Map();
 
       if (!visited.get(vertex)) {
         visited.set(vertex, true);
