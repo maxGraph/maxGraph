@@ -100,14 +100,10 @@ check.
 const points = geo?.points ?? undefined;   // Good, no isNullish needed
 ```
 
-To give a variable a default when it is absent, use `??=` rather than repeating the variable, also for a boolean
-default. For a `?? false` that is not a self-assignment, `!!x` gives the same result when `x` is a boolean, nullable or
-not; keep `?? false` when `x` can hold another value, since `??` returns that value where `!!` turns it into a boolean.
+For `x ?? false`, `!!x` gives the same result when `x` is a boolean, nullable or not; keep `?? false` when `x` can
+hold another value, since `??` returns that value where `!!` turns it into a boolean.
 
 ```typescript
-directed ??= true;                         // Good
-directed = directed ?? true;               // Bad, the variable written twice
-directed = !!directed;                     // Bad for a default: reads as a conversion of any value
 return !!style.orthogonal;                 // Good, orthogonal is a boolean
 return style.orthogonal ?? false;          // Not wrong, just longer
 ```
