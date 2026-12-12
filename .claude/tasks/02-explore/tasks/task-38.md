@@ -4,7 +4,7 @@
 Once every folder is migrated, the per-folder `eqeqeq` list is redundant, and the rule still says no linter enforces the nullish checks.
 
 ## Proposed Solution
-Enable `eqeqeq` globally for `packages/**`, update the rule, and record the final counts in the umbrella issue.
+Enable `eqeqeq` and `logical-assignment-operators` globally for `packages/**` (both already enabled folder by folder), update the rule, and record the final counts in the umbrella issue.
 
 Decide together on three typescript-eslint rules, all used today only by the scan config of the task folder:
 - `strict-boolean-expressions`;
@@ -23,7 +23,7 @@ All three need type information (`strictNullChecks` is already on, through `"str
 - `.claude/rules/architecture/coding-practices.md`: the "No linter enforces this yet" paragraph.
 
 ## Success Criteria
-- `npm run lint` passes with `eqeqeq` global.
+- `npm run lint` passes with `eqeqeq` and `logical-assignment-operators` global.
 - The decision on each of the three rules and the type-aware lint time are written in the rule and the PR.
 - `eslint.config.mjs` carries a comment explaining why `prefer-nullish-coalescing` is not enabled, or why its `||` check is off.
 - Final counts in the umbrella issue; the umbrella issue is closed with its sub-issues.

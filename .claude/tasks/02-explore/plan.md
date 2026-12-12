@@ -66,7 +66,7 @@ Decided: B2, B3 and B4 wait, no exception for their small size. They land in the
 | 5 | folder PRs of the phase 4 folders, minus their waiting files | after their test PR |
 | 6 | fixes B2, B3, B4; catch-up folder PRs: `view` root files, `view/mixin`, `view/event`, `view/undoable-change`, and every file skipped earlier | after #1231 and the extraction PRs |
 | 7 | stories of `packages/html` | after phase 3 |
-| 8 | `eqeqeq` global, decision on the type-aware rules, final counts | last |
+| 8 | `eqeqeq` and `logical-assignment-operators` global, decision on the type-aware rules, final counts | last |
 
 Within phase 3, order by the value of the protection gained: `view/layout` (275 checks, 62 % of branches covered) and
 `serialization` first.
@@ -276,8 +276,10 @@ Every folder PR follows the same procedure, so it is described once.
 5. `?.` / `??`: apply `prefer-optional-chain` by hand: run it through the scan config to list the sites, but its
    `--fix` changes nothing there, since the rule only offers suggestions on them (seen on `view/layout`). Apply also
    the `prefer-nullish-coalescing` ternaries (`x != null ? x : d`) and assignments (`if (x == null) x = d`).
-   A self-assignment `x = x ?? d`, including one this step just produced from a ternary, becomes `x ??= d`, whatever
-   the type of `x` (decided, preferred to `x = !!x` for `?? false`). Elsewhere, an `x ?? false` expression becomes
+   Then run `eslint --fix` on the folder once its config object enables `logical-assignment-operators` (see
+   `eslint.config.mjs` below): it turns `x = x ?? d`, `x = x || d`, `if (x == null) x = d` and `if (!x) x = d` into
+   `??=` and `||=`, with the same semantics (decided, `??=` preferred to `x = !!x` for a boolean default). Elsewhere,
+   an `x ?? false` expression becomes
    `!!x` when `x` is typed `boolean` (nullable or not): both give the same boolean. Keep `?? false` when `x` can hold
    another value (number, string, object, `any`): `??` returns that value unchanged where `!!` would turn it into a
    boolean. Found on `view/layout` after the PR was opened (`HierarchicalLayout.getEdgesBetween`,
@@ -294,8 +296,12 @@ Every folder PR follows the same procedure, so it is described once.
    through the `build-runner` agent.
 
 #### `eslint.config.mjs`
-- Add, or extend, one config object enabling `eqeqeq` (`'error'`, `'always'`) with `files` listing the folders
-  already migrated. Each folder PR appends its folder. Place it after the main rules object (around line 103).
+- Add, or extend, one config object enabling `eqeqeq` (`'error'`, `'always'`) and `logical-assignment-operators`
+  (`'error'`, `'always'`, `{ enforceForIfStatements: true }`) with `files` listing the folders already migrated. Each
+  folder PR appends its folder. Place it after the main rules object (around line 103). The second rule needs no type
+  information (no lint time cost); it is not described in the Claude coding rule, ESLint reports it (decided: no
+  ESLint configuration duplicated in the Claude rules). 108 sites on `main` before `view/layout`: 50 `??=`, 49 `||=`,
+  9 `&&=`, 41 of them in `view/mixin`.
 
 #### PR description
 - Before / after counts, scan delta, the `||` defaults left for later, the waiting files skipped, and
@@ -317,7 +323,7 @@ Every folder PR follows the same procedure, so it is described once.
 ### Phase 8: closing
 
 #### `eslint.config.mjs`
-- Replace the per-folder `eqeqeq` object with a global one for `packages/**`.
+- Replace the per-folder `eqeqeq` and `logical-assignment-operators` object with a global one for `packages/**`.
 - Decide on `@typescript-eslint/strict-boolean-expressions`, `prefer-optional-chain` and `prefer-nullish-coalescing`
   together: all three need type-aware linting, which the repository lint does not run today, so measure its lint time
   once and decide for the three. Write the decision in the rule.
