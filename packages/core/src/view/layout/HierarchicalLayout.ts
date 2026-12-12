@@ -552,7 +552,7 @@ class HierarchicalLayout extends GraphLayout {
    * directed -
    */
   getEdgesBetween(source: Cell, target: Cell, directed: boolean): Cell[] {
-    directed = !!directed;
+    directed ??= false;
     const edges = this.getEdges(source);
     const result = [];
 
