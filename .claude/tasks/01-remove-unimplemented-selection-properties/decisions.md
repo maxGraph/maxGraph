@@ -30,3 +30,18 @@
   class that do exist at runtime, so removing them is an API change of its own, and they are listed in the i18n
   resources.
 - **Undo**: not applicable; to be handled in a follow-up issue if wanted.
+
+## 4. Review findings declined
+
+- **Question**: should `docs/analyses/001-extract-SelectionMixin-to-plugin.md`, which still describes the properties
+  as declared on the graph, be updated?
+- **Options**: add a "fixed in" note; leave it.
+- **Choice**: leave it. The analysis is dated and pinned to commit `c5930549`, its line references are meant for that
+  commit, and it already names issue #1210 as the tracker.
+- **Undo**: add a one-line note in its "Side finding" section.
+
+## 5. Pull request title
+
+- **Choice**: `fix(selection): remove the graph selection properties never implemented`, the subject of the first
+  commit, so the squash subject needs no reconciliation.
+- **Undo**: `gh pr edit <N> --title`.

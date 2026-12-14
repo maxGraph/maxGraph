@@ -10,7 +10,7 @@ For more details on the contents of a release, see [the GitHub release page] (ht
 _**Note:** Yet to be released breaking changes and behavior changes appear here._
 
 **Behavior Changes**:
-- For TypeScript users only, `AbstractGraph` no longer declares the `singleSelection`, `doneResource` and `updatingSelectionResource` properties. They were never implemented on the graph, so setting `graph.singleSelection` had no effect, and code using them no longer compiles. To restrict the selection to a single cell, call `graph.getSelectionModel().setSingleSelection(true)`, see [issue #1210](https://github.com/maxGraph/maxGraph/issues/1210).
+- For TypeScript users only, `AbstractGraph` no longer declares the `singleSelection`, `doneResource` and `updatingSelectionResource` properties. They were never implemented on the graph, so setting `graph.singleSelection` had no effect, and code using them no longer compiles. They remain available on `GraphSelectionModel`. To restrict the selection to a single cell, call `graph.getSelectionModel().setSingleSelection(true)`, see [issue #1210](https://github.com/maxGraph/maxGraph/issues/1210).
 
 **Other Changes**:
 - `ImageExport` now paints each overlay between `canvas.save()` and `canvas.restore()`, as it already did for shapes and labels. This fixes the size and position of the overlays painted after the first one when `includeOverlays` is `true` and the view scale is not 1, see [issue #1339](https://github.com/maxGraph/maxGraph/issues/1339).
