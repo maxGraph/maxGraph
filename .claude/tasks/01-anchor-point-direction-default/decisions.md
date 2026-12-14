@@ -59,3 +59,11 @@
   since the swap of `flipH` and `flipV` for north and south sits outside the `anchorPointDirection` guard. Reworded.
 - Declined (pre-existing, out of scope): `StencilShape` reads `pointerEvents ?? false` while the JSDoc says
   `@default true`. A candidate follow-up issue, together with the truthiness read of `pointerEvents` in `EventsMixin`.
+
+## 9. Review cycle 3, docs: the new wording was still inexact
+
+- Finding: "placed as if the vertex had no direction" is false for a flipped north or south vertex, since the flip swap
+  depends on the direction whatever the flag. Applied: the entry now only says the points were not rotated before,
+  which is exactly what the flag controls.
+- Validation note: the first full test run failed on 6 `false` cases because the tests lens was mutating
+  `ConnectionsMixin.ts` at the same time. Re-run alone: 849 passed.

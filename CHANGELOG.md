@@ -11,7 +11,7 @@ _**Note:** Yet to be released breaking changes and behavior changes appear here.
 
 **Behavior Changes**:
 - The `anchorPointDirection` style property now defaults to `true` instead of `false`, which restores the `mxGraph` behavior already documented by its JSDoc, see [issue #1346](https://github.com/maxGraph/maxGraph/issues/1346).
-  When it is not set, the fixed connection points of a vertex whose `direction` is `north`, `west` or `south` are now rotated with the vertex, as in `mxGraph` and draw.io, instead of being placed as if the vertex had no direction.
+  When it is not set, the fixed connection points of a vertex whose `direction` is `north`, `west` or `south` are now rotated with the vertex, as in `mxGraph` and draw.io. They were not rotated before.
   To keep the previous maxGraph behavior, set `anchorPointDirection: false` explicitly in the vertex style.
 
 **Other Changes**:
