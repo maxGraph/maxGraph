@@ -27,3 +27,18 @@
 - **Why**: plain fix, users have nothing to adapt: the types now work under `node16` and `nodenext`, and other
   resolution modes are unchanged.
 - **Undo**: add a line under the Unreleased section.
+
+## 4. Pull request title
+
+- **Question**: which title for the pull request (no validation asked in this autonomous mode)?
+- **Choice**: `fix(typescript): resolve the mixin augmentations under nodenext`, the subject of the fix commit, so the
+  squash subject and the title match without a choice to make at merge time.
+- **Undo**: `gh pr edit <N> --title "<new title>"`.
+
+## 5. Decline the CONTRIBUTING.md remark of the docs review lens
+
+- **Question**: add `check:types-nodenext` to the "Code quality" block of `CONTRIBUTING.md`?
+- **Choice**: no.
+- **Why**: that block lists only lint and the circular dependency check; it already omits `test-check` and
+  `check:npm-package`, so it is not meant to mirror CI. Adding one type check there would make it inconsistent.
+- **Undo**: add the line in a follow-up commit.
