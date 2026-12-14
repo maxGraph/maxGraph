@@ -1,0 +1,21 @@
+# Decisions: fix of the recursive resize with unset resizeWidth / resizeHeight (issue 1344)
+
+Decisions taken in autonomous mode, that the user could have answered differently.
+
+## 1. A relative child vertex is locked, so the "true scales even a relative geometry" row is tested with an unlocked graph
+
+- **Question**: the issue table says `resizeWidth: true` scales a child "even for a relative geometry", but in practice
+  `isCellLocked` returns `true` for a vertex with a relative geometry, so `isCellResizable` is `false` and `scaleCell`
+  restores the original size whatever the style. Should this lock be changed?
+- **Options**: (a) keep the lock and test the style table with `isCellLocked` overridden to `false`, plus one test pinning
+  the default lock; (b) change `isCellLocked` so that the style can resize a relative vertex.
+- **Choice**: (a). mxGraph 4.2.2 has the same `isCellLocked` (relative vertex = locked), so this is inherited behaviour,
+  not a migration regression, and out of the scope of the issue.
+- **Undo**: drop the `unlockCells` parameter and the "locked by default" test in `CellsMixin.test.ts`.
+
+## 2. Unset check written with `isNullish` and truthiness on the value
+
+- **Question**: how to read the three states.
+- **Options**: `=== true` / `=== false`; `!isNullish(v)` then truthiness.
+- **Choice**: `!isNullish(v)` then truthiness, per `.claude/rules/architecture/coding-practices.md`, and so that a `0` or
+  `1` number coming from a non boolean source still behaves as `false` / `true`, as `== '0'` / `== '1'` did in mxGraph.

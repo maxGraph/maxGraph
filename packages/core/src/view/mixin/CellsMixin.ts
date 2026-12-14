@@ -39,6 +39,7 @@ import CellState from '../cell/CellState.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import { cloneCells, getTopmostCells } from '../../util/cellArrayUtils.js';
 import type { ImageBundlePlugin } from '../plugin/ImageBundlePlugin.js';
+import { isNullish } from '../../internal/utils.js';
 
 type PartialGraph = Pick<
   AbstractGraph,
@@ -1172,16 +1173,12 @@ export const CellsMixin: PartialType = {
 
       geo.scale(dx, dy, style.aspect === 'fixed');
 
-      if (style.resizeWidth) {
-        geo.width = w * dx;
-      } else if (!style.resizeWidth) {
-        geo.width = w;
+      // When unset, the size computed by geo.scale is kept
+      if (!isNullish(style.resizeWidth)) {
+        geo.width = style.resizeWidth ? w * dx : w;
       }
-
-      if (style.resizeHeight) {
-        geo.height = h * dy;
-      } else if (!style.resizeHeight) {
-        geo.height = h;
+      if (!isNullish(style.resizeHeight)) {
+        geo.height = style.resizeHeight ? h * dy : h;
       }
 
       if (!this.isCellMovable(cell)) {
