@@ -67,3 +67,13 @@
   which is exactly what the flag controls.
 - Validation note: the first full test run failed on 6 `false` cases because the tests lens was mutating
   `ConnectionsMixin.ts` at the same time. Re-run alone: 849 passed.
+
+## 10. Review cycle 4, docs: optional style nit declined
+
+- Suggested merging "They were not rotated before." into the previous sentence. Declined: the sentence opens with
+  "When it is not set", so "before" reads clearly, and every claim was confirmed exact. Review clean after 4 cycles.
+
+## 11. Pull request title
+
+- Choice: `fix(connections): default anchorPointDirection to true`, the subject of the fix commit.
+- Undo: `gh pr edit <N> --title`.
