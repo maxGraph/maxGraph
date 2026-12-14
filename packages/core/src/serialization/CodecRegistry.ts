@@ -47,6 +47,7 @@ import ObjectCodec from './ObjectCodec.js';
  *
  * @category Serialization with Codecs
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- part of the public API, to be migrated progressively
 class CodecRegistry {
   static codecs: { [key: string]: ObjectCodec | undefined } = {};
 

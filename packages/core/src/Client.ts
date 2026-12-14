@@ -33,6 +33,7 @@ const isAppVersionIncludes = (substring: string): boolean =>
 /**
  * @category Configuration
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- part of the public API, to be migrated progressively
 class Client {
   /**
    * Base path for all URLs in the core without trailing slash.

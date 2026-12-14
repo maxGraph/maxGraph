@@ -77,6 +77,7 @@ import { I18nProvider } from '../types.js';
  *
  * @category I18n
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- part of the public API, to be migrated progressively
 export default class Translations {
   /*
    * Object that maps from keys to values.
