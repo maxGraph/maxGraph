@@ -40,3 +40,22 @@ test('getSelectionCellsForChanges returns the cell of every change', () => {
 
   expect(graph.getSelectionCellsForChanges(changes)).toEqual(cells);
 });
+
+test('single selection is configured on the selection model, not on the graph', () => {
+  const graph = createGraphWithoutPlugins();
+  const cells = [
+    graph.insertVertex({ value: 'first' }),
+    graph.insertVertex({ value: 'last' }),
+  ];
+
+  // @ts-expect-error the graph does not implement singleSelection
+  expect(graph.singleSelection).toBeUndefined();
+  // @ts-expect-error the graph does not implement doneResource
+  expect(graph.doneResource).toBeUndefined();
+  // @ts-expect-error the graph does not implement updatingSelectionResource
+  expect(graph.updatingSelectionResource).toBeUndefined();
+
+  graph.getSelectionModel().setSingleSelection(true);
+  graph.setSelectionCells(cells);
+  expect(graph.getSelectionCells()).toEqual([cells[0]]);
+});
