@@ -9,6 +9,10 @@ For more details on the contents of a release, see [the GitHub release page] (ht
 
 _**Note:** Yet to be released breaking changes and behavior changes appear here._
 
+**Behavior Changes**:
+- When a parent is resized with `recursiveResize` enabled, a child whose style does not set `resizeWidth` (respectively `resizeHeight`) now has its width (respectively height) scaled with the parent, as in `mxGraph` and draw.io, respecting `aspect: 'fixed'`. Previously, an unset style behaved like `false`: the child was moved but kept its size. See [issue #1344](https://github.com/maxGraph/maxGraph/issues/1344).
+  A child with a relative geometry still keeps its size, since such a vertex is locked by default. To keep the previous maxGraph behavior, set `resizeWidth: false` and `resizeHeight: false` in the style of the children.
+
 **Other Changes**:
 - `ImageExport` now paints each overlay between `canvas.save()` and `canvas.restore()`, as it already did for shapes and labels. This fixes the size and position of the overlays painted after the first one when `includeOverlays` is `true` and the view scale is not 1, see [issue #1339](https://github.com/maxGraph/maxGraph/issues/1339).
   The output of the export changes accordingly, which matters only to tests comparing it as text. With `XmlCanvas2D`, every overlay is now surrounded by `<save />` and `<restore />`, and writes its own fill and stroke colors instead of inheriting those left by the previous overlay.

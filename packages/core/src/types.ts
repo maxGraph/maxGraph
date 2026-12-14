@@ -693,17 +693,21 @@ export interface CellStateStyle {
    */
   resizable?: boolean;
   /**
-   * This specifies if the height of a cell is resized if the parent is resized.
+   * This specifies if the height of a cell is resized if the parent is resized with {@link AbstractGraph.recursiveResize} enabled.
    * - If `true`, then the height will be resized even if the cell geometry is relative.
    * - If `false`, then the height will not be resized.
-   * @default false
+   * - If not set, then the height is scaled with the parent, as done by {@link Geometry.scale}: it respects {@link aspect} `fixed`, and it is kept if the cell geometry is relative.
+   *
+   * Note that the height of a cell that is not resizable, according to {@link AbstractGraph.isCellResizable}, is never resized. This is the case of a vertex with a relative geometry, which is locked by default.
    */
   resizeHeight?: boolean;
   /**
-   * This specifies if the width of a cell is resized if the parent is resized.
+   * This specifies if the width of a cell is resized if the parent is resized with {@link AbstractGraph.recursiveResize} enabled.
    * - If `true`, then the width will be resized even if the cell geometry is relative.
    * - If `false`, then the width will not be resized.
-   * @default false
+   * - If not set, then the width is scaled with the parent, as done by {@link Geometry.scale}: it respects {@link aspect} `fixed`, and it is kept if the cell geometry is relative.
+   *
+   * Note that the width of a cell that is not resizable, according to {@link AbstractGraph.isCellResizable}, is never resized. This is the case of a vertex with a relative geometry, which is locked by default.
    */
   resizeWidth?: boolean;
   /**

@@ -19,3 +19,17 @@ Decisions taken in autonomous mode, that the user could have answered differentl
 - **Options**: `=== true` / `=== false`; `!isNullish(v)` then truthiness.
 - **Choice**: `!isNullish(v)` then truthiness, per `.claude/rules/architecture/coding-practices.md`, and so that a `0` or
   `1` number coming from a non boolean source still behaves as `false` / `true`, as `== '0'` / `== '1'` did in mxGraph.
+
+## 3. CHANGELOG entry under Behavior Changes
+
+- **Question**: a plain fix gets no CHANGELOG entry; does this one need one?
+- **Options**: no entry; an entry under `Behavior Changes`; an entry under `Other Changes`.
+- **Choice**: `Behavior Changes`, as the issue asks: applications enabling `recursiveResize` see their children scaled
+  where they were only moved, and must set `resizeWidth: false` and `resizeHeight: false` to keep the previous result.
+  Not TypeScript only, it is a runtime change.
+- **Undo**: remove the `Behavior Changes` block of the `Unreleased` section of `CHANGELOG.md`.
+
+## 4. JSDoc of resizeWidth and resizeHeight: `@default false` removed
+
+- **Choice**: describe the three states and the lock of relative vertices instead of a default, since unset is now a
+  state of its own (mxGraph documented "Default is not defined").
