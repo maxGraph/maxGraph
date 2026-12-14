@@ -30,6 +30,7 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
       panDx = 0,
       mouseX = 50,
       withScrollbars = false,
+      useScrollbarsForPanning = true,
     }: {
       isMouseDown?: boolean;
       eventName?: string;
@@ -37,6 +38,7 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
       panDx?: number;
       mouseX?: number;
       withScrollbars?: boolean;
+      useScrollbarsForPanning?: boolean;
     } = {}
   ) => {
     const container = createContainer({});
@@ -45,11 +47,12 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
       document.body.appendChild(container);
     }
     const graph = createGraph(container, undefined, []);
+    graph.useScrollbarsForPanning = useScrollbarsForPanning;
     const vertex = graph.insertVertex({ position: [10, 10], size: [80, 40], style });
     if (removeShape) {
       graph.view.getState(vertex)!.shape = null;
     }
-    if (withScrollbars) {
+    if (withScrollbars && useScrollbarsForPanning) {
       // What PanningManager does while it autoscrolls a container with scrollbars: the content is scrolled, not shifted
       graph.setPanDx(panDx);
     } else {
@@ -71,21 +74,23 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
     expect(mouseEvent.getCell()).toBe(vertex);
   });
 
-  // The vertex spans x 10 to 90, a pan of 100 displays it from 110 to 190
-  test('finds the rectangle where it is displayed while the graph is panned', () => {
-    const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle, {
-      panDx: 100,
-      mouseX: 150,
-    });
-
-    expect(mouseEvent.getCell()).toBe(vertex);
-  });
-
-  test('finds the rectangle under the mouse while a container with scrollbars is autoscrolled', () => {
-    const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle, {
-      panDx: -100,
-      withScrollbars: true,
-    });
+  // The vertex spans x 10 to 90: a pan of 100 that shifts the display shows it from 110 to 190, while an autoscroll
+  // of a container with scrollbars only records the scrolled distance in the pan offset
+  test.each<[string, Parameters<typeof moveMouseOverVertex>[1]]>([
+    ['where it is displayed while the graph is panned', { panDx: 100, mouseX: 150 }],
+    [
+      'under the mouse while a container with scrollbars is autoscrolled',
+      { panDx: -100, withScrollbars: true },
+    ],
+    [
+      'where it is displayed when a container with scrollbars is panned without them',
+      { panDx: 100, mouseX: 150, withScrollbars: true, useScrollbarsForPanning: false },
+    ],
+  ])('finds the rectangle %s', (_description, options) => {
+    const { mouseEvent, vertex } = moveMouseOverVertex(
+      transparentRectangleStyle,
+      options
+    );
 
     expect(mouseEvent.getCell()).toBe(vertex);
   });
@@ -109,6 +114,10 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
     ['the event is not a mouse move', { eventName: InternalEvent.MOUSE_DOWN }],
     ['its state has no shape', { removeShape: true }],
     ['the pan moved it away from the mouse', { panDx: 100, mouseX: 50 }],
+    [
+      'the autoscroll of a container with scrollbars did not bring it under the mouse',
+      { panDx: 100, mouseX: 150, withScrollbars: true },
+    ],
   ])('ignores the transparent rectangle when %s', (_description, options) => {
     const { mouseEvent } = moveMouseOverVertex(transparentRectangleStyle, options);
 

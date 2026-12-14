@@ -104,3 +104,15 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
   does not answer because of the rate limit. In the end the fifth request was accepted, so its review was handled
   (decision 8).
 - **Undo**: nothing to undo.
+
+## 10. Local review cycle 4: points declined
+
+- **`hasScrollbars` on every mouse move while the mouse is down** (correctness lens, minor): kept. It only runs when
+  native hit detection found no cell, after a short-circuit on `useScrollbarsForPanning`, and `getComputedStyle` costs
+  far less than the `getCellAt` search that follows.
+- **No vertical pan in the tests** (tests lens, nit): declined. `graphY` and `panDy` go through the same expressions
+  as their x counterparts.
+- **PanningManager ignores `useScrollbarsForPanning`** (correctness lens, pre-existing): with that flag false and a
+  scrollable container, an autoscroll shifts the display while recording a pan offset of about 0, and its `stop`
+  never undoes the shift. The search behaves as before in that case. Left for a separate issue, reported to the user.
+- **Undo**: none needed.
