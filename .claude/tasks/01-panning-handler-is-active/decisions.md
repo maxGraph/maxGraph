@@ -16,3 +16,21 @@
   the caller guards against a future change that would break the branch in another way. The `panTo` of the
   `PanningManager` is mocked, since the real one only translates the view, which is not what is under test.
 - **Undo**: drop the `auto panning in scrollPointToVisible` describe block.
+
+## 3. Local review, cycle 1
+
+- **Question**: act on the findings of the tests lens? Correctness and docs lenses found nothing, and the docs lens
+  agreed with decision 1.
+- **Choice**: fixed the Minor (no test showed that a pinch gesture blocks auto panning in `scrollPointToVisible`) with
+  a `test.each` over panning and pinching. Declined the Nit asking to assert that the test container has no
+  scrollbars: the helper comment names the assumption, and asserting it would test `hasScrollbars` rather than the fix.
+- **Undo**: add `expect(hasScrollbars(graph.container)).toBe(false)` to `createGraphWithPanningHandler`.
+
+Cycle 2, tests lens on that commit only: no finding. Two nits noted as needing no action.
+
+## 4. Pull request title
+
+- **Question**: which title for the pull request (no validation asked in this mode)?
+- **Choice**: `fix(PanningHandler): detect the end of a pinch in isActive`, the subject of the first commit, so that the
+  squash subject and the PR title agree.
+- **Undo**: `gh pr edit <N> --title "..."`.

@@ -126,10 +126,21 @@ describe('auto panning in scrollPointToVisible', () => {
     expect(panToMock).toHaveBeenCalledWith(500, 300);
   });
 
-  test('does not pan the graph while panning is in progress', () => {
+  test.each([
+    [
+      'panning',
+      (_graph: AbstractGraph, panningHandler: PanningHandler): void => {
+        panningHandler.active = true;
+      },
+    ],
+    [
+      'a pinch gesture',
+      (graph: AbstractGraph): void => fireGestureEvent(graph, 'gesturestart'),
+    ],
+  ])('does not pan the graph while %s is in progress', (_name, startInteraction) => {
     const { graph, panningHandler } = createGraphWithPanningHandler();
     graph.allowAutoPanning = true;
-    panningHandler.active = true;
+    startInteraction(graph, panningHandler);
     const panToMock = mockPanTo(panningHandler);
 
     graph.scrollPointToVisible(500, 300);
