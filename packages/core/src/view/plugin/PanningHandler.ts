@@ -232,7 +232,7 @@ class PanningHandler extends EventSource implements GraphPlugin, MouseListenerSe
    * Returns true if the handler is currently active.
    */
   isActive() {
-    return this.active || this.initialScale !== null;
+    return this.active || this.initialScale !== 0;
   }
 
   /**

@@ -14,9 +14,31 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { expect, test } from '@jest/globals';
-import { PanningHandler } from '../../../src';
+import { describe, expect, jest, test } from '@jest/globals';
+import { EventObject, InternalEvent, PanningHandler } from '../../../src';
+import type { AbstractGraph } from '../../../src';
 import { createBaseGraph } from '../../utils';
+
+const createGraphWithPanningHandler = (): {
+  graph: AbstractGraph;
+  panningHandler: PanningHandler;
+} => {
+  // The container has no overflow style, so the graph considers it has no scrollbars
+  const graph = createBaseGraph({
+    container: document.createElement('div'),
+    plugins: [PanningHandler],
+  });
+  return { graph, panningHandler: graph.getPlugin<PanningHandler>('PanningHandler')! };
+};
+
+const fireGestureEvent = (
+  graph: AbstractGraph,
+  type: 'gesturestart' | 'gestureend'
+): void => {
+  // a scale of 1 keeps the current zoom, so the pinch does not change the view
+  const event = { type, scale: 1 };
+  graph.fireEvent(new EventObject(InternalEvent.GESTURE, { event }));
+};
 
 describe('onDestroy', () => {
   test('PanningManager.destroy() is called when PanningHandler is destroyed', () => {
@@ -50,5 +72,68 @@ describe('onDestroy', () => {
     panningHandler.onDestroy();
 
     expect(stopMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('isActive', () => {
+  test('returns false when neither panning nor pinching', () => {
+    const { panningHandler } = createGraphWithPanningHandler();
+
+    expect(panningHandler.isActive()).toBe(false);
+  });
+
+  test('returns true while panning', () => {
+    const { panningHandler } = createGraphWithPanningHandler();
+    panningHandler.active = true;
+
+    expect(panningHandler.isActive()).toBe(true);
+  });
+
+  test('returns true during a pinch gesture', () => {
+    const { graph, panningHandler } = createGraphWithPanningHandler();
+
+    fireGestureEvent(graph, 'gesturestart');
+
+    expect(panningHandler.isActive()).toBe(true);
+  });
+
+  test('returns false once the pinch gesture ends', () => {
+    const { graph, panningHandler } = createGraphWithPanningHandler();
+    fireGestureEvent(graph, 'gesturestart');
+
+    fireGestureEvent(graph, 'gestureend');
+
+    expect(panningHandler.isActive()).toBe(false);
+  });
+});
+
+describe('auto panning in scrollPointToVisible', () => {
+  const mockPanTo = (
+    panningHandler: PanningHandler
+  ): jest.Mock<(x: number, y: number) => void> => {
+    const panToMock = jest.fn<(x: number, y: number) => void>();
+    panningHandler.getPanningManager().panTo = panToMock;
+    return panToMock;
+  };
+
+  test('pans the graph when auto panning is allowed and the handler is not active', () => {
+    const { graph, panningHandler } = createGraphWithPanningHandler();
+    graph.allowAutoPanning = true;
+    const panToMock = mockPanTo(panningHandler);
+
+    graph.scrollPointToVisible(500, 300);
+
+    expect(panToMock).toHaveBeenCalledWith(500, 300);
+  });
+
+  test('does not pan the graph while panning is in progress', () => {
+    const { graph, panningHandler } = createGraphWithPanningHandler();
+    graph.allowAutoPanning = true;
+    panningHandler.active = true;
+    const panToMock = mockPanTo(panningHandler);
+
+    graph.scrollPointToVisible(500, 300);
+
+    expect(panToMock).not.toHaveBeenCalled();
   });
 });
