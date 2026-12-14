@@ -354,6 +354,9 @@ export abstract class AbstractGraph extends EventSource {
 
   /**
    * Specifies the return value for {@link isRecursiveResize}.
+   *
+   * When enabled, resizing a cell also scales its children. How the size of each child is scaled depends on its
+   * {@link CellStyle.resizeWidth}, {@link CellStyle.resizeHeight} and {@link CellStyle.aspect} styles.
    * @default false (for backwards compatibility)
    */
   recursiveResize = false;
