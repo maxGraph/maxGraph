@@ -27,7 +27,7 @@ import { getFunctionName } from './StringUtils.js';
  *
  * The identity for an object does not change during its lifecycle.
  */
-// eslint-disable-next-line unicorn/no-static-only-class -- part of the public API, to be migrated progressively
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class ObjectIdentity {
   /**
    * Name of the field to be used to store the object ID.

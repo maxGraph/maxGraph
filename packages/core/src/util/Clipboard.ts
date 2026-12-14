@@ -77,7 +77,7 @@ import { getTopmostCells } from './cellArrayUtils.js';
  * };
  * ```
  */
-// eslint-disable-next-line unicorn/no-static-only-class -- part of the public API, to be migrated progressively
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class Clipboard {
   /**
    * Defines the step size to offset the cells after each paste operation.
