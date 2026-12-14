@@ -33,17 +33,6 @@ and its validation:
 6. the resulting [workflow outline](#workflow-outline), its [validation in the playground](#validation-in-the-playground),
    the [risks](#risks-and-points-to-verify), and the [action plan](#proposed-action-plan) with what is done.
 
-## Summary
-
-Recommendation: create the tag with **a GitHub App** ([option B](#option-b-github-app-token-lightweight-tag), compared
-with the others in [Comparison of the options](#comparison-of-the-options)). The preparation pull request leaves the
-version alone, and the workflow makes every version commit: the release commit, tagged, then the commit setting the next
-development version, both created through the GitHub API so that they are signed. The launch is restricted to the
-Maintain and Admin roles by a workflow execution protection of the repository. The client ID and private key of the App
-are an organization variable and secret, shared with the playground repository used to test the setup. The one loss
-compared with today is the signature of the tag itself, see
-[What is lost: the tag signature](#what-is-lost-the-tag-signature).
-
 ## Current process
 
 The release how-to describes it. Between two releases, `main` carries a development version, the next patch of the
