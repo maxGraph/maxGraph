@@ -14,7 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { afterAll, beforeEach, describe, expect, test } from '@jest/globals';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import {
   EdgeStyle,
   type EdgeStyleFunction,
@@ -58,6 +66,7 @@ const getRegisteredEdgeStyle = (name: string): RegisteredEdgeStyle => {
 
 // Expected values come from mxGraph 4.2.2, unchanged in draw.io: mxGraph.isOrthogonal, mxGraph.createEdgeHandler and
 // mxEdgeHandler.isHandleVisible. The Manhattan connector only exists in maxGraph, it is handled like OrthConnector.
+// These are the effective values: one equal to the registry default also passes when the register function omits it.
 const edgeStyleRegistrationCases: EdgeStyleRegistrationCase[] = [
   {
     register: registerElbowEdgeStyle,
@@ -162,6 +171,9 @@ describe('register edge styles with their metadata', () => {
   beforeEach(() => {
     unregisterAllEdgeStyles();
   });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
   afterAll(() => {
     unregisterAllEdgeStyles();
   });
@@ -169,21 +181,32 @@ describe('register edge styles with their metadata', () => {
   test.each(edgeStyleRegistrationCases)(
     '$register.name',
     ({ register, name, expected }) => {
+      const addSpy = jest.spyOn(EdgeStyleRegistry, 'add');
+
       register();
 
-      expect(getRegisteredEdgeStyle(name)).toEqual(expected);
+      expect({
+        registeredNames: addSpy.mock.calls.map(([registeredName]) => registeredName),
+        ...getRegisteredEdgeStyle(name),
+      }).toEqual({ registeredNames: [name], ...expected });
     }
   );
+
+  const mapCasesByName = (
+    toValue: (registrationCase: EdgeStyleRegistrationCase) => RegisteredEdgeStyle
+  ): Record<string, RegisteredEdgeStyle> =>
+    Object.fromEntries(
+      edgeStyleRegistrationCases.map((registrationCase) => [
+        registrationCase.name,
+        toValue(registrationCase),
+      ])
+    );
 
   test('registerDefaultEdgeStyles', () => {
     registerDefaultEdgeStyles();
 
-    const registeredEdgeStyles = Object.fromEntries(
-      edgeStyleRegistrationCases.map(({ name }) => [name, getRegisteredEdgeStyle(name)])
+    expect(mapCasesByName(({ name }) => getRegisteredEdgeStyle(name))).toEqual(
+      mapCasesByName(({ expected }) => expected)
     );
-    const expectedEdgeStyles = Object.fromEntries(
-      edgeStyleRegistrationCases.map(({ name, expected }) => [name, expected])
-    );
-    expect(registeredEdgeStyles).toEqual(expectedEdgeStyles);
   });
 });
