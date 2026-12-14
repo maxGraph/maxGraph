@@ -180,6 +180,9 @@ class PanningHandler extends EventSource implements GraphPlugin, MouseListenerSe
    */
   pinchEnabled = true;
 
+  /**
+   * The scale of the view when the current pinch gesture started, `0` when no pinch gesture is in progress.
+   */
   initialScale = 0;
 
   /**
@@ -229,9 +232,9 @@ class PanningHandler extends EventSource implements GraphPlugin, MouseListenerSe
   mouseDownEvent: InternalMouseEvent | null = null;
 
   /**
-   * Returns true if the handler is currently active.
+   * Returns `true` while panning or during a pinch gesture.
    */
-  isActive() {
+  isActive(): boolean {
     return this.active || this.initialScale !== 0;
   }
 
