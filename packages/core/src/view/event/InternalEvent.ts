@@ -29,27 +29,6 @@ import type {
 } from '../../types.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 
-// Checks if passive event listeners are supported
-// see https://github.com/Modernizr/Modernizr/issues/1894
-let supportsPassive = false;
-
-try {
-  document.addEventListener(
-    'test',
-    () => {
-      return;
-    },
-    Object.defineProperty &&
-      Object.defineProperty({}, 'passive', {
-        get: () => {
-          supportsPassive = true;
-        },
-      })
-  );
-} catch (e) {
-  // ignore
-}
-
 /**
  * @class InternalEvent
  *
@@ -75,11 +54,8 @@ class InternalEvent {
     eventName: string,
     funct: MouseEventListener | KeyboardEventListener
   ) {
-    element.addEventListener(
-      eventName,
-      funct as EventListener,
-      supportsPassive ? { passive: false } : false
-    );
+    // Not passive, so that preventDefault works for the touch and wheel listeners that browsers default to passive
+    element.addEventListener(eventName, funct as EventListener, { passive: false });
 
     if (!element.mxListenerList) {
       element.mxListenerList = [];
