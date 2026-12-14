@@ -58,3 +58,14 @@ Decisions taken in autonomous mode, that the user could have answered differentl
 - Cycle 1 (correctness, tests, docs), cycle 2 (tests, docs), cycles 3 and 4 (docs) on the JSDoc wording. Declined
   findings are listed in decision 5, plus: the tests nit asking a `test.each` for the single XML row (one row reads
   better as a plain test).
+
+## 8. SonarCloud cognitive complexity of scaleCell
+
+- **Question**: SonarCloud reported S3776 (complexity 18 > 15) on `scaleCell`. Fix, or accept in SonarCloud?
+- **Choice**: fix with an early return, behaviour unchanged (reviewed by the correctness lens, cycle 5). Undo: revert
+  the `refactor(graph): return early in scaleCell` commit.
+
+## 9. Scratch PR description committed by mistake
+
+- `PR_DESCRIPTION.md` was swept into a pushed commit by a `git add -A`. Since the PR is open, history is not rewritten:
+  a follow-up commit removes it, and the squash merge brings nothing of it to `main`.
