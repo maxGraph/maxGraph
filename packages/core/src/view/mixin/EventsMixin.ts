@@ -40,6 +40,8 @@ import Point from '../geometry/Point.js';
 import { convertPoint } from '../../util/styleUtils.js';
 import { NONE } from '../../util/Constants.js';
 import Client from '../../Client.js';
+import RectangleShape from '../shape/node/RectangleShape.js';
+import { isNullish } from '../../internal/utils.js';
 import type CellEditorHandler from '../plugin/CellEditorHandler.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type TooltipHandler from '../plugin/TooltipHandler.js';
@@ -399,12 +401,13 @@ export const EventsMixin: PartialType = {
 
     // Searches for rectangles using method if native hit detection is disabled on shape
     if (!me.getCell() && this.isMouseDown && evtName === InternalEvent.MOUSE_MOVE) {
+      // Ignores the cells that native hit detection already finds
       const cell = this.getCellAt(pt.x, pt.y, null, true, true, (state: CellState) => {
         return (
           !state.shape ||
-          state.shape.paintBackground !== this.paintBackground ||
-          state.style.pointerEvents ||
-          state.shape.fill !== NONE
+          state.shape.paintBackground !== RectangleShape.prototype.paintBackground ||
+          (state.style.pointerEvents ?? true) ||
+          (!isNullish(state.shape.fill) && state.shape.fill !== NONE)
         );
       });
 
