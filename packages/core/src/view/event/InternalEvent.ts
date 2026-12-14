@@ -45,6 +45,7 @@ import type { AbstractGraph } from '../AbstractGraph.js';
  *
  * @category Event
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class InternalEvent {
   /**
    * Binds the function to the specified event on the given element.
