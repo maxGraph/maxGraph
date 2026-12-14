@@ -135,7 +135,7 @@ jobs:
 
             ### Bundle size
 
-            **TODO: explain the size changes in both repositories (causes, related PRs, effect of bundler upgrades), then add the mandatory note block described in the `prepare-release` skill. If the sizes grew, change the title of the paragraph**
+            **TODO: explain the size changes in both repositories (causes, related PRs, effect of bundler upgrades), then add the mandatory note block described in the `release` skill. If the sizes grew, change the title of the paragraph**
 
             #### Examples in the `maxGraph` repository
 
