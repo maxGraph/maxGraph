@@ -19,7 +19,7 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import Cell from '../../../src/view/cell/Cell';
 import CellState from '../../../src/view/cell/CellState';
 import SelectionHandler from '../../../src/view/plugin/SelectionHandler';
-import { type AbstractGraph, Point } from '../../../src';
+import { type AbstractGraph, Client, Point } from '../../../src';
 import { createBaseGraph } from '../../utils';
 
 let graph: AbstractGraph;
@@ -28,6 +28,50 @@ let plugin: SelectionHandler;
 beforeEach(() => {
   graph = createBaseGraph({ plugins: [SelectionHandler] });
   plugin = graph.getPlugin<SelectionHandler>('SelectionHandler')!;
+});
+
+describe('Ctrl key repeat during a mouse gesture', () => {
+  const ctrlMouse = (action: 'down' | 'move' | 'up', cell: Cell, clientX: number) => {
+    const type = (Client.IS_POINTER ? 'pointer' : 'mouse') + action;
+    graph.view
+      .getState(cell)!
+      .shape!.node.dispatchEvent(
+        new MouseEvent(type, { ctrlKey: true, clientX, clientY: 10 })
+      );
+  };
+
+  const repeatCtrl = () => {
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Control', ctrlKey: true, repeat: true })
+    );
+  };
+
+  test('Ctrl+click adds a vertex to the selection without cloning', () => {
+    const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+    const b = graph.insertVertex({ position: [100, 0], size: [20, 20] });
+    graph.setSelectionCell(a);
+
+    ctrlMouse('down', b, 110);
+    repeatCtrl();
+    ctrlMouse('up', b, 110);
+
+    expect(graph.getDefaultParent().getChildCount()).toBe(2);
+    expect(graph.getSelectionCells()).toEqual([a, b]);
+  });
+
+  test('Ctrl+drag still clones the selected vertex', () => {
+    const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+    graph.setSelectionCell(a);
+
+    ctrlMouse('down', a, 10);
+    repeatCtrl();
+    ctrlMouse('move', a, 50);
+    ctrlMouse('up', a, 50);
+
+    expect(graph.getDefaultParent().getChildCount()).toBe(2);
+    expect(graph.getSelectionCell()).not.toBe(a);
+    expect(graph.getSelectionCell()!.getGeometry()!.x).toBe(40);
+  });
 });
 
 describe('addStates', () => {
