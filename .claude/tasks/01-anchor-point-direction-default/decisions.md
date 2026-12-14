@@ -44,3 +44,18 @@
 - Declined: coverage of offsets, `flipH`/`flipV` and `rotation` combined with the direction. That code is unchanged by
   the fix, which only changes the default of the condition.
 - Kept: the `no direction` test, which passes before and after the fix on purpose, as a control.
+
+## 7. Review cycle 2, tests: three nits declined
+
+- `perimeter true` does not exercise a real projection: declined, the cases check the rotation of the bounds that the
+  flag guards before the projection, and the expected points lie on the vertex boundary so a rectangle projection
+  leaves them in place.
+- No `east` case and no `true` without direction: declined, both add a rotation of 0, so no coverage.
+- Awkward generated test names: declined, cosmetic.
+
+## 8. Review cycle 2, docs
+
+- Applied: the CHANGELOG said the old placement was "as for the `east` direction", which is wrong for a flipped vertex
+  since the swap of `flipH` and `flipV` for north and south sits outside the `anchorPointDirection` guard. Reworded.
+- Declined (pre-existing, out of scope): `StencilShape` reads `pointerEvents ?? false` while the JSDoc says
+  `@default true`. A candidate follow-up issue, together with the truthiness read of `pointerEvents` in `EventsMixin`.
