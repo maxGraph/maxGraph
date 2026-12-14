@@ -54,7 +54,8 @@ class InternalEvent {
     eventName: string,
     funct: MouseEventListener | KeyboardEventListener
   ) {
-    // Not passive, so that preventDefault works for the touch and wheel listeners that browsers default to passive
+    // Not passive, so that preventDefault works: browsers default the touch and wheel listeners
+    // registered on window, document and body to passive
     element.addEventListener(eventName, funct as EventListener, { passive: false });
 
     if (!element.mxListenerList) {

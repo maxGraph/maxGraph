@@ -19,20 +19,23 @@ import InternalEvent from '../../../src/view/event/InternalEvent';
 import type { Listenable } from '../../../src/types';
 
 describe('addListener', () => {
-  test('registers a non passive listener, so it can prevent the default action', () => {
-    const element = document.createElement('div');
-    const addEventListenerSpy = jest.spyOn(element, 'addEventListener');
-    const listener = () => {};
+  test.each(['wheel', 'touchstart', 'touchmove', 'mousedown'])(
+    'registers the %s listener as explicitly non passive',
+    (eventName) => {
+      const element = document.createElement('div');
+      const addEventListenerSpy = jest.spyOn(element, 'addEventListener');
+      const listener = () => {};
 
-    InternalEvent.addListener(element, 'wheel', listener);
+      InternalEvent.addListener(element, eventName, listener);
 
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
-    expect(addEventListenerSpy).toHaveBeenCalledWith('wheel', listener, {
-      passive: false,
-    });
-  });
+      expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
+      expect(addEventListenerSpy).toHaveBeenCalledWith(eventName, listener, {
+        passive: false,
+      });
+    }
+  );
 
-  test('the listener can prevent the default action of a cancelable event', () => {
+  test('the listener is not registered as passive, so its preventDefault is honored', () => {
     const element = document.createElement('div');
     InternalEvent.addListener(element, 'wheel', (event: Event) => event.preventDefault());
 
