@@ -27,16 +27,25 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
       isMouseDown = true,
       eventName = InternalEvent.MOUSE_MOVE,
       removeShape = false,
-    }: { isMouseDown?: boolean; eventName?: string; removeShape?: boolean } = {}
+      panDx = 0,
+      mouseX = 50,
+    }: {
+      isMouseDown?: boolean;
+      eventName?: string;
+      removeShape?: boolean;
+      panDx?: number;
+      mouseX?: number;
+    } = {}
   ) => {
     const graph = createGraphWithoutPlugins();
     const vertex = graph.insertVertex({ position: [10, 10], size: [80, 40], style });
     if (removeShape) {
       graph.view.getState(vertex)!.shape = null;
     }
+    graph.panGraph(panDx, 0);
     graph.isMouseDown = isMouseDown;
     const mouseEvent = new InternalMouseEvent(
-      new MouseEvent('mousemove', { clientX: 50, clientY: 30 })
+      new MouseEvent('mousemove', { clientX: mouseX, clientY: 30 })
     );
 
     graph.updateMouseEvent(mouseEvent, eventName);
@@ -46,6 +55,16 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
 
   test('finds a rectangle with no fill and pointerEvents false', () => {
     const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle);
+
+    expect(mouseEvent.getCell()).toBe(vertex);
+  });
+
+  // The vertex spans x 10 to 90, a pan of 100 displays it from 110 to 190
+  test('finds the rectangle where it is displayed while the graph is panned', () => {
+    const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle, {
+      panDx: 100,
+      mouseX: 150,
+    });
 
     expect(mouseEvent.getCell()).toBe(vertex);
   });
@@ -68,6 +87,7 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
     ['the mouse is not down', { isMouseDown: false }],
     ['the event is not a mouse move', { eventName: InternalEvent.MOUSE_DOWN }],
     ['its state has no shape', { removeShape: true }],
+    ['the pan moved it away from the mouse', { panDx: 100, mouseX: 50 }],
   ])('ignores the transparent rectangle when %s', (_description, options) => {
     const { mouseEvent } = moveMouseOverVertex(transparentRectangleStyle, options);
 

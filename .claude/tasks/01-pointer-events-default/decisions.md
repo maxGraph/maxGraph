@@ -56,3 +56,42 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
 - **Choice**: no. `InternalMouseEvent` only reads the coordinates, and `updateMouseEvent` takes the event name as a
   separate argument, which is what the case varies.
 - **Undo**: build the DOM event from the event name in the test helper.
+
+## 7. The two other differences of updateMouseEvent with mxGraph
+
+- **Question** (asked by the user after the PR was opened):
+  align with mxGraph the `getCellAt(..., true, true, ...)` arguments, where mxGraph passes `null, null`, and the
+  `if (me.graphX == null || me.graphY == null)` guard dropped by maxGraph?
+- **Options**: leave both; align them in this pull request; a separate pull request.
+- **Choice**: leave both, no change in this pull request and no separate one, **decided by the user** (answer of
+  2026-12-14), confirming my first autonomous choice. Reasons from the analysis:
+  - The arguments are equivalent: mxGraph turns `null` into `true` in `getCellAt`, maxGraph has `true` as parameter
+    default. Introduced on purpose by 889156b314f5672dcc31227d60830a0ced815771 (PR 16) when the parameters got typed.
+  - The guard was removed by 648e324cc06254c90694347dc216ac008aa63697, forced by
+    bc400a3ae34144915126f4b0d8a93c13789e67dd which made `graphX` and `graphY` numbers initialised to `0`. Every
+    caller of `fireMouseEvent` in the library builds a fresh event, so no library path sees a difference. Restoring
+    it needs a public type change of `InternalMouseEvent` or extra state, for the sole case of an application firing
+    the same event twice.
+- **Undo**: a separate pull request restoring the guard, with nullable `graphX` and `graphY` or a private flag.
+
+## 8. CodeRabbit: search at the pan-adjusted point
+
+- **Question**: CodeRabbit noted that the restored search tests the container point `pt`, which still includes the
+  pan offset applied to the display while panning, so it reports a rectangle at its unshifted position. mxGraph 4.2.2
+  and current draw.io pass `pt` as well. Keep the mxGraph parity, or search at `me.graphX` and `me.graphY`?
+- **Options**: decline for parity with mxGraph; fix in this pull request; a separate pull request.
+- **Choice**: fix in this pull request. Two tests reproduced it (a rectangle displayed under the mouse after a pan was
+  missed, one moved away by the pan was still found). The bug is inherited from mxGraph, but it was unreachable in
+  maxGraph before this fix since the search found nothing, so this pull request is what would expose it. Without a
+  pan, both points are equal and nothing changes. This is the one place where the pull request deliberately departs
+  from mxGraph; a code comment says so.
+- **Undo**: revert the commit `fix(events): search transparent rectangles at the pan-adjusted point`.
+
+## 9. CodeRabbit pass not required
+
+- **Question**: CodeRabbit's shared free quota refused four requests. Is its pass required for the pull request to be
+  stable?
+- **Choice**: not required, **decided by the user** (2026-12-14): the local review cycles are enough when CodeRabbit
+  does not answer because of the rate limit. In the end the fifth request was accepted, so its review was handled
+  (decision 8).
+- **Undo**: nothing to undo.

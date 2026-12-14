@@ -401,15 +401,24 @@ export const EventsMixin: PartialType = {
 
     // Searches for rectangles using method if native hit detection is disabled on shape
     if (!me.getCell() && this.isMouseDown && evtName === InternalEvent.MOUSE_MOVE) {
-      // Ignores the cells that native hit detection already finds
-      const cell = this.getCellAt(pt.x, pt.y, null, true, true, (state: CellState) => {
-        return (
-          !state.shape ||
-          state.shape.paintBackground !== RectangleShape.prototype.paintBackground ||
-          (state.style.pointerEvents ?? true) ||
-          (!isNullish(state.shape.fill) && state.shape.fill !== NONE)
-        );
-      });
+      // Ignores the cells that native hit detection already finds.
+      // Unlike mxGraph, which passes the container point, searches at the graph point so that the pan offset applied
+      // to the display while panning is taken into account.
+      const cell = this.getCellAt(
+        me.graphX,
+        me.graphY,
+        null,
+        true,
+        true,
+        (state: CellState) => {
+          return (
+            !state.shape ||
+            state.shape.paintBackground !== RectangleShape.prototype.paintBackground ||
+            (state.style.pointerEvents ?? true) ||
+            (!isNullish(state.shape.fill) && state.shape.fill !== NONE)
+          );
+        }
+      );
 
       me.state = cell ? this.getView().getState(cell) : null;
     }
