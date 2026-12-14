@@ -27,7 +27,7 @@ and its validation:
 2. the first decision, [where the version commits go](#where-the-version-bump-goes): all in the workflow, created
    through the GitHub API so that they are signed;
 3. the second decision, [how to create a tag that triggers the release workflows](#creating-a-tag-that-triggers-the-release-workflows):
-   options A to D, option B, a GitHub App, being chosen;
+   options A to D and [their comparison](#comparison-of-the-options), option B, a GitHub App, being chosen;
 4. their price, [the tag signature](#what-is-lost-the-tag-signature);
 5. the security of the launch: [who may launch the workflow and where the App credentials live](#restricting-the-launch-to-the-maintain-role);
 6. the resulting [workflow outline](#workflow-outline), its [validation in the playground](#validation-in-the-playground),
@@ -35,19 +35,14 @@ and its validation:
 
 ## Summary
 
-| Option for creating the tag | Triggers the tag workflows | Tag signature | Ruleset bypass needed | Secrets |
-|---|---|---|---|---|
-| A. `GITHUB_TOKEN`, then explicit `workflow_dispatch` | no, both workflows must be dispatched | none | reported impossible, see [Option A](#option-a-github_token-and-explicit-dispatch) | none |
-| **B. GitHub App token, lightweight tag through the REST API** | yes | none, the target commit is "Verified" | App on the `tags - creation` ruleset | App private key |
-| C. GitHub App token, tag signed with a key of the bot | yes | signed, shown "Unverified" | App on the `tags - creation` ruleset | App private key, GPG or SSH key |
-| D. Machine user with a PAT and a GPG key | yes | signed, "Verified" | user on the `tags - creation` ruleset | PAT to rotate, GPG key, an extra account |
-
-Recommendation: **option B**. The preparation pull request leaves the version alone, and the workflow makes every
-version commit: the release commit, tagged, then the commit setting the next development version, both created through
-the GitHub API so that they are signed. The launch is restricted to the Maintain and Admin roles by a workflow execution
-protection of the repository. The client ID and private key of the App are an organization variable and secret, shared
-with the playground repository used to test the setup. The one loss compared with today is the signature of the tag
-itself, see [What is lost: the tag signature](#what-is-lost-the-tag-signature).
+Recommendation: create the tag with **a GitHub App** ([option B](#option-b-github-app-token-lightweight-tag), compared
+with the others in [Comparison of the options](#comparison-of-the-options)). The preparation pull request leaves the
+version alone, and the workflow makes every version commit: the release commit, tagged, then the commit setting the next
+development version, both created through the GitHub API so that they are signed. The launch is restricted to the
+Maintain and Admin roles by a workflow execution protection of the repository. The client ID and private key of the App
+are an organization variable and secret, shared with the playground repository used to test the setup. The one loss
+compared with today is the signature of the tag itself, see
+[What is lost: the tag signature](#what-is-lost-the-tag-signature).
 
 ## Current process
 
@@ -344,6 +339,15 @@ What it costs, compared with a GitHub App:
 - **A key to manage**: the GPG private key, a second secret given to the workflow.
 - **A less visible actor.** Its commits and tags look like those of a person, where the App shows as
   `maxgraph-release[bot]`.
+
+### Comparison of the options
+
+| Option for creating the tag | Triggers the tag workflows | Tag signature | Ruleset bypass needed | Secrets |
+|---|---|---|---|---|
+| A. `GITHUB_TOKEN`, then explicit `workflow_dispatch` | no, both workflows must be dispatched | none | reported impossible, see [Option A](#option-a-github_token-and-explicit-dispatch) | none |
+| **B. GitHub App token, lightweight tag through the REST API** | yes | none, the target commit is "Verified" | App on the `tags - creation` ruleset | App private key |
+| C. GitHub App token, tag signed with a key of the bot | yes | signed, shown "Unverified" | App on the `tags - creation` ruleset | App private key, GPG or SSH key |
+| D. Machine user with a PAT and a GPG key | yes | signed, "Verified" | user on the `tags - creation` ruleset | PAT to rotate, GPG key, an extra account |
 
 ## What is lost: the tag signature
 
