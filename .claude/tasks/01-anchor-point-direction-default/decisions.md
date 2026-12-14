@@ -21,3 +21,26 @@
   different connection points, and users relying on the old ones must set `anchorPointDirection: false`. Same
   treatment as the `entryPerimeter`/`exitPerimeter` default fix in 0.25.2. Not TypeScript specific.
 - Undo: drop the entry from `CHANGELOG.md`.
+
+## 4. Review cycle 1, correctness: the string `'false'` from XML still rotates
+
+- Finding: `convertStyleFromString` and `StylesheetCodec` only convert numeric strings, so `anchorPointDirection=false`
+  in an XML style stays the truthy string `'false'`.
+- Options: handle the string here, or decline.
+- Choice: decline. It predates the change and affects every boolean style, so it belongs to the deserialization of
+  boolean styles, not to this default. mxGraph and draw.io write `anchorPointDirection=0`, which becomes the number
+  `0` and disables the rotation as expected.
+- Undo: open a follow-up issue on the deserialization of boolean styles written as `true`/`false`.
+
+## 5. Review cycle 1, docs: both findings applied
+
+- The `.claude/rules` sentence citing `anchorPointDirection` as still unfixed, and the missing link from the JSDoc of
+  `direction` to `anchorPointDirection` (a nit, applied because it is cheap and helps readers).
+
+## 6. Review cycle 1, tests
+
+- Applied: a `false` case on the perimeter path, and the unset/true/false tests merged in a `describe.each`
+  crossed with the perimeter flag. Checked that reverting the fix still fails the 6 unset cases.
+- Declined: coverage of offsets, `flipH`/`flipV` and `rotation` combined with the direction. That code is unchanged by
+  the fix, which only changes the default of the condition.
+- Kept: the `no direction` test, which passes before and after the fix on purpose, as a control.

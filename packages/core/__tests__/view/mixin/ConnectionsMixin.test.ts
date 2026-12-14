@@ -313,25 +313,18 @@ describe('getConnectionPoint', () => {
     ['west', new Point(10, 40)],
     ['south', new Point(60, 60)],
   ] as const)('direction %s', (direction, rotatedPoint) => {
-    // Regression test: the default is true in mxGraph and draw.io, and in the JSDoc of CellStyle.anchorPointDirection.
-    test('anchorPointDirection not set, the point is rotated', () => {
-      expect(getConnectionPoint({ direction })).toStrictEqual(rotatedPoint);
-    });
-
-    test('anchorPointDirection set to true, the point is rotated', () => {
-      expect(getConnectionPoint({ direction, anchorPointDirection: true })).toStrictEqual(
-        rotatedPoint
-      );
-    });
-
-    test('anchorPointDirection set to false, the point is not rotated', () => {
-      expect(
-        getConnectionPoint({ direction, anchorPointDirection: false })
-      ).toStrictEqual(unrotatedPoint);
-    });
-
-    test('anchorPointDirection not set, the point is rotated before the projection on the perimeter', () => {
-      expect(getConnectionPoint({ direction }, true)).toStrictEqual(rotatedPoint);
+    // Regression test for the unset case: the default is true in mxGraph and draw.io, and in the JSDoc of
+    // CellStyle.anchorPointDirection.
+    describe.each([
+      ['not set', undefined, true],
+      ['set to true', true, true],
+      ['set to false', false, false],
+    ] as const)('anchorPointDirection %s', (_desc, anchorPointDirection, isRotated) => {
+      test.each([false, true])('perimeter %s', (perimeter) => {
+        expect(
+          getConnectionPoint({ direction, anchorPointDirection }, perimeter)
+        ).toStrictEqual(isRotated ? rotatedPoint : unrotatedPoint);
+      });
     });
   });
 
