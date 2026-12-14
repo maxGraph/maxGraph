@@ -1159,43 +1159,43 @@ export const CellsMixin: PartialType = {
   },
 
   scaleCell(cell, dx, dy, recurse = false) {
-    let geo = cell.getGeometry();
+    const originalGeo = cell.getGeometry();
+    if (!originalGeo) {
+      return;
+    }
 
-    if (geo) {
-      const style = this.getCurrentCellStyle(cell);
-      geo = geo.clone();
+    const style = this.getCurrentCellStyle(cell);
+    const geo = originalGeo.clone();
 
-      // Stores values for restoring based on style
-      const { x } = geo;
-      const { y } = geo;
-      const w = geo.width;
-      const h = geo.height;
+    // Stores values for restoring based on style
+    const { x, y } = geo;
+    const w = geo.width;
+    const h = geo.height;
 
-      geo.scale(dx, dy, style.aspect === 'fixed');
+    geo.scale(dx, dy, style.aspect === 'fixed');
 
-      // When unset, the size computed by geo.scale is kept
-      if (!isNullish(style.resizeWidth)) {
-        geo.width = style.resizeWidth ? w * dx : w;
-      }
-      if (!isNullish(style.resizeHeight)) {
-        geo.height = style.resizeHeight ? h * dy : h;
-      }
+    // When unset, the size computed by geo.scale is kept
+    if (!isNullish(style.resizeWidth)) {
+      geo.width = style.resizeWidth ? w * dx : w;
+    }
+    if (!isNullish(style.resizeHeight)) {
+      geo.height = style.resizeHeight ? h * dy : h;
+    }
 
-      if (!this.isCellMovable(cell)) {
-        geo.x = x;
-        geo.y = y;
-      }
+    if (!this.isCellMovable(cell)) {
+      geo.x = x;
+      geo.y = y;
+    }
 
-      if (!this.isCellResizable(cell)) {
-        geo.width = w;
-        geo.height = h;
-      }
+    if (!this.isCellResizable(cell)) {
+      geo.width = w;
+      geo.height = h;
+    }
 
-      if (cell.isVertex()) {
-        this.cellResized(cell, geo, true, recurse);
-      } else {
-        this.getDataModel().setGeometry(cell, geo);
-      }
+    if (cell.isVertex()) {
+      this.cellResized(cell, geo, true, recurse);
+    } else {
+      this.getDataModel().setGeometry(cell, geo);
     }
   },
 
