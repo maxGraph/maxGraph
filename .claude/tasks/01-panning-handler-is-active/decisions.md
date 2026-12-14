@@ -34,3 +34,12 @@ Cycle 2, tests lens on that commit only: no finding. Two nits noted as needing n
 - **Choice**: `fix(PanningHandler): detect the end of a pinch in isActive`, the subject of the first commit, so that the
   squash subject and the PR title agree.
 - **Undo**: `gh pr edit <N> --title "..."`.
+
+## 5. Comment loop and the cancelled macOS job
+
+- **Question**: what to do once CodeRabbit finished, and about the cancelled `build_examples (macos-15)` job?
+- **Options**: re-run the job and wait; report the PR as stable and leave the job to the user.
+- **Choice**: CodeRabbit generated no actionable comment and no nitpick, no other reviewer commented, and the SonarCloud
+  API lists no issue on the PR, so there was nothing to fix or decline. The macOS job was cancelled after 15 minutes
+  with no runner assigned, the usual shortage of macOS runners, unrelated to the change: not re-run, left to the user.
+- **Undo**: re-run the failed job of the Build workflow from the PR checks page.
