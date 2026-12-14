@@ -58,7 +58,7 @@ jobs:
         run: npm run test-check -w packages/core
       # Consumers using "moduleResolution: node16 or nodenext" in an ESM context require explicit file extensions in the
       # relative specifiers, module augmentations included, which no lint rule checks
-      - name: Check TS compilation of @maxgraph/core with "moduleResolution: nodenext"
+      - name: Check TS compilation of @maxgraph/core with the nodenext module resolution
         run: npm run check:types-nodenext -w packages/core
       - name: Test @maxgraph/core
         run: npm test -w packages/core -- --coverage
