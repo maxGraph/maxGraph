@@ -16,7 +16,7 @@ limitations under the License.
 
 import { describe, expect, test } from '@jest/globals';
 import { type CellStyle, InternalEvent, InternalMouseEvent } from '../../../src';
-import { createGraphWithoutPlugins } from '../../utils';
+import { createContainer, createGraph } from '../../utils';
 
 const transparentRectangleStyle: CellStyle = { fillColor: 'none', pointerEvents: false };
 
@@ -29,20 +29,32 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
       removeShape = false,
       panDx = 0,
       mouseX = 50,
+      withScrollbars = false,
     }: {
       isMouseDown?: boolean;
       eventName?: string;
       removeShape?: boolean;
       panDx?: number;
       mouseX?: number;
+      withScrollbars?: boolean;
     } = {}
   ) => {
-    const graph = createGraphWithoutPlugins();
+    const container = createContainer({});
+    if (withScrollbars) {
+      container.style.overflow = 'auto';
+      document.body.appendChild(container);
+    }
+    const graph = createGraph(container, undefined, []);
     const vertex = graph.insertVertex({ position: [10, 10], size: [80, 40], style });
     if (removeShape) {
       graph.view.getState(vertex)!.shape = null;
     }
-    graph.panGraph(panDx, 0);
+    if (withScrollbars) {
+      // What PanningManager does while it autoscrolls a container with scrollbars: the content is scrolled, not shifted
+      graph.setPanDx(panDx);
+    } else {
+      graph.panGraph(panDx, 0);
+    }
     graph.isMouseDown = isMouseDown;
     const mouseEvent = new InternalMouseEvent(
       new MouseEvent('mousemove', { clientX: mouseX, clientY: 30 })
@@ -64,6 +76,15 @@ describe('updateMouseEvent finds the transparent rectangles that native hit dete
     const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle, {
       panDx: 100,
       mouseX: 150,
+    });
+
+    expect(mouseEvent.getCell()).toBe(vertex);
+  });
+
+  test('finds the rectangle under the mouse while a container with scrollbars is autoscrolled', () => {
+    const { mouseEvent, vertex } = moveMouseOverVertex(transparentRectangleStyle, {
+      panDx: -100,
+      withScrollbars: true,
     });
 
     expect(mouseEvent.getCell()).toBe(vertex);

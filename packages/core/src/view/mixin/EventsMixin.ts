@@ -37,7 +37,7 @@ import Cell from '../cell/Cell.js';
 import type PanningHandler from '../plugin/PanningHandler.js';
 import type ConnectionHandler from '../plugin/ConnectionHandler.js';
 import Point from '../geometry/Point.js';
-import { convertPoint } from '../../util/styleUtils.js';
+import { convertPoint, hasScrollbars } from '../../util/styleUtils.js';
 import { NONE } from '../../util/Constants.js';
 import Client from '../../Client.js';
 import RectangleShape from '../shape/node/RectangleShape.js';
@@ -62,6 +62,7 @@ type PartialGraph = Pick<
   | 'getContainer'
   | 'getPanDx'
   | 'getPanDy'
+  | 'useScrollbarsForPanning'
   | 'getEventSource'
   | 'setEventSource'
   | 'isAutoScroll'
@@ -82,7 +83,6 @@ type PartialGraph = Pick<
   | 'getGridSize'
   | 'snap'
   | 'getCursorForCell'
-  | 'paintBackground'
   | 'updatePageBreaks'
   | 'isPageBreaksVisible'
   | 'isSwimlaneSelectionEnabled'
@@ -401,12 +401,17 @@ export const EventsMixin: PartialType = {
 
     // Searches for rectangles using method if native hit detection is disabled on shape
     if (!me.getCell() && this.isMouseDown && evtName === InternalEvent.MOUSE_MOVE) {
-      // Ignores the cells that native hit detection already finds.
-      // Unlike mxGraph, which passes the container point, searches at the graph point so that the pan offset applied
-      // to the display while panning is taken into account.
+      // Unlike mxGraph, which always searches at the container point, takes into account the pan offset when panGraph
+      // shifts the display without moving the cell states. When it scrolls the container instead, the container
+      // point already matches the cell states, and the pan offset only records the scrolled distance.
+      const isDisplayShifted = !(
+        this.useScrollbarsForPanning && hasScrollbars(this.getContainer())
+      );
+      const searchPoint = isDisplayShifted ? new Point(me.graphX, me.graphY) : pt;
+      // Ignores the cells that native hit detection already finds
       const cell = this.getCellAt(
-        me.graphX,
-        me.graphY,
+        searchPoint.x,
+        searchPoint.y,
         null,
         true,
         true,

@@ -85,7 +85,16 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
   maxGraph before this fix since the search found nothing, so this pull request is what would expose it. Without a
   pan, both points are equal and nothing changes. This is the one place where the pull request deliberately departs
   from mxGraph; a code comment says so.
-- **Undo**: revert the commit `fix(events): search transparent rectangles at the pan-adjusted point`.
+- **Follow-up from the local review of that fix**: when `panGraph` scrolls a container with scrollbars instead of
+  shifting the display (`useScrollbarsForPanning` and `hasScrollbars`), `PanningManager` stores the scrolled distance
+  in `panDx` and `panDy` during an autoscroll, while the container point already matches the cell states. Always
+  using `me.graphX` would then miss the rectangle under the mouse, a regression compared with mxGraph for drag and
+  drop with autoscroll. Options: always the graph point (fixes the shifted display, breaks the scrolled container),
+  always the container point (mxGraph parity, keeps the CodeRabbit bug), or follow the branch of `panGraph`. Chose the
+  last one, the only one right in both modes, with a test for each.
+- **Undo**: revert the commits `fix(events): search transparent rectangles at the pan-adjusted point` and
+  `fix(events): keep the container point when panning scrolls the container`, which brings back the mxGraph
+  behaviour.
 
 ## 9. CodeRabbit pass not required
 
