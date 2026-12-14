@@ -33,3 +33,16 @@ Decisions taken in autonomous mode, that the user could have answered differentl
 
 - **Choice**: describe the three states and the lock of relative vertices instead of a default, since unset is now a
   state of its own (mxGraph documented "Default is not defined").
+
+## 5. Review cycle 1: findings declined
+
+- String values `'0'` / `'false'` in `resizeWidth` are truthy and scale the child. Declined: the style is typed
+  `boolean`, the XML deserialization converts `0` / `1` to numbers (now pinned by a test), and the truthiness was
+  already there before the fix. Undo: compare with `=== '0'`-like checks in `scaleCell` if hand-built string styles
+  must be supported.
+- No test for an edge child under a recursively resized parent. Declined: the edge path of `scaleCell` is unchanged
+  (edge geometries have no size, `geo.scale` handles the points).
+- `{@link aspect}` unqualified in the JSDoc of `CellStateStyle`. Declined: sibling links of this form are already used
+  in `types.ts` (for example `{@link arcSize}`).
+- CHANGELOG not listing the other reasons why a child keeps its size (`cellsLocked`, `resizable: false`). Declined:
+  unchanged behaviour, the entry only covers what changes.
