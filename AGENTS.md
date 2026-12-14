@@ -30,6 +30,7 @@ This document provides essential knowledge for AI coding agents to be productive
 - **CI Validation**: Run all before PR:
   - `npm run build -w packages/core`
   - `npm run test-check -w packages/core`
+  - `npm run check:types-nodenext -w packages/core`
   - `npm test -w packages/core -- --coverage`
   - `npm test -w packages/ts-support`
   - `./scripts/build-all-examples.bash`
