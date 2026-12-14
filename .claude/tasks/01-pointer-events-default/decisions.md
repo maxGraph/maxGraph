@@ -11,8 +11,8 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
   changes nothing observable. Fix only the default, restore the whole mxGraph filter, or stop and re-scope the issue?
 - **Options**: (A) restore the whole mxGraph 4.2.2 filter, also identical in current draw.io; (B) only the default,
   with a characterization test and no red; (C) stop.
-- **Choice**: A. The question was sent to the coordinator, which stopped without answering and asked to decide.
-  A is the only option that makes the fallback do what it is there for (find a transparent rectangle with
+- **Choice**: A, **decided by the user** (answer of 2026-12-14), after a first autonomous choice of A when the
+  coordinator had stopped without answering. A is the only option that makes the fallback do what it is there for (find a transparent rectangle with
   `pointerEvents: false` while the mouse is down), and it keeps the unset and `true` cases unchanged.
 - **Undo**: revert the fix commit and keep only the `?? true` part.
 
@@ -21,7 +21,7 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
 - **Question**: the field is no longer read by the filter, and nothing else in the core reads it. Deprecate it, remove
   it, or leave it?
 - **Options**: leave it; mark it `@deprecated`; remove it (breaking change).
-- **Choice**: leave it untouched. It is public, and its purpose is unclear (mxGraph has no such field on mxGraph), so
+- **Choice**: leave it untouched, no `@deprecated`, **decided by the user** (answer of 2026-12-14). It is public, and its purpose is unclear (mxGraph has no such field on mxGraph), so
   deciding its fate belongs to a separate change.
 - **Undo**: nothing to undo.
 
@@ -30,8 +30,9 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
 - **Question**: the analysis of the issue is inverted (an unset `pointerEvents` is skipped by this fallback in mxGraph
   too, since native hit detection finds the cell). Post a correcting comment on the issue?
 - **Options**: comment on the issue; explain it in the pull request description only.
-- **Choice**: pull request description only. It is less outward-facing, and the user can still copy it to the issue.
-- **Undo**: post the PR section as an issue comment.
+- **Choice**: post a comment on the issue correcting its analysis, **decided by the user** (answer of
+  2026-12-14), which reverses my first choice of explaining it only in the pull request description.
+- **Undo**: delete the comment on the issue.
 
 ## 4. No CHANGELOG entry
 
@@ -41,3 +42,17 @@ Task: fix of issue 1345, `pointerEvents` unset read as `false` in `EventsMixin.u
   only change is that, while the mouse is down, a moving pointer over a rectangle with `pointerEvents: false` and no
   fill now reports that cell, as documented and as in mxGraph. No code has to be adapted.
 - **Undo**: add a line to the `Unreleased` section of `CHANGELOG.md`.
+
+## 5. Pull request title
+
+- **Question**: title of the pull request (no validation asked in this mode).
+- **Choice**: `fix(events): find transparent rectangles while the mouse is down`, the subject of the fix commit, which
+  describes the observable change rather than the `pointerEvents` default named by the issue.
+- **Undo**: `gh pr edit <N> --title`.
+
+## 6. Local review: one nit declined
+
+- **Question**: the tests lens noted that the `MOUSE_DOWN` case still builds a `mousemove` DOM event. Change it?
+- **Choice**: no. `InternalMouseEvent` only reads the coordinates, and `updateMouseEvent` takes the event name as a
+  separate argument, which is what the case varies.
+- **Undo**: build the DOM event from the event name in the test helper.
