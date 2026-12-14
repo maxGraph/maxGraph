@@ -46,3 +46,15 @@ Decisions taken in autonomous mode, that the user could have answered differentl
   in `types.ts` (for example `{@link arcSize}`).
 - CHANGELOG not listing the other reasons why a child keeps its size (`cellsLocked`, `resizable: false`). Declined:
   unchanged behaviour, the entry only covers what changes.
+
+## 6. Pull request title and label
+
+- **Title**: `fix(graph): scale the children with unset resizeWidth on recursive resize`, the subject of the first
+  commit. Not validated by the user (autonomous mode). Undo: `gh pr edit <N> --title`.
+- **Label**: `bug` only, no milestone on the PR.
+
+## 7. Local review: 4 cycles
+
+- Cycle 1 (correctness, tests, docs), cycle 2 (tests, docs), cycles 3 and 4 (docs) on the JSDoc wording. Declined
+  findings are listed in decision 5, plus: the tests nit asking a `test.each` for the single XML row (one row reads
+  better as a plain test).
