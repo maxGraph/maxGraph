@@ -9,6 +9,11 @@ For more details on the contents of a release, see [the GitHub release page] (ht
 
 _**Note:** Yet to be released breaking changes and behavior changes appear here._
 
+**Behavior Changes**:
+- The `anchorPointDirection` style property now defaults to `true` instead of `false`, which restores the `mxGraph` behavior already documented by its JSDoc, see [issue #1346](https://github.com/maxGraph/maxGraph/issues/1346).
+  When it is not set, the fixed connection points of a vertex whose `direction` is `north`, `west` or `south` are now rotated with the vertex, as in `mxGraph` and draw.io, instead of being placed as for the `east` direction.
+  To keep the previous maxGraph behavior, set `anchorPointDirection: false` explicitly in the vertex style.
+
 **Other Changes**:
 - `ImageExport` now paints each overlay between `canvas.save()` and `canvas.restore()`, as it already did for shapes and labels. This fixes the size and position of the overlays painted after the first one when `includeOverlays` is `true` and the view scale is not 1, see [issue #1339](https://github.com/maxGraph/maxGraph/issues/1339).
   The output of the export changes accordingly, which matters only to tests comparing it as text. With `XmlCanvas2D`, every overlay is now surrounded by `<save />` and `<restore />`, and writes its own fill and stroke colors instead of inheriting those left by the previous overlay.

@@ -293,6 +293,53 @@ describe('setConnectionConstraint', () => {
   );
 });
 
+describe('getConnectionPoint', () => {
+  // The right middle point of a 100x40 vertex whose center is (60, 40).
+  const rightMiddle = new Point(1, 0.5);
+  const unrotatedPoint = new Point(110, 40);
+
+  const getConnectionPoint = (style: CellStyle, perimeter = false): Point | null => {
+    const graph = createGraphWithoutPlugins();
+    const vertex = graph.insertVertex({ position: [10, 20], size: [100, 40], style });
+    return graph.getConnectionPoint(
+      graph.getView().getState(vertex)!,
+      new ConnectionConstraint(rightMiddle, perimeter)
+    );
+  };
+
+  // The direction rotates the vertex clockwise from 'east', so the right side moves to the top for 'north'.
+  describe.each([
+    ['north', new Point(60, 20)],
+    ['west', new Point(10, 40)],
+    ['south', new Point(60, 60)],
+  ] as const)('direction %s', (direction, rotatedPoint) => {
+    // Regression test: the default is true in mxGraph and draw.io, and in the JSDoc of CellStyle.anchorPointDirection.
+    test('anchorPointDirection not set, the point is rotated', () => {
+      expect(getConnectionPoint({ direction })).toStrictEqual(rotatedPoint);
+    });
+
+    test('anchorPointDirection set to true, the point is rotated', () => {
+      expect(getConnectionPoint({ direction, anchorPointDirection: true })).toStrictEqual(
+        rotatedPoint
+      );
+    });
+
+    test('anchorPointDirection set to false, the point is not rotated', () => {
+      expect(
+        getConnectionPoint({ direction, anchorPointDirection: false })
+      ).toStrictEqual(unrotatedPoint);
+    });
+
+    test('anchorPointDirection not set, the point is rotated before the projection on the perimeter', () => {
+      expect(getConnectionPoint({ direction }, true)).toStrictEqual(rotatedPoint);
+    });
+  });
+
+  test('no direction, the point is not rotated', () => {
+    expect(getConnectionPoint({})).toStrictEqual(unrotatedPoint);
+  });
+});
+
 describe('disconnectGraph', () => {
   test('keep the edges whose terminals are all in the given cells', () => {
     const graph = createGraphWithoutPlugins();
