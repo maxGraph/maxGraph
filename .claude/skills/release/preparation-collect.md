@@ -48,7 +48,7 @@ of `packages/website/docs/development/release.md`).
   ask which one to use.
 - An empty range means there is nothing to release: say so and stop.
 
-#### Pause: milestone management
+#### Milestone management
 
 Once the version is confirmed, manage the milestone of the release before collecting anything else, since it needs
 the version (see the "Milestone management" section of the release how-to). The skill inspects the milestones,

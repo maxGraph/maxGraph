@@ -27,7 +27,7 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
    the generated `<RELEASE_DATE>` placeholder, so the finalize step never overwrites the actual date.
 5. The suffix opens with the line `**TODO: Validate the milestone URL and update it if needed**`. Check the milestone
    link below it against the milestone of the release, managed in
-   [part 1](preparation-collect.md#pause-milestone-management): when it is right, remove that line, the only change
+   [part 1](preparation-collect.md#milestone-management): when it is right, remove that line, the only change
    allowed in the suffix. Otherwise keep it and tell the user.
 6. Show the user exactly what will be preserved before applying, then:
    `gh release edit v<target> --notes-file RELEASE_BODY_NEW.md`
