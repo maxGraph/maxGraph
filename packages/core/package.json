@@ -2,7 +2,7 @@
   "name": "@maxgraph/core",
   "license": "Apache-2.0",
   "private": false,
-  "version": "0.25.3",
+  "version": "0.25.4-dev",
   "type": "module",
   "sideEffects": [
     "**/*.css"
