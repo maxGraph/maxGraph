@@ -197,7 +197,7 @@ without `--replace`.
 
 ### 11d. Preparation pull request
 
-List the files changed, so the user can review them before anything is committed:
+Report the files changed, which the user reviews in the pull request:
 
 - `CHANGELOG.md`, with the entry of `<target>`;
 - `docs/release-history/maxgraph-examples.csv` and `docs/release-history/maxgraph-integration-examples.csv`,
@@ -214,18 +214,28 @@ and in each closed issue, those chosen and inserted, or "no media found in #NNNN
 the maintainer can decide whether to add a screenshot or a video by hand. Flag the media named by their position
 because nothing explained them.
 
-Once the user has reviewed the files, ask with a menu whether to commit them and open the pull request. Then:
+Then commit, push and open the pull request **without asking anything**: the title, the commit message, the label and
+the description are fixed, so there is nothing to validate, and the user reviews the content in the pull request.
 
-1. Commit them, with the subject `chore(release): prepare version <target>` and a body following the commit
-   conventions of the repository.
+1. Commit the files with the subject `chore(release): prepare version <target>` and **no body**: the subject says it
+   all, and the pull request holds the content.
 2. Push the branch: `git push -u origin chore/prepare_release_<target>`.
-3. Open the pull request. Its title is **exactly** `chore(release): prepare version <target>`: the squash merge keeps
-   it as the subject of the preparation commit, and the `Release` workflow recognizes the preparation commit by it.
-   Its description gives the one-line summary, the milestone, the files changed, and reminds the reviewer to merge
-   nothing else between this merge and the launch of the `Release` workflow. It contains the line
-   `Release snapshot: <full SHA of the snapshot>`, which [step 0](SKILL.md#0-find-where-the-release-stands) compares
-   with `origin/main` to tell whether the pull request is still up to date. Propose the labels and let the user
-   choose.
+3. Open the pull request, after running `gh-sync-with-git` from the repository when it is available:
+
+   ```bash
+   gh pr create -R maxGraph/maxGraph --base main --head chore/prepare_release_<target> \
+     --title 'chore(release): prepare version <target>' --label chore \
+     --body 'Release snapshot: <full SHA of the snapshot>'
+   ```
+
+   - The title is **exactly** `chore(release): prepare version <target>`: the squash merge keeps it as the subject of
+     the preparation commit, and the `Release` workflow recognizes the preparation commit by it.
+   - The label is always `chore`.
+   - The description is the `Release snapshot: ` line and nothing else: no summary, no list of the files, no merge
+     reminder, since the diff and the release how-to already say it. [Step 0](SKILL.md#0-find-where-the-release-stands)
+     compares that line with `origin/main` to tell whether the pull request is still up to date.
+
+   Read the published title back, `gh pr view <N> -R maxGraph/maxGraph --json title -q .title`, and report a mismatch.
 
 Then tell the user the next steps: review and squash merge the pull request without changing its title, ideally on the
 day of the release date written in `CHANGELOG.md`, then run `/release` again, which launches the publication.
