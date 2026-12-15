@@ -80,14 +80,14 @@ Read the file of the phase found in [step 0](#0-find-where-the-release-stands), 
   unaffected.) This applies to the release notes only, not to `CHANGELOG.md`.
 - **Ask every decision through menus, with the `AskUserQuestion` tool**, never as a list the user has to answer in
   free text. It renders as a menu in every terminal, not only in an IDE.
-  - Selections (highlights, fixes, media, documentation candidates, issues of a later milestone) use
+  - Selections (highlights, fixes, media, documentation candidates, issues to add to or move out of a milestone) use
     `multiSelect: true`, one option per candidate: the PR or issue number and a short title in the label, what it
     would bring to the release notes in the description. A question holds at most 4 options and a call at most 4
     questions, so split a longer list into several questions grouped by theme, and into several calls when needed.
-  - Single choices (the version, the one-line summary, the release date) are single-select questions, with the
-    proposal first and marked `(Recommended)`.
-  - When "none" is a valid answer (the bug fixes, the media, the documentation candidates, the issues of a later
-    milestone), make `None` the **first option** of each question, so that the user has something to tick. The menu
+  - Single choices (the version, the one-line summary, the release date, adding all the closed issues found to the
+    milestone) are single-select questions, with the proposal first and marked `(Recommended)`.
+  - When "none" is a valid answer (the bug fixes, the media, the documentation candidates, the milestone changes),
+    make `None` the **first option** of each question, so that the user has something to tick. The menu
     itself warns that not every question was answered when a multi-select question is submitted empty, and the skill
     cannot turn that warning off. This leaves 3 candidates per question. A question submitted empty all the same
     means "none": take it as is, without asking again.

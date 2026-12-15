@@ -50,7 +50,7 @@ Decide on the new version depending on the type of changes:
 
 ### Milestone management
 
-**With the skill**: once the version is confirmed, it pauses. It creates the milestone of the next minor version if it does not exist, and reports what it finds without changing anything else: whether a milestone matches the version, the issues still open in it, the issues closed since the previous release that have no milestone, and the closed issues found in the milestone of a later version, for which it asks you what to do. Do the other changes yourself, then tell the skill to resume.
+**With the skill**: once the version is confirmed, it pauses on the milestones. It checks whether a milestone matches the version, the issues still open in it, the issues closed by the pull requests of the release, the issues closed since the previous release that have no milestone, the closed issues found in the milestone of a later version, and whether the milestone of the next minor version exists. Then it proposes the changes through menus: create or rename the milestone of the release, add the issues to it, move its open issues, create the milestone of the next minor version, and close the milestone. It applies only the changes you tick, reports them, and resumes with the release notes.
 
 Check the milestone associated with the new release. **Note:** We always put issues related to a version into a Milestone whose
 name matches the version.
@@ -84,7 +84,7 @@ The skill analyzes the commits since the previous release and their linked pull 
 - run the tests of the core package with coverage, and append the number of tests and the coverage of the new version to the test history (`docs/release-history/core-tests.csv`),
 - tighten the size budgets of the examples whose bundle shrank, so that they match the sizes of the new version. The CI fails when a bundle exceeds its budget, but does not detect a budget left too loose after a bundle got smaller. The webpack examples are built locally for this, since their entrypoint size is not precise enough in the CI logs.
 
-At this stage the GitHub draft release does not exist yet, so the skill writes the release notes to a local file, `RELEASE_NOTES_DRAFT.md`, ignored by git. It uses them again in [phase 3](#phase-3-finalization).
+At this stage the GitHub draft release does not exist yet, so the skill writes the release notes to a local file, `RELEASE_NOTES_DRAFT.md`. It uses them again in [phase 3](#phase-3-finalization).
 
 ### Preparation pull request
 

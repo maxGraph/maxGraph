@@ -50,57 +50,96 @@ of `packages/website/docs/development/release.md`).
 
 #### Pause: milestone management
 
-Once the version is confirmed, **stop** before collecting anything else: the maintainer manages the milestone of the
-release with the version known (see the "Milestone management" section of the release how-to). Help with read-only
-checks, and never change a milestone or an issue yourself, with one exception: create the milestone of the next minor
-version when it is missing (see below).
+Once the version is confirmed, **stop** before collecting anything else: the milestone of the release is managed with
+the version known (see the "Milestone management" section of the release how-to). The skill inspects the milestones,
+proposes the changes, and applies **only those the maintainer ticks**. Never change a milestone or an issue without
+that validation.
+
+**Inspect.** Run the read-only checks below, in parallel.
 
 ```bash
-# milestones still open: is there one named after <target>, or one to rename?
-gh api 'repos/maxGraph/maxGraph/milestones?state=open' -q '.[] | "\(.title)\topen=\(.open_issues)\tclosed=\(.closed_issues)\t\(.html_url)"'
+# all the milestones, closed ones included, since a title can only be used once
+gh api 'repos/maxGraph/maxGraph/milestones?state=all&per_page=100' -q '.[] | "\(.number)\t\(.title)\t\(.state)\topen=\(.open_issues)\tclosed=\(.closed_issues)\t\(.html_url)"'
 # issues still open in the milestone of the release
 gh issue list -R maxGraph/maxGraph --milestone "<target>" --state open --json number,title
-# issues closed as completed since the previous release, without milestone, questions excluded: count and 3 latest
-gh issue list -R maxGraph/maxGraph --search "is:issue is:closed reason:completed no:milestone -label:question closed:>=<date of the previous release>" --limit 1000 --json number,title,closedAt -q 'sort_by(.closedAt) | reverse | length as $n | "count=\($n)", (.[:3][] | "#\(.number)\t\(.closedAt[:10])\t\(.title)")'
+# issues closed as completed since the previous release, without milestone, questions excluded
+gh issue list -R maxGraph/maxGraph --search "is:issue is:closed reason:completed no:milestone -label:question closed:>=<date of the previous release>" --limit 1000 --json number,title,closedAt -q 'sort_by(.closedAt) | reverse | .[] | "#\(.number)\t\(.closedAt[:10])\t\(.title)"'
+# issues closed by the pull requests of the range: the number of each PR comes from the (#NNNN) suffix of its commit
+gh pr view <NNNN> -R maxGraph/maxGraph --json closingIssuesReferences -q '.closingIssuesReferences[] | "\(.repository.owner.login)/\(.repository.name)#\(.number)"'
 ```
 
 The date of the previous release is `gh release view v<previous> --json publishedAt -q '.publishedAt[:10]'`. Issues
 labelled `question` are excluded: they are answered rather than implemented, so they never belong to a milestone.
-Report the number of issues found and list the 3 most recently closed, saying how many others there are when there are
-more. An empty list is a valid outcome, and the expected one when the milestones were kept up to date.
+
+`closingIssuesReferences` also returns issues of other repositories, when a PR description says "fix
+jgraph/mxgraph#507" to explain where some code comes from. Keep only the issues of `maxGraph/maxGraph`.
 
 **Closed issues in the milestone of a later version.** An issue closed in the milestone of a version after
 `<target>`, such as `0.26.0` for a target `0.25.0`, was most likely done for this release, and its milestone not
-updated. List the milestones of later versions holding closed issues, closed milestones included, then their closed
-issues:
+updated. Take the milestones of later versions holding closed issues from the list above, then their closed issues:
 
 ```bash
-gh api 'repos/maxGraph/maxGraph/milestones?state=all&per_page=100' -q '.[] | select(.title | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) | select((.title | split(".") | map(tonumber)) > ("<target>" | split(".") | map(tonumber))) | select(.closed_issues > 0) | "\(.title)\t\(.state)\tclosed=\(.closed_issues)\t\(.html_url)"'
-# for each milestone listed; --milestone only finds the open milestones, the search finds all of them
+# --milestone only finds the open milestones, the search finds all of them
 gh issue list -R maxGraph/maxGraph --search 'milestone:"<later version>" is:closed' --limit 1000 --json number,title,closedAt,stateReason -q '.[] | "#\(.number)\t\(.closedAt[:10])\t\(.stateReason)\t\(.title)"'
 ```
 
-When issues are found, list them all with their close reason and **ask the maintainer what to do** with each one:
-move it to the milestone of `<target>`, keep it where it is, or remove its milestone. Never move it yourself. Nothing
-listed is the expected outcome.
+An issue closed by a PR of the range is the strongest signal that it belongs to the release, whatever its milestone.
 
-The open issues of the release move to the milestone of the next minor version: `0.27.0` for a target `0.26.0`, and
-`0.26.0` for a target `0.25.1`. That milestone must exist so the issues can move to it, and so the work planned after
-the release has somewhere to go. Look it up among all the milestones, closed ones included, since a title can only be
-used once, and create it when it is missing:
+**Propose.** Report the findings in a few lines, then ask the changes through menus, with the
+[menu rules](SKILL.md#core-rules). Mark as `(Recommended)` the option matching the expected outcome:
+
+1. **The milestone of the release**, when none is named `<target>`: a single-select question offering to create it,
+   or to rename an open milestone that holds the issues of the release (such as `0.26.0` when the release finally
+   ships as `0.25.3`), or to skip.
+2. **The closed issues to add to it**: start with one single-select question listing every candidate below in its
+   description, number and title, and offering, in this order:
+   - `Add all <n> issues (Recommended)`, the first choice: the candidates are found by the checks above, so the
+     expected answer is to take them all;
+   - `Choose issue by issue`;
+   - `None`.
+
+   Only `Choose issue by issue` leads to the detailed questions: one multi-select question per group, `None` first,
+   one option per issue, its number and title in the label, why it is proposed in the description (the PR of the
+   range that closed it, its current milestone, its close reason). The groups:
+   - the issues closed by a PR of the range, wherever their milestone is;
+   - the issues closed as completed since the previous release without milestone;
+   - the other closed issues of the milestones of later versions.
+
+   The issues not added stay where they are.
+3. **The issues still open in it**: one multi-select question, `None` first, moving the ticked issues to the milestone
+   of the next minor version: `0.27.0` for a target `0.26.0`, and `0.26.0` for a target `0.25.1`. Those not ticked
+   then get a second question, removing their milestone or leaving them in place.
+4. **The milestone of the next minor version**, when it does not exist among all the milestones: offer to create it,
+   since the open issues move to it and the work planned after the release goes there.
+5. **Closing the milestone of the release**: offer it once the answers above leave no open issue in it. With open
+   issues left, say so and do not offer it.
+
+Ask the questions of the same call together, and the questions depending on a previous answer (the detailed
+questions of point 2, the second question of point 3, the closing) in a following call.
+
+**Apply.** These are writes: run `gh-sync-with-git` from the repository first when it is available. Then, in this
+order, so that every issue has its milestone before the milestone is closed:
 
 ```bash
-gh api 'repos/maxGraph/maxGraph/milestones?state=all&per_page=100' -q '.[] | select(.title == "<next minor>") | "\(.title)\t\(.state)\t\(.html_url)"'
-# only when the lookup prints nothing, after running gh-sync-with-git from the repository if available
-gh api -X POST repos/maxGraph/maxGraph/milestones -f title='<next minor>' -q '.html_url'
+# create a milestone
+gh api -X POST repos/maxGraph/maxGraph/milestones -f title='<title>' -q '"\(.number)\t\(.html_url)"'
+# rename a milestone, its number taken from the list above
+gh api -X PATCH repos/maxGraph/maxGraph/milestones/<number> -f title='<target>' -q '.html_url'
+# move an issue to a milestone, or remove its milestone
+gh issue edit <N> -R maxGraph/maxGraph --milestone '<title>'
+gh issue edit <N> -R maxGraph/maxGraph --remove-milestone
+# close the milestone of the release
+gh api -X PATCH repos/maxGraph/maxGraph/milestones/<number> -f state=closed -q '"\(.title)\t\(.state)\topen=\(.open_issues)\tclosed=\(.closed_issues)"'
 ```
 
-Report the findings: the milestone to rename or create, the milestone of the next minor version (already there, or
-just created with its URL), the open issues to move, the issues that may belong to the release, the closed issues
-found in the milestone of a later version and the question about them, and remind the
-maintainer to close the milestone. Then wait until the maintainer says the milestone is done, or chooses to skip it,
-before going on with [step 2](#2-breaking-changes-and-deprecations). Keep the milestone URL: the `## Resources` section
-of the draft release asks to validate it.
+Read the result back from the counters of the milestone,
+`gh api repos/maxGraph/maxGraph/milestones/<number> -q '"\(.title)\t\(.state)\topen=\(.open_issues)\tclosed=\(.closed_issues)"'`,
+and not from a search or an issue list filtered on the milestone: both lag a few seconds behind an edit, and showed
+none, then two, of the three issues just moved. Report what changed, with the URL of each milestone created or renamed. A change that fails is reported, never
+retried with another account.
+
+Then go on with [step 2](#2-breaking-changes-and-deprecations), unless the maintainer asked to pause to do something
+by hand. Keep the milestone URL: the `## Resources` section of the draft release asks to validate it.
 
 ### 2. Breaking changes and deprecations
 
