@@ -91,10 +91,10 @@ An issue closed by a PR of the range is the strongest signal that it belongs to 
 
 1. **The milestone of the release**, when the one named `<target>` is closed, for instance by a previous preparation
    of the same version: offer to reopen it before adding issues, since `gh issue edit --milestone` only finds the open
-   milestones, and to close it again at the end. When none is named `<target>`: a single-select question offering to
-   create it,
-   or to rename an open milestone that holds the issues of the release (such as `0.26.0` when the release finally
-   ships as `0.25.3`), or to skip. When the answer is a rename, the open issues read above are those of `<target>`,
+   milestones, and to close it again at the end. When the maintainer declines, do not offer points 2 and 3, which
+   write into it. When none is named `<target>`: a single-select question offering to create it, or to rename an open
+   milestone that holds the issues of the release (such as `0.26.0` when the release finally ships as `0.25.3`), or
+   to skip. When the answer is a rename, the open issues read above are those of `<target>`,
    which did not exist: list those of the milestone to rename before asking points 3 and 5, by its number, since the
    REST endpoint also returns the pull requests,
    `gh api 'repos/maxGraph/maxGraph/issues?milestone=<number>&state=open&per_page=100' --paginate -q '.[] | select(.pull_request | not) | "#\(.number)\t\(.title)"'`.
@@ -152,8 +152,9 @@ and not from a search or an issue list filtered on the milestone: both lag a few
 none, then two, of the three issues just moved. Read them before closing the milestone too: when a move failed and
 `open` is not 0, leave the milestone open and say why, even if the closing was ticked. Report what changed, with the
 URL of each milestone created or renamed. A change that fails is reported, never retried with another account. When
-the creation, the rename or the reopening of a milestone fails, stop the writes that depend on it, the moves into it
-and its closing, and list them as not done: closing by the number of a milestone whose rename failed would close the
+the creation, the rename or the reopening of a milestone fails, stop the writes that depend on it, the moves into it,
+its closing, and after a failed rename the creation of the next minor milestone whose title it was to free, and list
+them as not done: closing by the number of a milestone whose rename failed would close the
 other milestone.
 
 Then go on with [step 2](#2-breaking-changes-and-deprecations), unless the maintainer asked to pause to do something
