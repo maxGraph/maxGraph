@@ -150,12 +150,14 @@ Read the result back from the counters of the milestone,
 `gh api repos/maxGraph/maxGraph/milestones/<number> -q '"\(.title)\t\(.state)\topen=\(.open_issues)\tclosed=\(.closed_issues)"'`,
 and not from a search or an issue list filtered on the milestone: both lag a few seconds behind an edit, and showed
 none, then two, of the three issues just moved. Read them before closing the milestone too: when a move failed and
-`open` is not 0, leave the milestone open and say why, even if the closing was ticked. Report what changed, with the
-URL of each milestone created or renamed. A change that fails is reported, never retried with another account. When
-the creation, the rename or the reopening of a milestone fails, stop the writes that depend on it, the moves into it,
-its closing, and after a failed rename the creation of the next minor milestone whose title it was to free, and list
-them as not done: closing by the number of a milestone whose rename failed would close the
-other milestone.
+`open` is not 0, leave the milestone open and say why, even if the closing was ticked. Report what changed, with the URL
+of each milestone created or renamed. A change that fails is reported, never retried with another account. A milestone
+the maintainer chose not to create, rename or reopen is treated the same way: drop the writes that need it, the
+additions into the milestone of the release (point 2), the moves into the milestone of the next minor version (point 3)
+and the closing, and list them as not done. When the creation, the rename or the reopening of a milestone fails, stop
+the writes that depend on it, the moves into it, its closing, and after a failed rename the creation of the next minor
+milestone whose title it was to free, and list them as not done: closing by the number of a milestone whose rename
+failed would close the other milestone.
 
 Then go on with [step 2](#2-breaking-changes-and-deprecations), unless the maintainer asked to pause to do something
 by hand. Keep the milestone URL: the `## Resources` section of the draft release asks to validate it.
