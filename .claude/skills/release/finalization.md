@@ -25,9 +25,14 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
 4. **Keep the release date already in the draft.** The workflow set the real date on the first line
    (`_Version <version> released on <date>._`); reuse that exact line from the current draft instead of
    the generated `<RELEASE_DATE>` placeholder, so the finalize step never overwrites the actual date.
-5. Show the user exactly what will be preserved before applying, then:
+5. The suffix opens with the line `**TODO: Validate the milestone URL and update it if needed**`. Check the milestone
+   link below it against the milestone of the release, managed in
+   [part 1](preparation-collect.md#pause-milestone-management): when it is right, remove that line, the only change
+   allowed in the suffix. Otherwise keep it and tell the user.
+6. Show the user exactly what will be preserved before applying, then:
    `gh release edit v<target> --notes-file RELEASE_BODY_NEW.md`
-6. Delete `RELEASE_BODY_CURRENT.md` and `RELEASE_BODY_NEW.md` once the draft is updated.
+7. Read the body back, `gh release view v<target> --json body -q .body`, and compare it with the file. Then delete
+   `RELEASE_BODY_CURRENT.md`, `RELEASE_BODY_NEW.md` and `RELEASE_NOTES_DRAFT.md`.
 
 Guard: if `## Resources` is not found in the current draft body, **stop and ask the user** instead of
 editing (do not risk overwriting content that cannot be regenerated).
@@ -37,17 +42,35 @@ editing (do not risk overwriting content that cannot be regenerated).
 When the draft does not exist yet, or the user prefers not to touch it, write the generated top section
 to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.gitignore`.
 
+### 12b. Publish the release
+
+Give the URL of the draft so that the user reviews it, then ask with a menu whether to publish it. Publish only after
+that explicit OK, and create the announcement in the same call:
+
+```bash
+gh release edit v<target> -R maxGraph/maxGraph --draft=false --discussion-category Announces
+```
+
+`discussion_category_name` of the release API creates a discussion of that category and links it to the release. This
+replaces the box of the release page that had to be ticked by hand before publishing, which was easy to forget: a
+release published without it gets no announcement. Do not set the category on the draft beforehand: the API shows
+nothing of it on a draft, so it cannot be checked, while the publishing call sets it in the same request.
+
+Check the result: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q '"draft=\(.draft) discussion=\(.discussion_url)"'`
+must give `draft=false` and a discussion URL. Then go on with [step 13](#13-announcement).
+
 ### 13. Announcement
 
-The user publishes the release, never the skill, after ticking the box creating a discussion in the `Announces`
-category. Once it is published:
+Once the release is published, by [step 12b](#12b-publish-the-release) or by hand:
 
 1. **Find the discussion**: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q .discussion_url`. When it is
-   empty, the box was not ticked: say so and stop.
-2. **Title**: the announcements are titled `✨ Announcing maxGraph <version> 🎉`. Propose that title with a menu, then
-   apply it with the GraphQL `updateDiscussion` mutation, the discussion id being read with
-   `repository(owner: "maxGraph", name: "maxGraph") { discussion(number: <N>) { id title } }`. Print the old and the
-   new title.
+   empty, the release has no announcement: offer to create it with
+   `gh release edit v<target> -R maxGraph/maxGraph --discussion-category Announces`, which also applies to a published
+   release, and read the URL again.
+2. **Title**: the announcements are titled `✨ Announcing maxGraph <version> 🎉`. Apply that title without asking,
+   since it is the same for every release, with the GraphQL `updateDiscussion` mutation, the discussion id being read
+   with `repository(owner: "maxGraph", name: "maxGraph") { discussion(number: <N>) { id title } }`. Print the old and
+   the new title.
 3. **Pins**: GitHub has no API to pin or unpin a discussion, so the user does it on the discussion page. Read the
    pinned discussions:
 

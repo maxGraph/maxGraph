@@ -19,7 +19,8 @@ next phase:
 - **Publication**: once that pull request is merged, it launches the `Release` workflow, which creates the release
   commit, the tag and the development commit, and follows it and the workflows started by the tag
   ([Publication](publication.md#publication-launch-the-release-workflow));
-- **Finalization**: once the draft GitHub release exists, it updates it, then names and pins its announcement
+- **Finalization**: once the draft GitHub release exists, it updates it, publishes it with its announcement after the
+  user's OK, then names and pins the announcement
   ([Finalization](finalization.md#finalization-finalize-the-github-release)).
 
 The release notes are written **before** the release procedure starts: the one-line summary of the `CHANGELOG.md`
