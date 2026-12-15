@@ -40,6 +40,6 @@ const config = {
 };
 
 module.exports = withBundleAnalysisAndSizeBudget(
-  { isDevMode, maxAssetSize: 465_000, maxEntrypointSize: 470_000 },
+  { isDevMode, maxAssetSize: 464_000, maxEntrypointSize: 470_000 },
   config
 );
