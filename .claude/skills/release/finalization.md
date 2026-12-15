@@ -31,8 +31,10 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
    allowed in the suffix. Otherwise keep it and tell the user.
 6. Show the user exactly what will be preserved before applying, then:
    `gh release edit v<target> --notes-file RELEASE_BODY_NEW.md`
-7. Read the body back, `gh release view v<target> --json body -q .body`, and compare it with the file. Then delete
-   `RELEASE_BODY_CURRENT.md`, `RELEASE_BODY_NEW.md` and `RELEASE_NOTES_DRAFT.md`.
+7. Read the body back, `gh release view v<target> --json body -q .body`, and compare it with `RELEASE_BODY_NEW.md`,
+   leaving aside the final newline `gh` adds. When they differ, stop, show the difference and keep the three files:
+   `RELEASE_BODY_CURRENT.md` is the only copy of the body before the edit. Otherwise delete `RELEASE_BODY_CURRENT.md`,
+   `RELEASE_BODY_NEW.md` and `RELEASE_NOTES_DRAFT.md`.
 
 Guard: if `## Resources` is not found in the current draft body, **stop and ask the user** instead of
 editing (do not risk overwriting content that cannot be regenerated).
