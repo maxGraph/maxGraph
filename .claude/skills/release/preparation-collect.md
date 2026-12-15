@@ -50,8 +50,8 @@ of `packages/website/docs/development/release.md`).
 
 #### Pause: milestone management
 
-Once the version is confirmed, **stop** before collecting anything else: the milestone of the release is managed with
-the version known (see the "Milestone management" section of the release how-to). The skill inspects the milestones,
+Once the version is confirmed, manage the milestone of the release before collecting anything else, since it needs
+the version (see the "Milestone management" section of the release how-to). The skill inspects the milestones,
 proposes the changes, and applies **only those the maintainer ticks**. Never change a milestone or an issue without
 that validation.
 
