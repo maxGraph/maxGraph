@@ -1,3 +1,11 @@
+# macOS jobs are allowed to fail (continue-on-error), and build_examples does not wait for the build job.
+# Since November 2026, GitHub-hosted arm64 macOS runners (macos-15, macos-26, macos-latest) are often unavailable: the
+# job stays queued, then is cancelled after about 15 minutes without running any step. GitHub explains it by capacity
+# peaks on Mac runners, and expects more capacity in January and February 2027, without committing to a date. See
+# https://github.com/orgs/community/discussions/211885 and https://github.com/actions/runner-images/issues/15291
+# timeout-minutes does not help, as it does not count the time spent in the queue.
+# Remove continue-on-error and the allow-failure input once the macOS runners are reliable again.
+
 name: Build
 
 on:
@@ -37,6 +45,8 @@ on:
 jobs:
   build:
     runs-on: ${{ matrix.runner }}
+    # see the comment at the top of the file
+    continue-on-error: ${{ startsWith(matrix.runner, 'macos') }}
     permissions:
       contents: read
     strategy:
@@ -91,7 +101,6 @@ jobs:
 
 
   build_examples:
-    needs: build
     permissions:
       contents: read
     uses: ./.github/workflows/_reusable_build_examples.yml
@@ -103,3 +112,4 @@ jobs:
     with:
      artifact-name: examples-${{ matrix.runner }}-${{ github.sha }}
      runner: ${{ matrix.runner }}
+     allow-failure: ${{ startsWith(matrix.runner, 'macos') }}

@@ -11,10 +11,16 @@ on:
         required: false
         type: string
         default: 'ubuntu-24.04'
+      allow-failure:
+        description: 'When true, a failure of the build does not fail the calling workflow run'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
+    continue-on-error: ${{ inputs['allow-failure'] }}
     permissions:
       contents: read
     steps:
