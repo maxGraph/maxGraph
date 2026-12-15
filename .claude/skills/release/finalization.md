@@ -38,9 +38,10 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
    `RELEASE_BODY_CURRENT.md` is the only copy of the body before the edit. Otherwise delete `RELEASE_BODY_CURRENT.md`,
    `RELEASE_BODY_NEW.md` and `RELEASE_NOTES_DRAFT.md`.
 
-Guard: if `## Resources` is not found in the current draft body, **stop and ask the user** instead of
-editing (do not risk overwriting content that cannot be regenerated). Delete `RELEASE_BODY_CURRENT.md` then, since the
-draft was not edited. Do the same when the user declines the update at step 6.
+Guard: if `## Resources` is not found in the current draft body, **stop and ask the user** instead of editing (do not
+risk overwriting content that cannot be regenerated). Delete `RELEASE_BODY_CURRENT.md` and `RELEASE_BODY_NEW.md` then,
+since the draft was not edited. Do the same when the user declines the update at step 6.
+
 
 **Alternative: write to a file.**
 

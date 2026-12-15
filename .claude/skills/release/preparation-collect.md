@@ -89,14 +89,14 @@ An issue closed by a PR of the range is the strongest signal that it belongs to 
 **Propose.** Report the findings in a few lines, then ask the changes through menus, with the
 [menu rules](SKILL.md#core-rules). Mark as `(Recommended)` the option matching the expected outcome:
 
-1. **The milestone of the release**, when the one named `<target>` is closed, for instance by a previous preparation
-   of the same version: offer to reopen it before adding issues, since `gh issue edit --milestone` only finds the open
-   milestones, and to close it again at the end. When the maintainer declines, do not offer points 2 and 3, which
-   write into it. When none is named `<target>`: a single-select question offering to create it, or to rename an open
-   milestone that holds the issues of the release (such as `0.26.0` when the release finally ships as `0.25.3`), or
-   to skip. When the answer is a rename, the open issues read above are those of `<target>`,
-   which did not exist: list those of the milestone to rename before asking points 3 and 5, by its number, since the
-   REST endpoint also returns the pull requests,
+1. **The milestone of the release**, when the one named `<target>` is closed, for instance by a previous preparation of
+   the same version: offer to reopen it before adding issues, since `gh issue edit --milestone` only finds the open
+   milestones, and to close it again at the end. When the maintainer declines, do not offer points 2 and 5, which need
+   it open: point 2 adds issues to it and point 5 closes it. When none is named `<target>`: a single-select question
+   offering to create it, or to rename an open milestone that holds the issues of the release (such as `0.26.0` when the
+   release finally ships as `0.25.3`), or to skip. When the answer is a rename, the open issues read above are those of
+   `<target>`, which did not exist: list those of the milestone to rename before asking points 3 and 5, by its number,
+   since the REST endpoint also returns the pull requests,
    `gh api 'repos/maxGraph/maxGraph/issues?milestone=<number>&state=open&per_page=100' --paginate -q '.[] | select(.pull_request | not) | "#\(.number)\t\(.title)"'`.
 2. **The closed issues to add to it**: start with one single-select question listing every candidate below in its
    description, with its number, title, current milestone and close reason, and offering, in this order:
