@@ -19,7 +19,7 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
 1. Fetch the current draft body into a file at the repo root:
    `gh release view v<target> --json body -q .body > RELEASE_BODY_CURRENT.md`
 2. Split it at the `## Resources` line. Everything from `## Resources` onward is the **preserved
-   suffix** and must be kept **byte-for-byte**.
+   suffix** and must be kept **byte-for-byte**, except the `TODO` line of step 5.
 3. Write the new body to `RELEASE_BODY_NEW.md`: generated top section + the preserved suffix (starting
    at `## Resources`).
 4. **Keep the release date already in the draft.** The workflow set the real date on the first line
@@ -46,8 +46,14 @@ to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.
 
 ### 12b. Publish the release
 
-Give the URL of the draft so that the user reviews it, then ask with a menu whether to publish it. Publish only after
-that explicit OK, and create the announcement in the same call:
+A published release cannot go back to a draft, so check the draft first:
+`gh release view v<target> -R maxGraph/maxGraph --json isDraft,body,assets`. Stop and report when it is not a draft,
+or when its body still holds a `**TODO` line, the `<RELEASE_DATE>` placeholder or a `milestone/x` link, which the
+workflow writes when it finds no milestone named after the version. Say so as well when the examples or website zip
+is missing from the assets.
+
+Then give the URL of the draft so that the user reviews it, and ask with a menu whether to publish it. Publish only
+after that explicit OK, and create the announcement in the same call:
 
 ```bash
 gh release edit v<target> -R maxGraph/maxGraph --draft=false --discussion-category Announces
@@ -58,8 +64,9 @@ replaces the box of the release page that had to be ticked by hand before publis
 release published without it gets no announcement. Do not set the category on the draft beforehand: the API shows
 nothing of it on a draft, so it cannot be checked, while the publishing call sets it in the same request.
 
-Check the result: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q '"draft=\(.draft) discussion=\(.discussion_url)"'`
-must give `draft=false` and a discussion URL. Then go on with [step 13](#13-announcement).
+Check the result: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q '"draft=\(.draft) discussion=\(.discussion_url // "NONE")"'`
+must give `draft=false` and a discussion URL. Then go on with [step 13](#13-announcement), which handles a `NONE`
+discussion.
 
 ### 13. Announcement
 
@@ -67,8 +74,9 @@ Once the release is published, by [step 12b](#12b-publish-the-release) or by han
 
 1. **Find the discussion**: `gh api repos/maxGraph/maxGraph/releases/tags/v<target> -q .discussion_url`. When it is
    empty, the release has no announcement: offer to create it with
-   `gh release edit v<target> -R maxGraph/maxGraph --discussion-category Announces`, which also applies to a published
-   release, and read the URL again.
+   `gh release edit v<target> -R maxGraph/maxGraph --discussion-category Announces`, then read the URL again. The
+   release API documents that the parameter creates the discussion when none is linked, but this was not tried on a
+   published release: when the URL is still empty, ask the user to create the discussion from the release page.
 2. **Title**: the announcements are titled `✨ Announcing maxGraph <version> 🎉`. Apply that title without asking,
    since it is the same for every release, with the GraphQL `updateDiscussion` mutation, the discussion id being read
    with `repository(owner: "maxGraph", name: "maxGraph") { discussion(number: <N>) { id title } }`. Print the old and

@@ -114,9 +114,10 @@ An issue closed by a PR of the range is the strongest signal that it belongs to 
 3. **The issues still open in it**: one multi-select question, `None` first, moving the ticked issues to the milestone
    of the next minor version: `0.27.0` for a target `0.26.0`, and `0.26.0` for a target `0.25.1`. Those not ticked
    then get a second question, removing their milestone or leaving them in place.
-4. **The milestone of the next minor version**, when it does not exist among all the milestones, or when point 1
-   renames it into `<target>`: offer to create it, since the open issues move to it and the work planned after the
-   release goes there.
+4. **The milestone of the next minor version**: the open issues move to it, and the work planned after the release
+   goes there. When it does not exist among all the milestones, or when point 1 renames it into `<target>`, offer to
+   create it. When it is closed, offer to reopen it rather than moving open issues into a closed milestone:
+   `gh api -X PATCH repos/maxGraph/maxGraph/milestones/<number> -f state=open`.
 5. **Closing the milestone of the release**: offer it once the answers above leave no open issue in it. With open
    issues left, say so and do not offer it.
 
@@ -124,8 +125,9 @@ Ask the questions of the same call together, and the questions depending on a pr
 questions of point 2, the second question of point 3, the closing) in a following call.
 
 **Apply.** These are writes: run `gh-sync-with-git` from the repository first when it is available. Then, in this
-order: create or rename the milestone of the release, create the milestone of the next minor version (after the
-rename, when the rename took its title), add the closed issues, move the open ones, and close the milestone last:
+order: create or rename the milestone of the release, create or reopen the milestone of the next minor version
+(after the rename, when the rename took its title), add the closed issues, move the open ones, and close the milestone
+last:
 
 ```bash
 # create a milestone

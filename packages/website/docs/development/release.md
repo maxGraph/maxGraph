@@ -6,7 +6,7 @@ description: Explain how to do a release of maxGraph.
 
 This page is for the maintainers who release a new version of `@maxgraph/core`. It walks through the whole release, from choosing the version to announcing it, in three phases: a pull request prepares the content of the release, a GitHub Actions workflow publishes it, and the release notes are then finalized on the GitHub release page.
 
-The `release` Claude Code skill (`.claude/skills/release`), invoked with `/release`, guides you through the three phases: it prepares and opens the pull request, launches the workflow and follows its run, then updates the GitHub release. With the skill, your part is mostly to answer its questions and to review what it produces. The sections below describe what is done at each step, so that you can check it, or do it by hand without the skill. Each of them starts with a reminder of what the skill does there.
+The `release` Claude Code skill (`.claude/skills/release`), invoked with `/release`, guides you through the three phases: it prepares and opens the pull request, launches the workflow and follows its run, then updates and publishes the GitHub release. With the skill, your part is mostly to answer its questions and to review what it produces. The sections below describe what is done at each step, so that you can check it, or do it by hand without the skill. Each of them starts with a reminder of what the skill does there.
 
 | Phase | What | How | Result |
 |---|---|---|---|
@@ -26,7 +26,7 @@ The reasons behind this process are recorded in [ADR 0005](https://github.com/ma
 
 ## Phase 1: Preparation
 
-**With the skill**: run `/release`. It follows the steps below in this order: it starts with the version, then pauses so that the milestone is managed once the version is known, resumes with the release notes, and ends by opening the preparation pull request.
+**With the skill**: run `/release`. It follows the steps below in this order: it starts with the version, then manages the milestone once the version is known, goes on with the release notes, and ends by opening the preparation pull request.
 
 ### Version
 
@@ -50,7 +50,7 @@ Decide on the new version depending on the type of changes:
 
 ### Milestone management
 
-**With the skill**: once the version is confirmed, it pauses on the milestones. It checks whether a milestone matches the version, the issues still open in it, the issues closed by the pull requests of the release, the issues closed since the previous release that have no milestone, the closed issues found in the milestone of a later version, and whether the milestone of the next minor version exists. Then it proposes the changes through menus: create or rename the milestone of the release, add the issues to it, move its open issues, create the milestone of the next minor version, and close the milestone. It applies only the changes you tick, reports them, and resumes with the release notes.
+**With the skill**: once the version is confirmed, it manages the milestones. It checks whether a milestone matches the version, the issues still open in it, the issues closed by the pull requests of the release, the issues closed since the previous release that have no milestone, the closed issues found in the milestone of a later version, and whether the milestone of the next minor version exists. Then it proposes the changes through menus: create or rename the milestone of the release, add the issues to it, move its open issues, create the milestone of the next minor version, and close the milestone. It applies only the changes you tick, reports them, and goes on with the release notes, unless you ask it to pause to do something by hand.
 
 Check the milestone associated with the new release. **Note:** We always put issues related to a version into a Milestone whose
 name matches the version.
@@ -171,7 +171,7 @@ Pull Request and regenerate the list.
 The GitHub workflow automatically attaches the examples and website zip files to the release as assets, so check that they are present.
 
 The draft release already exists at this point, so it is time to update its content with what you prepared during the [Release notes preparation](#release-notes-preparation).
-Replace everything above the `Resources` section (summary, breaking changes, highlights, the bundle size tables and the documentation changes), and keep `Resources` and the automatically generated list below it.
+Replace everything above the `Resources` section (summary, breaking changes, highlights, the bundle size tables and the documentation changes), and keep `Resources` and the automatically generated list below it. Remove the `TODO` line asking to validate the milestone URL once the link is right.
 Also, keep the release date already present on the first line of the draft, which the workflow set to the actual release date.
 
 Before you publish the release, make sure that a discussion will be created in the `Announces` category when the release
@@ -181,6 +181,6 @@ is published, by ticking the corresponding checkbox. Through the API, publishing
 Publish the release.
 
 Review the newly created discussion in the [Announces](https://github.com/maxGraph/maxGraph/discussions/categories/announces) category:
-- adjust the title
+- adjust the title (the skill does it for you)
 - pin the discussion and unpin the previous release announce
 - see for example the [maxGraph 0.1.0 release announce](https://github.com/maxGraph/maxGraph/discussions/147).

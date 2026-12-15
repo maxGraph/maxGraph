@@ -149,7 +149,8 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 7. **The GitHub release of the latest tag is published**, and the user asks about its announcement, or the title of its
    discussion is not `✨ Announcing maxGraph <version> 🎉`: go to [step 13](finalization.md#13-announcement). Take the
    discussion number at the end of `gh api repos/maxGraph/maxGraph/releases/tags/<tag> -q .discussion_url`
-   (empty: the release has no discussion, nothing to check), then read the title:
+   (empty: the release has no announcement, [step 13](finalization.md#13-announcement) offers to create it), then read
+   the title:
    `gh api graphql -f query='{repository(owner:"maxGraph",name:"maxGraph"){discussion(number:<N>){title}}}' -q .data.repository.discussion.title`.
 8. **Otherwise**, a new release starts: go on with [step 1](preparation-collect.md#1-determine-the-versions).
 
@@ -171,5 +172,11 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 - The `CHANGELOG.md`, CSV and budget changes are committed on the preparation branch only, and the pull request is
   titled `chore(release): prepare version <target>`.
 - The skill never makes the release commit, the tag or the development commit, and never pushes to `main`.
-- The `## Resources` section and everything after it is preserved unchanged in the draft.
+- The milestone changes applied are only those the user ticked, and their result is read from the milestone counters.
+  The milestone of the release is closed only when they show no open issue.
+- The preparation pull request has the `chore` label, and its description is only the `Release snapshot:` line.
+- The release is published only after the user's OK, with a discussion in the `Announces` category, titled
+  `✨ Announcing maxGraph <version> 🎉`.
+- The `## Resources` section and everything after it is preserved unchanged in the draft, except the `TODO` line
+  asking to validate the milestone URL, removed once the link is checked.
 - The release date on the draft's first line is preserved (never overwritten by the placeholder).
