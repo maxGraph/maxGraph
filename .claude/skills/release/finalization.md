@@ -17,7 +17,9 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
 **Preferred: update the draft in place (only after explicit user OK).**
 
 1. Fetch the current draft body into a file at the repo root:
-   `gh release view v<target> --json body -q .body > RELEASE_BODY_CURRENT.md`
+   `gh release view v<target> --json body -q .body > RELEASE_BODY_CURRENT.md`. When that file already exists, a
+   previous run stopped on a body mismatch (step 7) and it holds the only copy of the body before that edit: stop and
+   ask the user instead of overwriting it.
 2. Split it at the `## Resources` line. Everything from `## Resources` onward is the **preserved
    suffix** and must be kept **byte-for-byte**, except the `TODO` line of step 5.
 3. Write the new body to `RELEASE_BODY_NEW.md`: generated top section + the preserved suffix (starting
@@ -48,9 +50,10 @@ to `RELEASE_NOTES_DRAFT.md` at the repo root. This file is already ignored by `.
 
 A published release cannot go back to a draft, so check the draft first:
 `gh release view v<target> -R maxGraph/maxGraph --json isDraft,body,assets`. Stop and report when it is not a draft,
-or when its body still holds a `**TODO` line, the `<RELEASE_DATE>` placeholder or a `milestone/x` link, which the
-workflow writes when it finds no milestone named after the version. Say so as well when the examples or website zip
-is missing from the assets.
+when the examples or website zip is missing from the assets, or when its body still holds a prompt of the template of
+`.github/workflows/create-github-release.yml`: a `**TODO` line, `**Adapt this one liner summary**`,
+`This new version improves ...`, `_If appropriate, briefly explain`, `<PR_NUMBER>`, the `<RELEASE_DATE>` placeholder,
+or a `milestone/x` link, which the workflow writes when it finds no milestone named after the version.
 
 Then give the URL of the draft so that the user reviews it, and ask with a menu whether to publish it. Publish only
 after that explicit OK, and create the announcement in the same call:
