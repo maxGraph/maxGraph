@@ -1,3 +1,15 @@
+# macOS runs on macos-15-intel (x64), not on an arm64 label.
+# Since November 2026, GitHub-hosted arm64 macOS runners (macos-15, macos-26, macos-latest) are often unavailable: the
+# job stays queued, then is cancelled after about 15 minutes without running any step, and the whole run fails.
+# continue-on-error does not help, it does not apply to a job cancelled this way. Neither does timeout-minutes, which
+# does not count the time spent in the queue. GitHub explains it by capacity peaks on Mac runners, and expects more
+# capacity in January and February 2027, without committing to a date. See
+# https://github.com/orgs/community/discussions/211885 and https://github.com/actions/runner-images/issues/15291
+# Go back to an arm64 label once those runners are reliable again.
+#
+# build_examples does not depend on build: the examples workflow builds @maxgraph/core on its own, and with a matrix the
+# dependency made every examples job wait for, and be skipped by, the slowest or cancelled build job.
+
 name: Build
 
 on:
@@ -43,7 +55,7 @@ jobs:
       # we want to run the full build on all runners: don't cancel running jobs even if one fails
       fail-fast: false
       matrix:
-        runner: [ 'ubuntu-24.04', 'macos-15', 'windows-2022']
+        runner: [ 'ubuntu-24.04', 'macos-15-intel', 'windows-2022']
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -95,7 +107,6 @@ jobs:
 
 
   build_examples:
-    needs: build
     permissions:
       contents: read
     uses: ./.github/workflows/_reusable_build_examples.yml
@@ -103,7 +114,7 @@ jobs:
       # we want to run the full build on all runners: don't cancel running jobs even if one fails
       fail-fast: false
       matrix:
-        runner: ['ubuntu-24.04', 'macos-15', 'windows-2022']
+        runner: ['ubuntu-24.04', 'macos-15-intel', 'windows-2022']
     with:
      artifact-name: examples-${{ matrix.runner }}-${{ github.sha }}
      runner: ${{ matrix.runner }}
