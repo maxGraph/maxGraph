@@ -60,6 +60,7 @@ export default tsEslint.config(
   {
     plugins: {
       'import-x': importPlugin, // may no longer be needed whe loading recommended config of import plugin
+      unicorn: unicornPlugin,
     },
     rules: {
       'no-misleading-character-class': 'warn',
@@ -99,6 +100,8 @@ export default tsEslint.config(
       'prefer-const': 'error',
       'prefer-rest-params': 'error',
       'prefer-spread': 'error',
+      // never apply its autofix to an exported class: turning it into an object changes the public API
+      'unicorn/no-static-only-class': 'error',
     },
   },
 
@@ -140,7 +143,6 @@ export default tsEslint.config(
     ...nodePlugin.configs['flat/recommended-script'],
     plugins: {
       n: nodePlugin,
-      unicorn: unicornPlugin,
     },
     rules: {
       ...nodePlugin.configs['flat/recommended-script'].rules, // without this line, the rules are not applied when specifying custom rules
