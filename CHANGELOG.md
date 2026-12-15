@@ -9,6 +9,16 @@ For more details on the contents of a release, see [the GitHub release page] (ht
 
 _**Note:** Yet to be released breaking changes and behavior changes appear here._
 
+## 0.25.3
+
+Release date: `2026-12-15`
+
+For more details, see the [0.25.3 Changelog](https://github.com/maxGraph/maxGraph/releases/tag/v0.25.3) on the GitHub release page.
+
+This new version fixes the position of the overlays in the image export and keeps the stylesheet entries whose value is 0.
+
+**Breaking Changes**: none.
+
 **Other Changes**:
 - `ImageExport` now paints each overlay between `canvas.save()` and `canvas.restore()`, as it already did for shapes and labels. This fixes the size and position of the overlays painted after the first one when `includeOverlays` is `true` and the view scale is not 1, see [issue #1339](https://github.com/maxGraph/maxGraph/issues/1339).
   The output of the export changes accordingly, which matters only to tests comparing it as text. With `XmlCanvas2D`, every overlay is now surrounded by `<save />` and `<restore />`, and writes its own fill and stroke colors instead of inheriting those left by the previous overlay.
