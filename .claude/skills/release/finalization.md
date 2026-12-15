@@ -39,11 +39,10 @@ First check whether the draft exists: `gh release view v<target> --json isDraft 
    `RELEASE_BODY_NEW.md` and `RELEASE_NOTES_DRAFT.md`.
 
 Guard: if `## Resources` is not found in the current draft body, **stop and ask the user** instead of editing (do not
-risk overwriting content that cannot be regenerated). Delete `RELEASE_BODY_CURRENT.md` then, since the draft was not
-edited. Do the same when the user declines the update at step 6, and keep the generated top section: when
-`RELEASE_NOTES_DRAFT.md` does not exist, write it there, as in the alternative below, before deleting
-`RELEASE_BODY_NEW.md`.
-
+risk overwriting content that cannot be regenerated). The draft is not edited then, nor when the user declines the
+update at step 6: keep the generated top section, without the preserved suffix and with its `<RELEASE_DATE>`
+placeholder, in `RELEASE_NOTES_DRAFT.md`, writing it there when that file does not exist, as in the alternative below.
+Then delete `RELEASE_BODY_CURRENT.md`, and `RELEASE_BODY_NEW.md` when step 3 wrote it.
 
 **Alternative: write to a file.**
 
