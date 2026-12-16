@@ -34,7 +34,7 @@ npm run lint
 npm run check:npm-package -w packages/core
 ```
 
-CI runs on ubuntu-24.04, macos-15-intel, windows-2022.
+CI runs on ubuntu-24.04 and windows-2022 (macOS is temporarily not run, see the header comment of `.github/workflows/build.yml`).
 
 ## Architecture
 

@@ -40,3 +40,19 @@ test('getSelectionCellsForChanges returns the cell of every change', () => {
 
   expect(graph.getSelectionCellsForChanges(changes)).toEqual(cells);
 });
+
+test.each(['setSelectionCells', 'addSelectionCells'] as const)(
+  '%s applies the single selection of the selection model',
+  (methodName) => {
+    const graph = createGraphWithoutPlugins();
+    const cells = [
+      graph.insertVertex({ value: 'first' }),
+      graph.insertVertex({ value: 'last' }),
+    ];
+    graph.getSelectionModel().setSingleSelection(true);
+
+    graph[methodName](cells);
+
+    expect(graph.getSelectionCells()).toEqual([cells[0]]);
+  }
+);

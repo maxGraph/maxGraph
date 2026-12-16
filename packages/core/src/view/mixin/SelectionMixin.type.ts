@@ -20,10 +20,6 @@ import type Rectangle from '../geometry/Rectangle.js';
 
 declare module '../AbstractGraph.js' {
   interface AbstractGraph {
-    doneResource: string;
-    updatingSelectionResource: string;
-    singleSelection: boolean;
-
     selectionModel: GraphSelectionModel;
 
     /**
