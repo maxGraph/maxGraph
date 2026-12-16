@@ -29,27 +29,6 @@ import type {
 } from '../../types.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 
-// Checks if passive event listeners are supported
-// see https://github.com/Modernizr/Modernizr/issues/1894
-let supportsPassive = false;
-
-try {
-  document.addEventListener(
-    'test',
-    () => {
-      return;
-    },
-    Object.defineProperty &&
-      Object.defineProperty({}, 'passive', {
-        get: () => {
-          supportsPassive = true;
-        },
-      })
-  );
-} catch (e) {
-  // ignore
-}
-
 /**
  * @class InternalEvent
  *
@@ -66,6 +45,7 @@ try {
  *
  * @category Event
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class InternalEvent {
   /**
    * Binds the function to the specified event on the given element.
@@ -75,11 +55,9 @@ class InternalEvent {
     eventName: string,
     funct: MouseEventListener | KeyboardEventListener
   ) {
-    element.addEventListener(
-      eventName,
-      funct as EventListener,
-      supportsPassive ? { passive: false } : false
-    );
+    // Not passive, so that preventDefault works: browsers default the touch and wheel listeners
+    // registered on window, document and body to passive
+    element.addEventListener(eventName, funct as EventListener, { passive: false });
 
     if (!element.mxListenerList) {
       element.mxListenerList = [];
