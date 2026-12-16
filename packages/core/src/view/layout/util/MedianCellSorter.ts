@@ -41,7 +41,7 @@ class MedianCellSorter {
    * Compares two MedianCellSorters.
    */
   compare(a: MedianCellSorter, b: MedianCellSorter) {
-    if (a != null && b != null) {
+    if (a && b) {
       if (b.medianValue > a.medianValue) {
         return -1;
       }

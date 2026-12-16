@@ -20,6 +20,7 @@ import GraphAbstractHierarchyCell from './GraphAbstractHierarchyCell.js';
 import ObjectIdentity from '../../../util/ObjectIdentity.js';
 import Cell from '../../cell/Cell.js';
 import GraphHierarchyEdge from './GraphHierarchyEdge.js';
+import { isNullish } from '../../../internal/utils.js';
 
 /**
  * An abstraction of a hierarchical edge for the hierarchy layout
@@ -82,7 +83,7 @@ class GraphHierarchyNode extends GraphAbstractHierarchyCell {
    * Returns the cells this cell connects to on the next layer up
    */
   getNextLayerConnectedCells(layer: number): GraphAbstractHierarchyCell[] {
-    if (this.nextLayerConnectedCells == null) {
+    if (!this.nextLayerConnectedCells) {
       this.nextLayerConnectedCells = {};
       this.nextLayerConnectedCells[0] = [];
 
@@ -104,7 +105,7 @@ class GraphHierarchyNode extends GraphAbstractHierarchyCell {
    * Returns the cells this cell connects to on the next layer down
    */
   getPreviousLayerConnectedCells(layer: number): GraphAbstractHierarchyCell[] {
-    if (this.previousLayerConnectedCells == null) {
+    if (!this.previousLayerConnectedCells) {
       this.previousLayerConnectedCells = [];
       this.previousLayerConnectedCells[0] = [];
 
@@ -148,17 +149,13 @@ class GraphHierarchyNode extends GraphAbstractHierarchyCell {
     // Firstly, the hash code of this node needs to be shorter than the
     // other node
     if (
-      otherNode != null &&
-      this.hashCode != null &&
-      otherNode.hashCode != null &&
+      otherNode &&
+      !isNullish(this.hashCode) &&
+      !isNullish(otherNode.hashCode) &&
       this.hashCode.length < otherNode.hashCode.length
     ) {
       if (this.hashCode === otherNode.hashCode) {
         return true;
-      }
-
-      if (this.hashCode == null || this.hashCode == null) {
-        return false;
       }
 
       // Secondly, this hash code must match the start of the other

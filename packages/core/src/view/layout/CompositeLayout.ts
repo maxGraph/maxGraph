@@ -67,7 +67,7 @@ class CompositeLayout extends GraphLayout {
    * Calls `move` on {@link master} or the first layout in {@link layouts}.
    */
   override moveCell(cell: Cell, x: number, y: number) {
-    if (this.master != null) {
+    if (this.master) {
       this.master.moveCell.apply(this.master, [cell, x, y]);
     } else {
       this.layouts[0].moveCell.apply(this.layouts[0], [cell, x, y]);

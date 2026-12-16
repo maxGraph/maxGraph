@@ -62,9 +62,7 @@ class GraphHierarchyModel {
     this.maxRank = 0;
     const internalVertices: { [key: number]: GraphHierarchyNode } = {};
 
-    if (vertices == null) {
-      vertices = graph.getChildVertices(parent);
-    }
+    vertices ||= graph.getChildVertices(parent);
 
     this.maxRank = this.SOURCESCANSTARTRANK;
     // map of cells to internal cell needed for second run through
@@ -82,7 +80,7 @@ class GraphHierarchyModel {
 
         // Only need to process the first real edge, since
         // all the edges connect to the same other vertex
-        if (realEdges != null && realEdges.length > 0) {
+        if (realEdges && realEdges.length > 0) {
           const realEdge = realEdges[0];
           let targetCell = layout.getVisibleTerminal(realEdge, false);
           let internalTargetCell = this.vertexMapper.get(<Cell>targetCell);
@@ -97,7 +95,7 @@ class GraphHierarchyModel {
             internalTargetCell = this.vertexMapper.get(<Cell>targetCell);
           }
 
-          if (internalTargetCell != null && internalVertices[i] !== internalTargetCell) {
+          if (internalTargetCell && internalVertices[i] !== internalTargetCell) {
             internalEdge.target = internalTargetCell;
 
             if (internalTargetCell.connectsAsTarget.length === 0) {
@@ -215,9 +213,9 @@ class GraphHierarchyModel {
           const directedEdges = layout.getEdgesBetween(vertices[i], cell, true);
 
           if (
-            undirectedEdges != null &&
+            undirectedEdges &&
             undirectedEdges.length > 0 &&
-            this.edgeMapper.get(undirectedEdges[0]) == null &&
+            !this.edgeMapper.get(undirectedEdges[0]) &&
             directedEdges.length * 2 >= undirectedEdges.length
           ) {
             const internalEdge = new GraphHierarchyEdge(undirectedEdges);
@@ -301,7 +299,7 @@ class GraphHierarchyModel {
         internalNode.temp[0] = minimumLayer;
         this.maxRank = Math.min(this.maxRank, minimumLayer);
 
-        if (edgesToBeMarked != null) {
+        if (edgesToBeMarked) {
           for (const internalEdge of edgesToBeMarked) {
             // Assign unique stamp ( y/m/d/h )
             internalEdge.temp[0] = 5270620;
@@ -383,7 +381,7 @@ class GraphHierarchyModel {
     // crossings for a standard tree.
     let rootsArray: GraphHierarchyNode[] | null = null;
 
-    if (this.roots != null) {
+    if (this.roots) {
       const oldRootsArray = this.roots;
       rootsArray = [];
 
@@ -402,7 +400,7 @@ class GraphHierarchyModel {
         layer: number,
         seen: number
       ) => {
-        if (seen == 0 && node.maxRank < 0 && node.minRank < 0) {
+        if (seen === 0 && node.maxRank < 0 && node.minRank < 0) {
           rankList[node.temp[0]].push(node);
           node.maxRank = node.temp[0];
           node.minRank = node.temp[0];
@@ -411,7 +409,7 @@ class GraphHierarchyModel {
           node.temp[0] = rankList[node.maxRank].length - 1;
         }
 
-        if (parent != null && edge != null) {
+        if (parent && edge) {
           const parentToCellRankDifference = parent.maxRank - node.maxRank;
 
           if (parentToCellRankDifference > 1) {
@@ -451,14 +449,12 @@ class GraphHierarchyModel {
     seenNodes: { [key: string]: GraphHierarchyNode } | null = null
   ): void {
     // Run dfs through on all roots
-    if (dfsRoots != null) {
+    if (dfsRoots) {
       for (let i = 0; i < dfsRoots.length; i += 1) {
         const internalNode = dfsRoots[i];
 
-        if (internalNode != null) {
-          if (seenNodes == null) {
-            seenNodes = {};
-          }
+        if (internalNode) {
+          seenNodes ??= {};
 
           if (trackAncestors) {
             // Set up hash code for root
@@ -505,10 +501,10 @@ class GraphHierarchyModel {
     seen: { [key: string]: GraphHierarchyNode | null },
     layer: number
   ): void {
-    if (root != null) {
+    if (root) {
       const rootId = <string>root.id;
 
-      if (seen[rootId] == null) {
+      if (!seen[rootId]) {
         seen[rootId] = root;
         visitor(parent, root, connectingEdge, layer, 0);
 
@@ -575,14 +571,14 @@ class GraphHierarchyModel {
     // through each run of the dfs algorithm (therefore the dfs is not
     // thread safe). The hash code of each node is set if not already set,
     // or if the first int does not match that of the current run.
-    if (root != null) {
-      if (parent != null) {
+    if (root) {
+      if (parent) {
         // Form this nodes hash code if necessary, that is, if the
         // hashCode variable has not been initialized or if the
         // start of the parent hash code does not equal the start of
         // this nodes hash code, indicating the code was set on a
         // previous run of this dfs.
-        if (root.hashCode == null || root.hashCode[0] != parent.hashCode[0]) {
+        if (isNullish(root.hashCode) || root.hashCode[0] !== parent.hashCode[0]) {
           const hashCodeLength = parent.hashCode.length + 1;
           root.hashCode = parent.hashCode.slice();
           root.hashCode[hashCodeLength - 1] = childHash;
@@ -591,7 +587,7 @@ class GraphHierarchyModel {
 
       const rootId = <string>root.id;
 
-      if (seen[rootId] == null) {
+      if (!seen[rootId]) {
         seen[rootId] = root;
         visitor(parent, root, connectingEdge, layer, 0);
 
