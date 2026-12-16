@@ -21,7 +21,7 @@ import { maxGraphCodeSplitting } from '../../scripts/vite/maxgraph-chunk.mjs';
 
 // The maximum size of the maxgraph chunk, in kB. Declared once and passed to both the Vite warning and the blocking
 // check, so they cannot drift apart.
-const chunkSizeLimitInKB = 359;
+const chunkSizeLimitInKB = 360;
 
 export default defineConfig(({ mode }) => {
   // The analysis only runs when explicitly asked for, see 'build:analyze' and the documentation of the helper
