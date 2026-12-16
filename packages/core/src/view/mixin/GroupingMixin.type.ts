@@ -17,7 +17,7 @@ limitations under the License.
 import type Cell from '../cell/Cell.js';
 import type Rectangle from '../geometry/Rectangle.js';
 
-declare module '../AbstractGraph' {
+declare module '../AbstractGraph.js' {
   interface AbstractGraph {
     /**
      * Adds the cells into the given group.
