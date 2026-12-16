@@ -28,6 +28,7 @@ import {
   type CellStyle,
   ImageBundle,
   ImageBundlePlugin,
+  Rectangle,
 } from '../../../src';
 import { FONT_STYLE_MASK } from '../../../src/util/Constants';
 
@@ -566,5 +567,136 @@ describe('cellsAdded', () => {
       expectGeometryBounds(parent, expectedParentBounds);
       expectGeometryBounds(child, childBounds);
     });
+  });
+});
+
+describe('resizeCell with recursive resize', () => {
+  const doubledParentSize = { width: 400, height: 400 };
+
+  /**
+   * Resizes a 200x200 parent containing a 50x50 child, and returns the child.
+   *
+   * @param options.relative gives the child a relative geometry.
+   * @param options.unlockCells disables the lock that `isCellLocked` puts on a vertex with a relative geometry, which
+   * otherwise prevents the resize of its size whatever its style.
+   */
+  const resizeParentWithChild = (
+    childStyle: CellStyle,
+    newParentSize = doubledParentSize,
+    options: { relative?: boolean; unlockCells?: boolean } = {}
+  ): Cell => {
+    const { relative = false, unlockCells = false } = options;
+    const graph = createGraphWithoutPlugins();
+    if (unlockCells) {
+      graph.isCellLocked = () => false;
+    }
+    const parent = graph.insertVertex({ position: [0, 0], size: [200, 200] });
+    const child = graph.insertVertex({
+      parent,
+      position: relative ? [0.1, 0.1] : [20, 20],
+      size: [50, 50],
+      style: childStyle,
+      relative,
+    });
+
+    graph.resizeCell(
+      parent,
+      new Rectangle(0, 0, newParentSize.width, newParentSize.height),
+      true
+    );
+    return child;
+  };
+
+  describe('absolute geometry', () => {
+    test.each([
+      ['not set, scales the child', {}, { x: 40, y: 40, width: 100, height: 100 }],
+      [
+        'true, scales the child',
+        { resizeWidth: true, resizeHeight: true },
+        { x: 40, y: 40, width: 100, height: 100 },
+      ],
+      [
+        'false, keeps the size of the child',
+        { resizeWidth: false, resizeHeight: false },
+        { x: 40, y: 40, width: 50, height: 50 },
+      ],
+      [
+        'resizeWidth false only, keeps the width of the child',
+        { resizeWidth: false },
+        { x: 40, y: 40, width: 50, height: 100 },
+      ],
+      [
+        'resizeHeight false only, keeps the height of the child',
+        { resizeHeight: false },
+        { x: 40, y: 40, width: 100, height: 50 },
+      ],
+    ])('resizeWidth and resizeHeight %s', (_title, childStyle, expectedChildBounds) => {
+      const child = resizeParentWithChild(childStyle);
+
+      expectGeometryBounds(child, expectedChildBounds);
+    });
+
+    test('resizeWidth 0 and resizeHeight 1, as read from XML, keep the width and scale the height', () => {
+      // The XML deserialization converts the '0' and '1' values of mxGraph and draw.io files to numbers
+      const childStyle = { resizeWidth: 0, resizeHeight: 1 } as unknown as CellStyle;
+
+      const child = resizeParentWithChild(childStyle);
+
+      expectGeometryBounds(child, { x: 40, y: 40, width: 50, height: 100 });
+    });
+
+    test('aspect fixed and resize styles not set, keeps the ratio of the child', () => {
+      const child = resizeParentWithChild(
+        { aspect: 'fixed' },
+        { width: 400, height: 300 }
+      );
+
+      expectGeometryBounds(child, { x: 40, y: 30, width: 75, height: 75 });
+    });
+  });
+
+  describe('relative geometry', () => {
+    test('locked by default, keeps the size of the child even when resizeWidth and resizeHeight are true', () => {
+      const child = resizeParentWithChild(
+        { resizeWidth: true, resizeHeight: true },
+        doubledParentSize,
+        { relative: true }
+      );
+
+      expectGeometryBounds(child, { x: 0.1, y: 0.1, width: 50, height: 50 });
+    });
+
+    test.each([
+      [
+        'not set, keeps the size of the child',
+        {},
+        { x: 0.1, y: 0.1, width: 50, height: 50 },
+      ],
+      [
+        'true, scales the child',
+        { resizeWidth: true, resizeHeight: true },
+        { x: 0.1, y: 0.1, width: 100, height: 100 },
+      ],
+      [
+        'false, keeps the size of the child',
+        { resizeWidth: false, resizeHeight: false },
+        { x: 0.1, y: 0.1, width: 50, height: 50 },
+      ],
+      [
+        'resizeWidth true only, scales the width of the child',
+        { resizeWidth: true },
+        { x: 0.1, y: 0.1, width: 100, height: 50 },
+      ],
+    ])(
+      'unlocked, resizeWidth and resizeHeight %s',
+      (_title, childStyle, expectedChildBounds) => {
+        const child = resizeParentWithChild(childStyle, doubledParentSize, {
+          relative: true,
+          unlockCells: true,
+        });
+
+        expectGeometryBounds(child, expectedChildBounds);
+      }
+    );
   });
 });
