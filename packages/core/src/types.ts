@@ -182,6 +182,8 @@ export interface CellStateStyle {
   deletable?: boolean;
   /**
    * The direction style is used to specify the direction of certain shapes (e.g. Swimlane) or EdgeStyle (e.g. Loop).
+   *
+   * For a vertex, it also rotates the fixed connection points, unless {@link anchorPointDirection} is `false`.
    * @default 'east' for shapes and 'west' for the Loop EdgeStyle
    */
   direction?: DirectionValue;

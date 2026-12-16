@@ -24,6 +24,7 @@ Run before submitting PRs (mirrors `.github/workflows/build.yml`):
 ```bash
 npm run build -w packages/core
 npm run test-check -w packages/core
+npm run check:types-nodenext -w packages/core
 npm test -w packages/core -- --coverage
 npm test -w packages/ts-support
 ./scripts/build-all-examples.bash
@@ -33,7 +34,7 @@ npm run lint
 npm run check:npm-package -w packages/core
 ```
 
-CI runs on ubuntu-24.04, macos-15-intel, windows-2022.
+CI runs on ubuntu-24.04 and windows-2022 (macOS is temporarily not run, see the header comment of `.github/workflows/build.yml`).
 
 ## Architecture
 

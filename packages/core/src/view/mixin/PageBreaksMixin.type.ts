@@ -16,7 +16,7 @@ limitations under the License.
 
 import type Shape from '../shape/Shape.js';
 
-declare module '../AbstractGraph' {
+declare module '../AbstractGraph.js' {
   interface AbstractGraph {
     /** @default null */
     horizontalPageBreaks: Shape[] | null;
