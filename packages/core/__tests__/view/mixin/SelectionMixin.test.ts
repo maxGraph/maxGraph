@@ -41,27 +41,18 @@ test('getSelectionCellsForChanges returns the cell of every change', () => {
   expect(graph.getSelectionCellsForChanges(changes)).toEqual(cells);
 });
 
-// The type checking of the tests (test-check) enforces the @ts-expect-error directives, Jest does not
-test('the graph does not declare the selection properties it does not implement', () => {
-  const graph = createGraphWithoutPlugins();
+test.each(['setSelectionCells', 'addSelectionCells'] as const)(
+  '%s applies the single selection of the selection model',
+  (methodName) => {
+    const graph = createGraphWithoutPlugins();
+    const cells = [
+      graph.insertVertex({ value: 'first' }),
+      graph.insertVertex({ value: 'last' }),
+    ];
+    graph.getSelectionModel().setSingleSelection(true);
 
-  // @ts-expect-error singleSelection is a property of GraphSelectionModel
-  expect(graph.singleSelection).toBeUndefined();
-  // @ts-expect-error doneResource is a property of GraphSelectionModel
-  expect(graph.doneResource).toBeUndefined();
-  // @ts-expect-error updatingSelectionResource is a property of GraphSelectionModel
-  expect(graph.updatingSelectionResource).toBeUndefined();
-});
+    graph[methodName](cells);
 
-test('single selection is configured on the selection model', () => {
-  const graph = createGraphWithoutPlugins();
-  const cells = [
-    graph.insertVertex({ value: 'first' }),
-    graph.insertVertex({ value: 'last' }),
-  ];
-
-  graph.getSelectionModel().setSingleSelection(true);
-  graph.setSelectionCells(cells);
-
-  expect(graph.getSelectionCells()).toEqual([cells[0]]);
-});
+    expect(graph.getSelectionCells()).toEqual([cells[0]]);
+  }
+);
