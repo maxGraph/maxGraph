@@ -58,6 +58,7 @@
     "build:cjs": "tsc --version && tsc --outDir lib/cjs --module commonjs && node scripts/generate-cjs-package-json.mjs",
     "check:circular-dependencies": "madge --circular --extensions js lib",
     "check:npm-package": "attw --pack",
+    "check:types-nodenext": "tsc --noEmit --module nodenext --moduleResolution nodenext",
     "docs:api": "typedoc src/index.ts",
     "prepack": "run-s clean build",
     "test": "jest --runInBand",

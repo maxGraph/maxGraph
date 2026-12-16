@@ -10,6 +10,10 @@ For more details on the contents of a release, see [the GitHub release page] (ht
 _**Note:** Yet to be released breaking changes and behavior changes appear here._
 
 **Behavior Changes**:
+- The `anchorPointDirection` style property now defaults to `true` instead of `false`, which restores the `mxGraph` behavior already documented by its JSDoc, see [issue #1346](https://github.com/maxGraph/maxGraph/issues/1346).
+  When it is not set, the fixed connection points of a vertex whose `direction` is `north`, `west` or `south` are now rotated with the vertex, as in `mxGraph` and draw.io. They were not rotated before.
+  To keep the previous maxGraph behavior, set `anchorPointDirection: false` explicitly in the vertex style.
+- For TypeScript users only, `AbstractGraph` no longer declares the `singleSelection`, `doneResource` and `updatingSelectionResource` properties. They were never implemented on the graph, so setting `graph.singleSelection` had no effect, and code using them no longer compiles. They remain available on `GraphSelectionModel`. To restrict the selection to a single cell, call `graph.getSelectionModel().setSingleSelection(true)`, see [issue #1210](https://github.com/maxGraph/maxGraph/issues/1210).
 - When a parent is resized with `recursiveResize` enabled, a child whose style does not set `resizeWidth` (respectively `resizeHeight`) now has its width (respectively height) scaled with the parent, as in `mxGraph` and draw.io, respecting `aspect: 'fixed'`. Previously, an unset style behaved like `false`: the child was moved but kept its size. See [issue #1344](https://github.com/maxGraph/maxGraph/issues/1344).
   A child with a relative geometry still keeps its size, since such a vertex is locked by default. To keep the previous maxGraph behavior, set `resizeWidth: false` and `resizeHeight: false` in the style of the children.
 

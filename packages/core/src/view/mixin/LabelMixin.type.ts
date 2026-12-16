@@ -16,7 +16,7 @@ limitations under the License.
 
 import type Cell from '../cell/Cell.js';
 
-declare module '../AbstractGraph' {
+declare module '../AbstractGraph.js' {
   interface AbstractGraph {
     /**
      * Specifies if labels should be visible. This is used in {@link getLabel}.

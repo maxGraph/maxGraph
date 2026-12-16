@@ -9,7 +9,7 @@ whose head no CI run measured.
 
 The `build_examples (ubuntu-24.04) / build` job of the `build.yml` workflow runs `scripts/build-all-examples.bash`,
 which prints a `CSV of bundle sizes (kB)` section: a header line with the names of the examples, then a values line.
-The macOS and Windows jobs print the same values. The `csv` command extracts these two lines.
+The Windows job prints the same values. The `csv` command extracts these two lines.
 
 - **Never pass `--branch main` to `gh run list`.** It returned old runs whose logs had expired (`HTTP 410` when reading
   them). The script filters on `headBranch` with `jq` instead.
