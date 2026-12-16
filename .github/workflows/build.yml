@@ -86,7 +86,7 @@ jobs:
       - name: Test the repository scripts
         run: npm run test:scripts
 
-      # Already built in generate-website.yml, but here we want to ensure it can be built on all OSes
+      # Already built in generate-website.yml, but here we want to ensure it can be built on all the runners of the matrix
       - name: Build Storybook mini-site
         run: npm run build -w packages/html
 
