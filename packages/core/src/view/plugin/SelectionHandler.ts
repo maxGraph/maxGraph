@@ -138,17 +138,16 @@ class SelectionHandler implements GraphPlugin, MouseListenerSet {
     this.graph.addListener(InternalEvent.REFRESH, this.refreshHandler);
 
     this.keyHandler = (e: KeyboardEvent) => {
-      const { graph } = this;
       if (
-        graph.container &&
-        graph.container.style.visibility !== 'hidden' &&
-        this.first &&
+        this.graph.container != null &&
+        this.graph.container.style.visibility !== 'hidden' &&
+        this.first != null &&
         (this.shape || this.livePreviewUsed) &&
         !this.suspended
       ) {
         const clone =
-          graph.isCloneEvent(<MouseEvent>(<unknown>e)) &&
-          graph.isCellsCloneable() &&
+          this.graph.isCloneEvent(<MouseEvent>(<unknown>e)) &&
+          this.graph.isCellsCloneable() &&
           this.isCloneEnabled();
 
         if (clone !== this.cloning) {

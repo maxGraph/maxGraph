@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 
 import Cell from '../../../src/view/cell/Cell';
 import CellState from '../../../src/view/cell/CellState';
@@ -25,56 +25,116 @@ import { createBaseGraph } from '../../utils';
 let graph: AbstractGraph;
 let plugin: SelectionHandler;
 
-beforeEach(() => {
+const createGraph = () => {
   graph = createBaseGraph({ plugins: [SelectionHandler] });
   plugin = graph.getPlugin<SelectionHandler>('SelectionHandler')!;
-});
+};
 
-describe('Ctrl key repeat during a mouse gesture', () => {
-  const ctrlMouse = (action: 'down' | 'move' | 'up', cell: Cell, clientX: number) => {
-    const type = (Client.IS_POINTER ? 'pointer' : 'mouse') + action;
-    graph.view
-      .getState(cell)!
-      .shape!.node.dispatchEvent(
-        new MouseEvent(type, { ctrlKey: true, clientX, clientY: 10 })
+describe.each([true, false])(
+  'Ctrl during a gesture, Client.IS_POINTER=%s',
+  (isPointer) => {
+    const initialIsPointer = Client.IS_POINTER;
+
+    beforeEach(() => {
+      // The graph chooses its gesture listeners at creation time.
+      Client.IS_POINTER = isPointer;
+      createGraph();
+    });
+
+    afterEach(() => {
+      Client.IS_POINTER = initialIsPointer;
+    });
+
+    const mouse = (
+      action: 'down' | 'move' | 'up',
+      cell: Cell,
+      clientX: number,
+      ctrlKey: boolean
+    ) => {
+      const type = (isPointer ? 'pointer' : 'mouse') + action;
+      graph.view
+        .getState(cell)!
+        .shape!.node.dispatchEvent(
+          new MouseEvent(type, { ctrlKey, clientX, clientY: 10 })
+        );
+    };
+
+    const ctrl = (type: 'keydown' | 'keyup', repeat = false) => {
+      document.dispatchEvent(
+        new KeyboardEvent(type, { key: 'Control', ctrlKey: type === 'keydown', repeat })
       );
-  };
+    };
 
-  const repeatCtrl = () => {
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Control', ctrlKey: true, repeat: true })
+    test('Ctrl+click adds a vertex to the selection without cloning', () => {
+      const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+      const b = graph.insertVertex({ position: [100, 0], size: [20, 20] });
+      graph.setSelectionCell(a);
+
+      mouse('down', b, 110, true);
+      ctrl('keydown', true);
+      mouse('up', b, 110, true);
+
+      expect(graph.getDefaultParent().getChildCount()).toBe(2);
+      expect(graph.getSelectionCells()).toEqual([a, b]);
+    });
+
+    test('Ctrl+drag still clones the selected vertex', () => {
+      const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+      graph.setSelectionCell(a);
+
+      mouse('down', a, 10, true);
+      ctrl('keydown', true);
+      mouse('move', a, 50, true);
+      mouse('up', a, 50, true);
+
+      expect(graph.getDefaultParent().getChildCount()).toBe(2);
+      expect(graph.getSelectionCell()).not.toBe(a);
+      expect(graph.getSelectionCell()!.getGeometry()!.x).toBe(40);
+    });
+
+    test.each([0, 1])(
+      'pressing Ctrl mid-drag enables cloning with maxLivePreview=%i',
+      (limit) => {
+        plugin.maxLivePreview = limit;
+        const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+        graph.setSelectionCell(a);
+
+        mouse('down', a, 10, false);
+        mouse('move', a, 50, false);
+        expect(plugin.livePreviewUsed).toBe(limit > 0);
+        expect(plugin.cloning).toBe(false);
+
+        ctrl('keydown');
+        // Mouse up reads ctrlKey again, so check the preview before releasing the mouse.
+        expect(plugin.cloning).toBe(true);
+        mouse('up', a, 50, true);
+
+        expect(graph.getDefaultParent().getChildCount()).toBe(2);
+        expect(graph.getSelectionCell()).not.toBe(a);
+      }
     );
-  };
 
-  test('Ctrl+click adds a vertex to the selection without cloning', () => {
-    const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
-    const b = graph.insertVertex({ position: [100, 0], size: [20, 20] });
-    graph.setSelectionCell(a);
+    test('releasing Ctrl mid-drag moves the original vertex', () => {
+      const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+      graph.setSelectionCell(a);
 
-    ctrlMouse('down', b, 110);
-    repeatCtrl();
-    ctrlMouse('up', b, 110);
+      mouse('down', a, 10, true);
+      mouse('move', a, 50, true);
+      expect(plugin.cloning).toBe(true);
 
-    expect(graph.getDefaultParent().getChildCount()).toBe(2);
-    expect(graph.getSelectionCells()).toEqual([a, b]);
-  });
+      ctrl('keyup');
+      expect(plugin.cloning).toBe(false);
+      mouse('up', a, 50, false);
 
-  test('Ctrl+drag still clones the selected vertex', () => {
-    const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
-    graph.setSelectionCell(a);
-
-    ctrlMouse('down', a, 10);
-    repeatCtrl();
-    ctrlMouse('move', a, 50);
-    ctrlMouse('up', a, 50);
-
-    expect(graph.getDefaultParent().getChildCount()).toBe(2);
-    expect(graph.getSelectionCell()).not.toBe(a);
-    expect(graph.getSelectionCell()!.getGeometry()!.x).toBe(40);
-  });
-});
+      expect(graph.getDefaultParent().getChildCount()).toBe(1);
+      expect(a.getGeometry()?.x).toBe(40);
+    });
+  }
+);
 
 describe('addStates', () => {
+  beforeEach(createGraph);
+
   test('add state for a single cell', () => {
     const cell = new Cell();
     const state = new CellState(graph.view, cell, {});
@@ -157,6 +217,8 @@ describe('addStates', () => {
 });
 
 describe('moveCells', () => {
+  beforeEach(createGraph);
+
   const transparentStyle = { fillColor: 'none', strokeColor: 'none' };
 
   const insertParentWithChildren = (style: object, childCount: number): Cell[] => {
@@ -204,6 +266,8 @@ describe('moveCells', () => {
 });
 
 describe('updateLivePreview', () => {
+  beforeEach(createGraph);
+
   const computePreviewPoints = (geometryPoints: (Point | null)[] | null): Point[] => {
     const source = graph.insertVertex({ position: [0, 0], size: [20, 20] });
     const target = graph.insertVertex({ position: [200, 0], size: [20, 20] });
