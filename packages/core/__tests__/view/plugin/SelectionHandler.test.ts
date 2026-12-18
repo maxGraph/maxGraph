@@ -30,19 +30,20 @@ const createGraph = () => {
   plugin = graph.getPlugin<SelectionHandler>('SelectionHandler')!;
 };
 
+const initialIsPointer = Client.IS_POINTER;
+
+// Run after setup.ts destroys the graph so it removes the same gesture listeners it added.
+afterEach(() => {
+  Client.IS_POINTER = initialIsPointer;
+});
+
 describe.each([true, false])(
   'Ctrl during a gesture, Client.IS_POINTER=%s',
   (isPointer) => {
-    const initialIsPointer = Client.IS_POINTER;
-
     beforeEach(() => {
       // The graph chooses its gesture listeners at creation time.
       Client.IS_POINTER = isPointer;
       createGraph();
-    });
-
-    afterEach(() => {
-      Client.IS_POINTER = initialIsPointer;
     });
 
     const mouse = (
