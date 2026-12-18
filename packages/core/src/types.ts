@@ -695,17 +695,21 @@ export interface CellStateStyle {
    */
   resizable?: boolean;
   /**
-   * This specifies if the height of a cell is resized if the parent is resized.
-   * - If `true`, then the height will be resized even if the cell geometry is relative.
-   * - If `false`, then the height will not be resized.
-   * @default false
+   * This specifies if the height of a cell is resized if the parent is resized with {@link AbstractGraph.recursiveResize} enabled.
+   * - If `true`, then the height is multiplied by the vertical scaling factor of the parent, ignoring {@link aspect} and whether the cell geometry is relative.
+   * - If `false`, then the height is kept.
+   * - If not set, then the height is scaled with the parent, as done by {@link Geometry.scale}: it respects {@link aspect} `fixed`, and it is kept if the cell geometry is relative.
+   *
+   * Note that the height of a cell that is not resizable, according to {@link AbstractGraph.isCellResizable}, is never resized, whatever this style says. This is the case of a vertex with a relative geometry, since {@link AbstractGraph.isCellLocked} returns `true` for it.
    */
   resizeHeight?: boolean;
   /**
-   * This specifies if the width of a cell is resized if the parent is resized.
-   * - If `true`, then the width will be resized even if the cell geometry is relative.
-   * - If `false`, then the width will not be resized.
-   * @default false
+   * This specifies if the width of a cell is resized if the parent is resized with {@link AbstractGraph.recursiveResize} enabled.
+   * - If `true`, then the width is multiplied by the horizontal scaling factor of the parent, ignoring {@link aspect} and whether the cell geometry is relative.
+   * - If `false`, then the width is kept.
+   * - If not set, then the width is scaled with the parent, as done by {@link Geometry.scale}: it respects {@link aspect} `fixed`, and it is kept if the cell geometry is relative.
+   *
+   * Note that the width of a cell that is not resizable, according to {@link AbstractGraph.isCellResizable}, is never resized, whatever this style says. This is the case of a vertex with a relative geometry, since {@link AbstractGraph.isCellLocked} returns `true` for it.
    */
   resizeWidth?: boolean;
   /**
