@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [compute_environment_variables, build_examples, generate_website]
     permissions:
-      contents: write # create the GH release
+      contents: read # the release is created with the token of the App, see below
     steps:
       - name: Set env
         run: |
@@ -81,9 +81,22 @@ jobs:
           cd ../website
           zip -r ../../maxgraph_${{ env.VERSION }}_website.zip .
 
+      # The release is created by the maxgraph-release GitHub App, so that its author is the App rather than
+      # github-actions[bot]. The App stays the author once the draft is published by someone else, as tested in the
+      # playground repository with
+      # https://github.com/maxGraph/gh-actions-playground/blob/e432ab2eb9f0953221e3b9a903933c4b7d7ca22e/.github/workflows/on-tag.yml
+      - name: Get an installation token of the App
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MAXGRAPH_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MAXGRAPH_RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Create release
         uses: ncipollo/release-action@v1
         with:
+          token: ${{ steps.app-token.outputs.token }}
           artifacts: |
             maxgraph_${{ env.VERSION }}_examples.zip
             maxgraph_${{ env.VERSION }}_website.zip
