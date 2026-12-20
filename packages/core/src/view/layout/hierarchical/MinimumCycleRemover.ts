@@ -64,7 +64,7 @@ class MinimumCycleRemover extends HierarchicalLayoutStage {
     // reverse it.
     let rootsArray: GraphHierarchyNode[] | null = null;
 
-    if (model.roots != null) {
+    if (model.roots) {
       const modelRoots = model.roots;
       rootsArray = [];
 

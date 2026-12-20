@@ -62,7 +62,7 @@ class WeightedCellSorter {
    * Compares two WeightedCellSorters.
    */
   static compare(a: WeightedCellSorter, b: WeightedCellSorter): number {
-    if (a != null && b != null) {
+    if (a && b) {
       if (b.weightedValue > a.weightedValue) {
         return -1;
       }

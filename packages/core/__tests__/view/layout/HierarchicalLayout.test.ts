@@ -360,3 +360,34 @@ describe('findRoots', () => {
     expect(roots.map((root) => root.value)).toEqual(['a', 'd']);
   });
 });
+
+describe('getEdgesBetween', () => {
+  const createEdgeFromAToB = () => {
+    const graph = createGraphWithoutContainer();
+    const layout = new HierarchicalLayout(graph);
+    const [a, b] = ['a', 'b'].map((value) =>
+      graph.insertVertex({ value, size: [80, 30] })
+    );
+    const edge = graph.insertEdge({ source: a, target: b });
+    return { layout, a, b, edge };
+  };
+
+  test.each([
+    { directed: true, found: false },
+    { directed: false, found: true },
+    // JavaScript callers may omit the parameter, which then behaves as false
+    { directed: undefined as unknown as boolean, found: true },
+  ])('edge in the reverse direction, directed: $directed', ({ directed, found }) => {
+    const { layout, a, b, edge } = createEdgeFromAToB();
+
+    const edges = layout.getEdgesBetween(b, a, directed);
+
+    expect(edges).toEqual(found ? [edge] : []);
+  });
+
+  test.each([true, false])('edge in the same direction, directed: %s', (directed) => {
+    const { layout, a, b, edge } = createEdgeFromAToB();
+
+    expect(layout.getEdgesBetween(a, b, directed)).toEqual([edge]);
+  });
+});

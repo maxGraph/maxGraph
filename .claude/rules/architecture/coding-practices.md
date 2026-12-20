@@ -100,6 +100,14 @@ check.
 const points = geo?.points ?? undefined;   // Good, no isNullish needed
 ```
 
+For `x ?? false`, `!!x` gives the same result when `x` is a boolean, nullable or not; keep `?? false` when `x` can
+hold another value, since `??` returns that value where `!!` turns it into a boolean.
+
+```typescript
+return !!style.orthogonal;                 // Good, orthogonal is a boolean
+return style.orthogonal ?? false;          // Not wrong, just longer
+```
+
 ## Logging
 
 Use `log()` from `internal/utils.js`. NEVER access `GlobalConfig.logger` directly.
