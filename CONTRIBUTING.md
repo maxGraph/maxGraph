@@ -21,7 +21,7 @@ Before you invest time in working on code changes, please follow these critical 
 
 1. **Find or create an issue** - Check if an issue already exists for what you want to work on. If not, create one first.
 
-2. **Check that the issue is ready** - An issue with the `triage` label, which every new issue gets from its template, is **not ready to be implemented**: the maintainers have not confirmed yet that it is valid, nor how to address it. Nobody is assigned to it, and Pull Requests for it are not accepted. It is ready once a maintainer has accepted it, by removing the label and setting an Issue Type. In the meantime, you can:
+2. **Check that the issue is ready** - An issue is ready to be implemented when it has an **Issue Type**, shown in its sidebar, and no `triage` label. A maintainer sets this when accepting the issue. Otherwise, it is **not ready to be implemented**: the maintainers have not confirmed yet that it is valid, nor how to address it. Nobody is assigned to it, and Pull Requests for it are not accepted. In the meantime, you can:
    - Comment on the issue to add missing information, such as a reproduction
    - Start a discussion in the [Development category](https://github.com/maxGraph/maxGraph/discussions/categories/development) to propose a solution
 
@@ -107,7 +107,7 @@ Do your best to provide a code snippet or a minimal reproduction repository that
 Before making code or documentation changes, ensure you have:
 
 1. **Created or identified an issue** to work on
-2. **Checked that the issue is ready**: it no longer has the `triage` label
+2. **Checked that the issue is ready**: it has an Issue Type and no `triage` label
 3. **Commented on the issue** expressing your intent to work on it
 4. **Been assigned** to the issue by a maintainer
 5. **Understood** the requirements and received any necessary guidance
@@ -246,7 +246,7 @@ However, the **PR title** must follow the [Conventional Commits](https://www.con
 
 Ensure you have:
 
-1. ✅ Discussed the issue with maintainers and been assigned, once it has passed triage
+1. ✅ Discussed an issue that has passed triage with the maintainers, and been assigned to it
 2. ✅ Made focused changes addressing only one issue
 3. ✅ Added tests demonstrating your fix/feature works
 4. ✅ Updated relevant documentation
