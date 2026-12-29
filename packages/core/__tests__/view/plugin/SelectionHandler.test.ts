@@ -32,7 +32,8 @@ const createGraph = () => {
 
 const initialIsPointer = Client.IS_POINTER;
 
-// Run after setup.ts destroys the graph so it removes the same gesture listeners it added.
+// Client.IS_POINTER decides whether the graph adds and removes pointer or mouse listeners.
+// Restore it only after setup.ts has destroyed the graph, otherwise teardown removes the wrong listeners.
 afterEach(() => {
   Client.IS_POINTER = initialIsPointer;
 });
@@ -41,7 +42,7 @@ describe.each([true, false])(
   'Ctrl during a gesture, Client.IS_POINTER=%s',
   (isPointer) => {
     beforeEach(() => {
-      // The graph chooses its gesture listeners at creation time.
+      // The graph registers pointer or mouse listeners at creation, depending on Client.IS_POINTER.
       Client.IS_POINTER = isPointer;
       createGraph();
     });
