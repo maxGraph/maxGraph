@@ -25,7 +25,7 @@ import { createBaseGraph } from '../../utils';
 let graph: AbstractGraph;
 let plugin: SelectionHandler;
 
-const createGraph = () => {
+const setupGraphAndPlugin = () => {
   graph = createBaseGraph({ plugins: [SelectionHandler] });
   plugin = graph.getPlugin<SelectionHandler>('SelectionHandler')!;
 };
@@ -44,7 +44,7 @@ describe.each([true, false])(
     beforeEach(() => {
       // The graph registers pointer or mouse listeners at creation, depending on Client.IS_POINTER.
       Client.IS_POINTER = isPointer;
-      createGraph();
+      setupGraphAndPlugin();
     });
 
     const mouse = (
@@ -160,7 +160,7 @@ describe.each([true, false])(
 );
 
 describe('addStates', () => {
-  beforeEach(createGraph);
+  beforeEach(setupGraphAndPlugin);
 
   test('add state for a single cell', () => {
     const cell = new Cell();
@@ -244,7 +244,7 @@ describe('addStates', () => {
 });
 
 describe('moveCells', () => {
-  beforeEach(createGraph);
+  beforeEach(setupGraphAndPlugin);
 
   const transparentStyle = { fillColor: 'none', strokeColor: 'none' };
 
@@ -293,7 +293,7 @@ describe('moveCells', () => {
 });
 
 describe('updateLivePreview', () => {
-  beforeEach(createGraph);
+  beforeEach(setupGraphAndPlugin);
 
   const computePreviewPoints = (geometryPoints: (Point | null)[] | null): Point[] => {
     const source = graph.insertVertex({ position: [0, 0], size: [20, 20] });
