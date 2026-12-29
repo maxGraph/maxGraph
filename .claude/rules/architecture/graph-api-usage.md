@@ -9,7 +9,8 @@ paths:
 ---
 # Graph API Usage
 
-Applies everywhere the maxGraph API is called: core sources, tests, Storybook stories and example packages.
+Applies everywhere the maxGraph API is called: core sources, tests, Storybook stories, example packages, and the code
+snippets of the documentation website and of the root README.
 
 ## Inserting Cells
 
