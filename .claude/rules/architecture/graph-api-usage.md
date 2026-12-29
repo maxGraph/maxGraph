@@ -5,6 +5,7 @@ paths:
   - "packages/html/stories/**"
   - "packages/*-example*/**"
   - "packages/website/docs/**"
+  - "README.md"
 ---
 # Graph API Usage
 
