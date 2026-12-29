@@ -1,3 +1,7 @@
+---
+paths:
+  - "packages/website/**"
+---
 # Website Documentation
 
 Applies to every change under `packages/website/docs/`. See

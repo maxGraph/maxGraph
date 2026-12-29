@@ -1,3 +1,10 @@
+---
+paths:
+  - "packages/*-example*/**"
+  - "scripts/webpack/**"
+  - "scripts/vite/**"
+  - "scripts/build-all-examples.bash"
+---
 # Bundle Size Budgets
 
 Applies to the size guards of the example packages, whichever bundler they use. Each example declares its own limits,
