@@ -84,7 +84,7 @@ When the issue is valid:
 3. Optionally, add `good first issue` if the issue suits a newcomer, or `help wanted` if contributions are welcome.
 
 :::info[Rule]
-An issue that has passed triage is characterized by its **Issue Type**, not by a label. Set it when the issue is accepted, not before.
+An issue that has passed triage has an **Issue Type** and no `triage` label. Its kind is given by the Issue Type, not by a label. Set the Issue Type when the issue is accepted, not before.
 :::
 
 The Issue Types available in the maxGraph organization are:
