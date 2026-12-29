@@ -104,15 +104,40 @@ describe.each([true, false])(
         mouse('down', a, 10, false);
         mouse('move', a, 50, false);
         expect(plugin.livePreviewUsed).toBe(limit > 0);
+        expect(plugin.livePreviewActive).toBe(limit > 0);
         expect(plugin.cloning).toBe(false);
 
         ctrl('keydown');
         // Mouse up reads ctrlKey again, so check the preview before releasing the mouse.
         expect(plugin.cloning).toBe(true);
+        // A clone leaves the original in place, so the live preview of the original is reset.
+        expect(plugin.livePreviewActive).toBe(false);
         mouse('up', a, 50, true);
 
         expect(graph.getDefaultParent().getChildCount()).toBe(2);
         expect(graph.getSelectionCell()).not.toBe(a);
+      }
+    );
+
+    test.each([0, 1])(
+      'releasing Ctrl pressed mid-drag disables cloning with maxLivePreview=%i',
+      (limit) => {
+        plugin.maxLivePreview = limit;
+        const a = graph.insertVertex({ position: [0, 0], size: [20, 20] });
+        graph.setSelectionCell(a);
+
+        mouse('down', a, 10, false);
+        mouse('move', a, 50, false);
+        ctrl('keydown');
+        expect(plugin.cloning).toBe(true);
+
+        ctrl('keyup');
+        expect(plugin.cloning).toBe(false);
+        expect(plugin.livePreviewActive).toBe(limit > 0);
+        mouse('up', a, 50, false);
+
+        expect(graph.getDefaultParent().getChildCount()).toBe(1);
+        expect(a.getGeometry()?.x).toBe(40);
       }
     );
 
