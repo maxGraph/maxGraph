@@ -4,7 +4,8 @@ paths:
 ---
 # Website Documentation
 
-Applies to every change under `packages/website/docs/`. See
+Applies to every change under `packages/website/`, the pages of `docs/` and the `docusaurus.config.ts` holding the
+redirects in particular. See
 [`guides-structure.md`](./guides-structure.md) for the structure of the pages of the `guides/` section.
 
 ## The build is the verification, run it
