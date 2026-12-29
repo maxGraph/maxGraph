@@ -21,15 +21,21 @@ Before you invest time in working on code changes, please follow these critical 
 
 1. **Find or create an issue** - Check if an issue already exists for what you want to work on. If not, create one first.
 
-2. **Comment on the issue** - Leave a comment stating that you would like to work on it. This is **mandatory** and helps us:
+2. **Check that the issue is ready** - An issue with the `triage` label, which every new issue gets from its template, is **not ready to be implemented**: the maintainers have not confirmed yet that it is valid, nor how to address it. Nobody is assigned to it, and Pull Requests for it are not accepted. It is ready once a maintainer has accepted it, by removing the label and setting an Issue Type. In the meantime, you can:
+   - Comment on the issue to add missing information, such as a reproduction
+   - Start a discussion in the [Development category](https://github.com/maxGraph/maxGraph/discussions/categories/development) to propose a solution
+
+   See [Issue Triage](https://maxgraph.github.io/maxGraph/docs/development/issue-triage) for how the maintainers review new issues.
+
+3. **Comment on the issue** - Once the issue is ready, leave a comment stating that you would like to work on it. This is **mandatory** and helps us:
    - Confirm that you understand the requirements the same way we do
    - Verify that your proposed implementation approach aligns with project expectations
    - Avoid duplicate work (multiple people working on the same issue)
    - Provide guidance and feedback before you invest significant time
 
-3. **Wait for assignment** - A maintainer will review your comment and assign you to the issue if appropriate. **Do not start coding until you are assigned.**
+4. **Wait for assignment** - A maintainer will review your comment and assign you to the issue if appropriate. **Do not start coding until you are assigned.**
 
-4. **Understand the scope** - Make sure you fully understand the issue requirements and any technical constraints before beginning work.
+5. **Understand the scope** - Make sure you fully understand the issue requirements and any technical constraints before beginning work.
 
 **Why is this important?**
 - It maximizes the chances of your contribution being accepted
@@ -101,9 +107,10 @@ Do your best to provide a code snippet or a minimal reproduction repository that
 Before making code or documentation changes, ensure you have:
 
 1. **Created or identified an issue** to work on
-2. **Commented on the issue** expressing your intent to work on it
-3. **Been assigned** to the issue by a maintainer
-4. **Understood** the requirements and received any necessary guidance
+2. **Checked that the issue is ready**: it no longer has the `triage` label
+3. **Commented on the issue** expressing your intent to work on it
+4. **Been assigned** to the issue by a maintainer
+5. **Understood** the requirements and received any necessary guidance
 
 ### Development Setup
 
@@ -239,7 +246,7 @@ However, the **PR title** must follow the [Conventional Commits](https://www.con
 
 Ensure you have:
 
-1. ✅ Discussed the issue with maintainers and been assigned
+1. ✅ Discussed the issue with maintainers and been assigned, once it has passed triage
 2. ✅ Made focused changes addressing only one issue
 3. ✅ Added tests demonstrating your fix/feature works
 4. ✅ Updated relevant documentation
