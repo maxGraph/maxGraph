@@ -94,11 +94,12 @@ Only the values that need an explanation are commented here. A version that is n
   workflow.
   - The development dependencies upgrade
     ([maxgraph-integration-examples#342](https://github.com/maxGraph/maxgraph-integration-examples/pull/342)): Vite 8.3.4
-    to 8.4.4, rsbuild 2.2.12 to 2.3.10 and rollup 4.64.5 to 4.71.0. `rsbuild-ts` shrinks by about 2 kB.
+    to 8.4.4, rsbuild 2.2.12 to 2.3.10 and rollup 4.64.5 to 4.71.0. `rsbuild-ts` shrinks by about 2 kB, `lit-ts` by
+    about 0.3 kB, `parcel-ts` and `vitejs-ts` by about 0.1 kB.
   - The projects now target ES2020
     ([maxgraph-integration-examples#343](https://github.com/maxGraph/maxgraph-integration-examples/pull/343)), which adds
     about 0.3 kB to the shared code of the examples. `rsbuild-ts` does not show it, since its `index.*.js` file is
-    excluded from the measure.
+    excluded from the measure. This offsets the decrease of `lit-ts`, `parcel-ts` and `vitejs-ts`.
   - The `webpack-ts` project, built with webpack 5, is new
     ([maxgraph-integration-examples#349](https://github.com/maxGraph/maxgraph-integration-examples/pull/349)).
 
