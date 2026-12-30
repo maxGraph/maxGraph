@@ -9,16 +9,19 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
 2. **Check that every pull request of the release has at least one label**, the preparation one included. The
    `Create GitHub release` workflow sorts the pull requests by label to generate the list of changes
    (`.github/release.yml`), and one without any label ends up in "Other Changes". List them with their labels, where
-   `<previous>` is the release before `<target>`:
+   `<previous>` is the release before `<target>`, and `<end>` is `origin/main`, or `v<target>` when a previous run
+   already created the tag, since `main` may then hold pull requests that are not in the release:
 
    ```bash
-   git log --format=%s v<previous>..origin/main | sed -nE 's/.*\(#([0-9]+)\)$/\1/p' \
-     | xargs -P 8 -I{} gh pr view {} -R maxGraph/maxGraph --json number,title,labels \
-       -q '"#\(.number)\t[\([.labels[].name] | join(", "))]\t\(.title)"'
+   git log --format=%H v<previous>..<end> | xargs -P 8 -I{} gh api repos/maxGraph/maxGraph/commits/{}/pulls \
+     -q 'if length == 0 then "no pull request\t{}" else .[] | "#\(.number)\t[\([.labels[].name] | join(", "))]\t\(.title)" end'
    ```
 
-   The command must print one line per number found in the commits: read again the ones missing after an error. When
-   every pull request has a label, say so and go on without asking anything. Otherwise:
+   It asks GitHub for the pull request of each commit, rather than reading the `(#NNNN)` suffix of the subject, which
+   can be edited when merging. Every commit must give a line: read again the ones missing after an error. Only the
+   commits made by the `Release` workflow, `chore(release): <version>` and the start of the development version, have
+   no pull request: report any other one. When every pull request has a label, say so and go on without asking
+   anything. Otherwise:
    - Ask the label of each pull request without any, one single-select question per pull request, with the
      [menu rules](SKILL.md#core-rules). Put the proposal first, marked `(Recommended)`, then the other plausible labels
      and `Leave it without label`. Derive the proposal from the type of the title, and check it against the changed
@@ -28,6 +31,9 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
      `perf`, propose the category matching what the change brings to the users.
    - Apply only the labels chosen, after running `gh-sync-with-git` from the repository when it is available:
      `gh pr edit <N> -R maxGraph/maxGraph --add-label <label>`.
+   - When the tag already exists, look for the draft release, `gh release view v<target> -R maxGraph/maxGraph`: if it was
+     created before the labels were added, its list of changes does not reflect them. Tell the user which pull requests
+     to move to another category of that list, since [Finalization](finalization.md#12-update-the-draft) keeps it as is.
    - Run the check again and report the result. Do not go on to the next step while a pull request has no label, unless
      the user chose to leave it so.
 3. **Ask** with a menu whether to launch the workflow, saying that the tag publishes the package to npm and cannot be
