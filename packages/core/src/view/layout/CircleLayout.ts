@@ -19,6 +19,7 @@ limitations under the License.
 import GraphLayout from './GraphLayout.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * Extends {@link GraphLayout} to implement a circular layout for a given radius.
@@ -107,13 +108,13 @@ class CircleLayout extends GraphLayout {
           vertices.push(cell);
           const bounds = this.getVertexBounds(cell);
 
-          if (top == null) {
+          if (isNullish(top)) {
             top = bounds.y;
           } else {
             top = Math.min(top, bounds.y);
           }
 
-          if (left == null) {
+          if (isNullish(left)) {
             left = bounds.x;
           } else {
             left = Math.min(left, bounds.x);

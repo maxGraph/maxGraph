@@ -406,8 +406,8 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         for (const connectedCell of nextLayerConnectedCells) {
           const connectedCellWrapper = map.get(connectedCell);
 
-          if (connectedCellWrapper != null) {
-            if (connectedCellWrapper.visited == false) {
+          if (connectedCellWrapper) {
+            if (connectedCellWrapper.visited === false) {
               connectedCellWrapper.visited = true;
               nodeList.push(connectedCellWrapper);
             }
@@ -418,8 +418,8 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         for (const connectedCell of previousLayerConnectedCells) {
           const connectedCellWrapper = map.get(connectedCell);
 
-          if (connectedCellWrapper != null) {
-            if (connectedCellWrapper.visited == false) {
+          if (connectedCellWrapper) {
+            if (connectedCellWrapper.visited === false) {
               connectedCellWrapper.visited = true;
               nodeList.push(connectedCellWrapper);
             }
@@ -511,7 +511,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         nextLayerConnectedCells = cell.getNextLayerConnectedCells(rankValue).slice();
       }
 
-      if (nextLayerConnectedCells != null) {
+      if (nextLayerConnectedCells) {
         const numConnectionsNextLevel = nextLayerConnectedCells.length;
 
         if (numConnectionsNextLevel > 0) {
@@ -530,7 +530,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
       for (let j = <number>weightedCellSorter.rankIndex - 1; j >= 0;) {
         const weightedValue = cellMap[<string>rank[j].id];
 
-        if (weightedValue != null) {
+        if (weightedValue) {
           const leftCell = <GraphHierarchyNode>(<unknown>weightedValue.cell);
 
           if (weightedValue.visited) {
@@ -557,7 +557,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
       for (let j = <number>weightedCellSorter.rankIndex + 1; j < weightedValues.length;) {
         const weightedValue = cellMap[<string>rank[j].id];
 
-        if (weightedValue != null) {
+        if (weightedValue) {
           const rightCell = <GraphHierarchyNode>(<unknown>weightedValue.cell);
 
           if (weightedValue.visited) {
@@ -697,7 +697,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
       if (node.isVertex()) {
         const bounds = this.layout.getVertexBounds((<GraphHierarchyNode>node).cell);
 
-        if (bounds != null) {
+        if (bounds) {
           if (this.orientation === 'north' || this.orientation === 'south') {
             node.width = bounds.width;
             node.height = bounds.height;
@@ -715,7 +715,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         // time the parallel edge spacing
         let numEdges = 1;
 
-        if (node.edges != null) {
+        if (node.edges) {
           numEdges = node.edges.length;
         } else {
           log().warn('edge.edges is null');
@@ -769,7 +769,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         if (node.isVertex()) {
           const bounds = this.layout.getVertexBounds((<GraphHierarchyNode>node).cell);
 
-          if (bounds != null) {
+          if (bounds) {
             if (this.orientation === 'north' || this.orientation === 'south') {
               node.width = bounds.width;
               node.height = bounds.height;
@@ -787,7 +787,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
           // time the parallel edge spacing
           let numEdges = 1;
 
-          if (node.edges != null) {
+          if (node.edges) {
             numEdges = node.edges.length;
           } else {
             log().warn('edge.edges is null');
@@ -1067,7 +1067,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
             if (
               currentRank > -1 &&
               currentRank < ranks.length &&
-              currentCells != null &&
+              currentCells &&
               currentCells.length > 0
             ) {
               const sortedCells = currentCells.map(
@@ -1135,7 +1135,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
                 const jettyPositions = <{ [key: string]: number[] }>this.jettyPositions;
                 let pos = jettyPositions[connectedEdges[j].ids[0]];
 
-                if (pos == null) {
+                if (!pos) {
                   pos = [];
                   jettyPositions[connectedEdges[j].ids[0]] = pos;
                 }
@@ -1214,7 +1214,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         }
 
         // First jetty of edge
-        if (jettys != null) {
+        if (jettys) {
           const arrayOffset = reversed ? 2 : 0;
           const rankBottomY = <number[]>this.rankBottomY;
           const rankTopY = <number[]>this.rankTopY;
@@ -1240,7 +1240,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
           if (this.layout.isPort(modelSource) && modelSource.getParent() === realSource) {
             const state = graph.view.getState(modelSource);
 
-            if (state != null) {
+            if (state) {
               x = state.x;
             } else {
               x =
@@ -1315,7 +1315,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
         }
 
         // Second jetty of edge
-        if (jettys != null) {
+        if (jettys) {
           const arrayOffset = reversed ? 2 : 0;
           const rankTopY = <number[]>this.rankTopY;
           const rankBottomY = <number[]>this.rankBottomY;
@@ -1340,7 +1340,7 @@ class CoordinateAssignment extends HierarchicalLayoutStage {
 
           if (this.layout.isPort(modelTarget) && modelTarget.getParent() === realTarget) {
             const state = graph.view.getState(modelTarget);
-            if (state != null) {
+            if (state) {
               x = state.x;
             } else {
               x =

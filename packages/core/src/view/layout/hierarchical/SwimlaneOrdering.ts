@@ -61,7 +61,7 @@ class SwimlaneOrdering extends HierarchicalLayoutStage {
     // reverse it.
     let rootsArray = null;
 
-    if (model.roots != null) {
+    if (model.roots) {
       const modelRoots = model.roots;
       rootsArray = [];
 
@@ -83,15 +83,15 @@ class SwimlaneOrdering extends HierarchicalLayoutStage {
         // relationship to that edge in the parent and the cell
         // Ancestor hashes only line up within a swimlane
         const isAncestor =
-          parent != null &&
+          parent &&
           parent.swimlaneIndex === node.swimlaneIndex &&
           node.isAncestor(parent);
 
         // If the source->target swimlane indices go from higher to
         // lower, the edge is reverse
         const reversedOverSwimlane =
-          parent != null &&
-          connectingEdge != null &&
+          parent &&
+          connectingEdge &&
           <number>parent.swimlaneIndex < <number>node.swimlaneIndex &&
           connectingEdge.source === node;
 

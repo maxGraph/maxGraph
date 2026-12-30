@@ -37,4 +37,48 @@ describe('execute', () => {
       ad: [[110, 45], [118, 45], [118, 70]],
     });
   });
+
+  test.each([
+    // c and d are on the same rank: aligned, d starts where the wide vertex a ends, like c
+    [true, [220, 100]],
+    [false, [140, 100]],
+  ])('alignRanks: %s', (alignRanks, expectedPositionOfD) => {
+    const graph = createGraphWithoutContainer();
+    const vertices = insertCells(graph, 'rabcd', ['ra', 'rb', 'ac', 'bd']);
+    vertices.get('a')!.geometry!.width = 120;
+    vertices.get('a')!.geometry!.height = 60;
+    const layout = new CompactTreeLayout(graph);
+    layout.alignRanks = alignRanks;
+
+    graph.batchUpdate(() => {
+      layout.execute(graph.getDefaultParent());
+    });
+
+    expect(getPositions(graph).d).toEqual(expectedPositionOfD);
+  });
+
+  test.each<[boolean, [number, number], number[]]>([
+    [true, [100, 50], [100, 50, 130, 100]],
+    // a coordinate of 0 is a location to maintain, not a missing one
+    [true, [0, 50], [0, 50, 130, 100]],
+    [true, [100, 0], [100, 0, 130, 100]],
+    [false, [100, 50], [90, 40, 130, 100]],
+  ])(
+    'maintainParentLocation: %s, parent at %j',
+    (maintainParentLocation, position, expectedParentGeometry) => {
+      const graph = createGraphWithoutContainer();
+      const parent = graph.insertVertex({ value: 'p', position, size: [300, 300] });
+      insertCells(graph, 'rab', ['ra', 'rb'], parent);
+      const layout = new CompactTreeLayout(graph);
+      layout.maintainParentLocation = maintainParentLocation;
+
+      graph.batchUpdate(() => {
+        layout.execute(parent);
+      });
+
+      // The parent is resized to its children in both cases, and keeps its position only when asked
+      const { x, y, width, height } = parent.geometry!;
+      expect([x, y, width, height]).toEqual(expectedParentGeometry);
+    }
+  );
 });

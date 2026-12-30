@@ -105,6 +105,26 @@ export default tsEslint.config(
     },
   },
 
+  // Strict equality and logical assignment operators, enabled folder by folder as the null checks inherited from mxGraph
+  // are replaced
+  {
+    files: ['packages/core/src/view/layout/**/*.ts'],
+    ignores: [
+      // changed by an open pull request, migrated later
+      'packages/core/src/view/layout/LayoutManager.ts',
+      'packages/core/src/view/layout/ParallelEdgeLayout.ts',
+      'packages/core/src/view/layout/SwimlaneManager.ts',
+    ],
+    rules: {
+      eqeqeq: ['error', 'always'],
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
+    },
+  },
+
   // JS files running in the browser: stories and sources of the examples
   {
     files: ['packages/html/**/*.js', 'packages/*/src/**/*.js'],

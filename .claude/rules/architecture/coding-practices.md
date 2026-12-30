@@ -89,15 +89,23 @@ Why the helper rather than the built-in operators, once a nullish check is neede
   comparisons narrow too, but only when written exactly right.
 - One spelling removes the "is this `!=` deliberate or a typo?" question.
 
-No linter enforces this yet. `eqeqeq` would catch `== null` and `!= null` without type information;
-`@typescript-eslint/strict-boolean-expressions` would catch the truthiness checks on falsy-capable types, but needs
-type-aware linting.
+ESLint enforces only a part of this: `eqeqeq` rejects `== null` and `!= null`, in the folders where `eslint.config.mjs`
+enables it. No linter catches the truthiness checks on falsy-capable types:
+`@typescript-eslint/strict-boolean-expressions` would, but needs type-aware linting.
 
 Exception: keep `?.` and `??` where they apply. They already have nullish semantics and are clearer than an explicit
 check.
 
 ```typescript
 const points = geo?.points ?? undefined;   // Good, no isNullish needed
+```
+
+For `x ?? false`, `!!x` gives the same result when `x` is a boolean, nullable or not; keep `?? false` when `x` can
+hold another value, since `??` returns that value where `!!` turns it into a boolean.
+
+```typescript
+return !!style.orthogonal;                 // Good, orthogonal is a boolean
+return style.orthogonal ?? false;          // Not wrong, just longer
 ```
 
 ## Logging

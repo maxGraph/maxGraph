@@ -41,7 +41,7 @@ import type Cell from '../cell/Cell.js';
 class PartitionLayout extends GraphLayout {
   constructor(graph: AbstractGraph, horizontal = true, spacing = 0, border = 0) {
     super(graph);
-    this.horizontal = horizontal != null ? horizontal : true;
+    this.horizontal = horizontal ?? true;
     this.spacing = spacing || 0;
     this.border = border || 0;
   }
@@ -81,7 +81,7 @@ class PartitionLayout extends GraphLayout {
     const model = this.graph.getDataModel();
     const parent = cell.getParent();
 
-    if (cell != null && parent != null) {
+    if (cell && parent) {
       let i: number;
       let last = 0;
       // Keep it outside the loop to have a single call to getChildCount for performance reasons.
@@ -95,7 +95,7 @@ class PartitionLayout extends GraphLayout {
         const child = parent.getChildAt(i);
         const bounds = this.getVertexBounds(child);
 
-        if (bounds != null) {
+        if (bounds) {
           const tmp = bounds.x + bounds.width / 2;
 
           if (last < x && tmp > x) {
@@ -127,16 +127,15 @@ class PartitionLayout extends GraphLayout {
     // geometry or the current root of the view in which case the size
     // of the graph's container will be used.
     if (
-      this.graph.container != null &&
-      ((pgeo == null && model.isLayer(parent)) ||
-        parent === this.graph.getView().currentRoot)
+      this.graph.container &&
+      ((!pgeo && model.isLayer(parent)) || parent === this.graph.getView().currentRoot)
     ) {
       const width = this.graph.container.offsetWidth - 1;
       const height = this.graph.container.offsetHeight - 1;
       pgeo = new Rectangle(0, 0, width, height);
     }
 
-    if (pgeo != null) {
+    if (pgeo) {
       const children = [];
       // Keep it outside the loop to have a single call to getChildCount for performance reasons.
       // Subclassers may override getChildCount to return a different value than the actual number of children, and this retrieval could be expensive.
@@ -181,7 +180,7 @@ class PartitionLayout extends GraphLayout {
               const child = children[i];
               let geo = child.getGeometry();
 
-              if (geo != null) {
+              if (geo) {
                 geo = geo.clone();
                 geo.x = x0;
                 geo.y = y0;

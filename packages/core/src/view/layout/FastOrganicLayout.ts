@@ -19,6 +19,7 @@ import ObjectIdentity from '../../util/ObjectIdentity.js';
 import GraphLayout from './GraphLayout.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 import type Cell from '../cell/Cell.js';
+import { isNullish } from '../../internal/utils.js';
 
 /**
  * Extends {@link GraphLayout} to implement a fast organic layout algorithm.
@@ -250,7 +251,7 @@ class FastOrganicLayout extends GraphLayout {
 
           // Check the connected cell in part of the vertex list to be
           // acted on by this layout
-          if (index != null) {
+          if (!isNullish(index)) {
             this.neighbours[i][j] = index;
           }
 
@@ -295,7 +296,7 @@ class FastOrganicLayout extends GraphLayout {
         if (this.isVertexMovable(vertex)) {
           const bounds = this.getVertexBounds(vertex);
 
-          if (bounds != null) {
+          if (bounds) {
             this.cellLocation[i][0] -= bounds.width / 2.0;
             this.cellLocation[i][1] -= bounds.height / 2.0;
 
@@ -304,13 +305,13 @@ class FastOrganicLayout extends GraphLayout {
 
             this.setVertexLocation(vertex, x, y);
 
-            if (minx == null) {
+            if (isNullish(minx)) {
               minx = x;
             } else {
               minx = Math.min(minx, x);
             }
 
-            if (miny == null) {
+            if (isNullish(miny)) {
               miny = y;
             } else {
               miny = Math.min(miny, y);
@@ -325,7 +326,7 @@ class FastOrganicLayout extends GraphLayout {
       let dx = -(minx || 0) + 1;
       let dy = -(miny || 0) + 1;
 
-      if (initialBounds != null) {
+      if (initialBounds) {
         dx += initialBounds.x;
         dy += initialBounds.y;
       }
