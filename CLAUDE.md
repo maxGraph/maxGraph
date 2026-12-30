@@ -53,11 +53,11 @@ Key patterns:
 ## Key Conventions
 
 - See `.claude/rules/architecture/coding-practices.md` for core package rules (imports, nullish checks, logging, i18n)
-- See `.claude/rules/architecture/graph-api-usage.md` for calling the maxGraph API (applies to sources, tests, stories and examples)
+- See `.claude/rules/architecture/graph-api-usage.md` for calling the maxGraph API (applies to sources, tests, stories, examples and documentation snippets)
 - See `.claude/rules/testing/conventions.md` for test patterns
 - See `.claude/rules/tooling/bundle-size-budgets.md` for the size budgets of the example packages (webpack and Vite)
 - See `.claude/rules/tooling/upstream-clones.md` before reading a local draw.io or mxGraph clone (fetch, read at `origin/HEAD`, refresh an old analysis)
-- See `.claude/rules/documentation/website.md` for any change under packages/website/docs (build check, redirects, page naming, Storybook links)
+- See `.claude/rules/documentation/website.md` for any change under packages/website (build check, redirects, page naming, Storybook links)
 - See `.claude/rules/documentation/guides-structure.md` for the structure of the website guides (prerequisites, titles)
 - See `.claude/rules/git/commit-conventions.md` for commit message style
 - See `.claude/rules/git/pull-requests.md` for updating a pull request description (keep the blocks added by bots, comment instead on a PR opened by a bot)

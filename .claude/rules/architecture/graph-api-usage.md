@@ -1,6 +1,17 @@
+---
+paths:
+  - "packages/core/src/**"
+  - "packages/core/__tests__/**"
+  - "packages/html/stories/**"
+  - "packages/*-example*/**"
+  - "packages/website/docs/**"
+  - "packages/website/blog/**"
+  - "README.md"
+---
 # Graph API Usage
 
-Applies everywhere the maxGraph API is called: core sources, tests, Storybook stories and example packages.
+Applies everywhere the maxGraph API is called: core sources, tests, Storybook stories, example packages, and the code
+snippets of the documentation website, its blog and the root README.
 
 ## Inserting Cells
 
