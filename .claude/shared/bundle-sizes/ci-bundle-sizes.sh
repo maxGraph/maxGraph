@@ -18,7 +18,7 @@
 set -euo pipefail
 export LC_ALL=C
 
-# Reads the bundle sizes of the examples from the CI logs, used by the prepare-release and pr-bundle-size skills.
+# Reads the bundle sizes of the examples from the CI logs, used by the release and pr-bundle-size skills.
 # Run with "--help" for the list of commands. Requires gh, git and jq.
 
 REPO="maxGraph/maxGraph"

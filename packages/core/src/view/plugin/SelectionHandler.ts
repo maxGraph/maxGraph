@@ -142,6 +142,7 @@ class SelectionHandler implements GraphPlugin, MouseListenerSet {
         this.graph.container != null &&
         this.graph.container.style.visibility !== 'hidden' &&
         this.first != null &&
+        (this.shape || this.livePreviewUsed) &&
         !this.suspended
       ) {
         const clone =

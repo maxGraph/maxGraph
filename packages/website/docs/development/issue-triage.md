@@ -12,6 +12,10 @@ An issue created from a template is a first report, not a ready-to-implement tas
 
 Starting to work on such an issue wastes time on guesses, and leaves the backlog full of items that nobody can pick up. Triage makes sure that every open issue that has passed it is understood, valid and actionable.
 
+:::warning[Rule]
+An issue with the `triage` label, or without an Issue Type, is **not ready to be implemented**. Do not assign it to anyone, and do not start working on it, until it is [accepted](#accept-the-issue). To propose a solution in the meantime, start a discussion in the [Development category](https://github.com/maxGraph/maxGraph/discussions/categories/development).
+:::
+
 The triage is currently done manually. In the future, all these tasks could be assisted by, or delegated to, an automated solution such as a GitHub App or an agent.
 
 ## What the templates set
@@ -80,7 +84,7 @@ When the issue is valid:
 3. Optionally, add `good first issue` if the issue suits a newcomer, or `help wanted` if contributions are welcome.
 
 :::info[Rule]
-An issue that has passed triage is characterized by its **Issue Type**, not by a label. Set it when the issue is accepted, not before.
+An issue that has passed triage has an **Issue Type** and no `triage` label. Its kind is given by the Issue Type, not by a label. Set the Issue Type when the issue is accepted, not before.
 :::
 
 The Issue Types available in the maxGraph organization are:

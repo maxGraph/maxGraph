@@ -1,6 +1,6 @@
 ---
 name: core-test-history
-description: "Run the tests of packages/core with coverage and append the number of test suites, of tests and the coverage counts to the history in docs/release-history/core-tests.csv. Use when preparing a release (the prepare-release skill calls it), or when the user asks to record the tests and coverage of the core package."
+description: "Run the tests of packages/core with coverage and append the number of test suites, of tests and the coverage counts to the history in docs/release-history/core-tests.csv. Use when preparing a release (the release skill calls it), or when the user asks to record the tests and coverage of the core package."
 disable-model-invocation: true
 argument-hint: "<v<version>> <YYYY-MM-DD>"
 ---
@@ -38,8 +38,11 @@ summary, appends the row and prints it. It writes nothing, and exits with an err
 
 - the tests fail, or a summary line is missing: report the error and the log path it prints, do not record a
   partial row;
-- a row with the same description exists: the version is already recorded, report it;
-- the date is older than the last row: the history is sorted oldest first, check the date with the user.
+- a row with the same description exists: the version is already recorded, report it. When its release is prepared
+  again, because pull requests were merged after its preparation, add `--replace`: the row is measured again and
+  replaces the existing one, which must be the last row of the file;
+- the date is older than the last row: the history is sorted oldest first, check the date with the user;
+- the file changed while the tests ran: the edit is kept, run the command again with the `--log` it prints.
 
 Add `--log <file>` to read the output of a run already made, instead of running the tests again, and `--dry-run` to
 print the row without writing it. Nothing ties a log to the code it measured: use `--log` only with a run made on the
@@ -54,5 +57,5 @@ in the report.
 When the jest configuration of `packages/core` changed since the previous release, say so, since it can move the
 totals by itself.
 
-Leave the CSV change uncommitted: during a release preparation it goes into the
-`chore(release): prepare version <version>` commit.
+Leave the CSV change uncommitted: during a release preparation, the release skill commits it in the
+`chore(release): prepare version <version>` pull request.

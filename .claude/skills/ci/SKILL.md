@@ -12,13 +12,14 @@ Run the full CI validation sequence, mirroring `.github/workflows/build.yml`, st
 
 1. `npm run build -w packages/core`
 2. `npm run test-check -w packages/core`
-3. `npm test -w packages/core -- --coverage`
-4. `npm test -w packages/ts-support`
-5. `./scripts/build-all-examples.bash`
-6. `npm run build -w packages/html`
-7. `npm run check:circular-dependencies -w packages/core`
-8. `npm run lint`
-9. `npm run check:npm-package -w packages/core`
+3. `npm run check:types-nodenext -w packages/core`
+4. `npm test -w packages/core -- --coverage`
+5. `npm test -w packages/ts-support`
+6. `./scripts/build-all-examples.bash`
+7. `npm run build -w packages/html`
+8. `npm run check:circular-dependencies -w packages/core`
+9. `npm run lint`
+10. `npm run check:npm-package -w packages/core`
 
 Report ONLY:
 - For each step: step number, name, SUCCESS or FAILURE

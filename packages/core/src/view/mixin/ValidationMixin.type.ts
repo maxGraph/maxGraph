@@ -17,7 +17,7 @@ limitations under the License.
 import type Cell from '../cell/Cell.js';
 import type CellState from '../cell/CellState.js';
 
-declare module '../AbstractGraph' {
+declare module '../AbstractGraph.js' {
   interface AbstractGraph {
     /**
      * Displays the given validation error in a dialog.

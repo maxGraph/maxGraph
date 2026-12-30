@@ -55,8 +55,8 @@ return EdgeStyleRegistry.isOrthogonal(this.view.getEdgeStyle(edge));
 ```
 
 A style property documented `@default true` is the most frequent trap: truthiness reads it as `false` when unset.
-`foldable`, `editable` and `entryPerimeter` were fixed for that reason, and `pointerEvents` and `anchorPointDirection`
-still had it after the migration. Read such a property with its default.
+`foldable`, `editable`, `entryPerimeter` and `anchorPointDirection` were fixed for that reason, and `pointerEvents`
+still has it. Read such a property with its default.
 
 ```typescript
 if (style.anchorPointDirection ?? true) { ... }   // Good, unset means the documented default

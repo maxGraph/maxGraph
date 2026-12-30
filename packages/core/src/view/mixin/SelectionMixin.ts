@@ -32,7 +32,6 @@ type PartialGraph = Pick<
 >;
 type PartialCells = Pick<
   AbstractGraph,
-  | 'singleSelection'
   | 'selectionModel'
   | 'getSelectionModel'
   | 'setSelectionModel'

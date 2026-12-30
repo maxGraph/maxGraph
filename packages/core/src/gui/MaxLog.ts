@@ -44,6 +44,7 @@ const copyTextToClipboard = (text: string): void => {
  * @category GUI
  * @category Logging
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class MaxLog {
   static textarea: HTMLTextAreaElement | null = null;
   static window: MaxWindow;

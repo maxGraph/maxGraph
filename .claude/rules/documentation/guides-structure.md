@@ -1,3 +1,7 @@
+---
+paths:
+  - "packages/website/docs/guides/**"
+---
 # Guides Structure
 
 Applies to the pages of `packages/website/docs/guides/`. The other documentation sections are unaffected: `manual/`

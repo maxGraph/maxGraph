@@ -32,6 +32,7 @@ import Geometry from '../geometry/Geometry.js';
  *
  * @category Animation
  */
+// eslint-disable-next-line unicorn/no-static-only-class -- public API, to be migrated progressively in issue #1367
 class Effects {
   /**
    * Asynchronous animated move operation. See also: <Morphing>.
