@@ -16,8 +16,9 @@ next phase:
   bundle size history, the core test history, the size budgets and the top section of the GitHub release body,
   everything **before** `## Resources`, then commits them on a branch and opens the preparation pull request
   ([part 2](preparation-write.md#preparation-part-2-write-the-release-content-and-open-the-pull-request));
-- **Publication**: once that pull request is merged, it launches the `Release` workflow, which creates the release
-  commit, the tag and the development commit, and follows it and the workflows started by the tag
+- **Publication**: once that pull request is merged, it checks that every pull request of the release has a label, then
+  launches the `Release` workflow, which creates the release commit, the tag and the development commit, and follows it
+  and the workflows started by the tag
   ([Publication](publication.md#publication-launch-the-release-workflow));
 - **Finalization**: once the draft GitHub release exists, it updates it, publishes it with its announcement after the
   user's OK, then names and pins the announcement
@@ -175,6 +176,8 @@ Run `git fetch --tags origin main`, then take the first case that matches:
 - The milestone changes applied are only those the user ticked, and their result is read from the milestone counters.
   The milestone of the release is closed only when they show no open issue.
 - The preparation pull request has the `chore` label, and its description is only the `Release snapshot:` line.
+- Before the `Release` workflow is launched, every pull request of the release has at least one label, or the user chose
+  to leave it without any.
 - The release is published only after the user's OK, with a discussion in the `Announces` category, titled
   `✨ Announcing maxGraph <version> 🎉`.
 - The `## Resources` section and everything after it is preserved unchanged in the draft, except the `TODO` line

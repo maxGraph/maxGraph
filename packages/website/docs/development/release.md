@@ -112,11 +112,27 @@ If another pull request is merged before the preparation one, or between its mer
 
 ## Phase 2: Publication
 
+### Check the labels of the pull requests
+
+**With the skill**: once the preparation pull request is merged, it lists the pull requests of the release without any label, proposes a label for each of them, and applies the ones you choose.
+
+Before launching the workflow, make sure that every pull request merged since the previous release, the preparation one included, has at least one label. The draft GitHub release contains a list of the changes generated from these labels (see [phase 3](#phase-3-finalization)): a pull request without any label is listed in "Other Changes" instead of its category.
+
+Go through the commits since the previous release, or start from the [merged pull requests without label](https://github.com/maxGraph/maxGraph/pulls?q=is%3Apr+is%3Amerged+no%3Alabel+sort%3Aupdated-desc), and add the missing labels:
+
+| Label | Pull requests |
+|---|---|
+| `enhancement` | new features |
+| `bug` | bug fixes |
+| `documentation` | documentation |
+| `refactor` | refactoring |
+| `chore` | build, CI, tests and repository tasks |
+
 ### Launch the workflow
 
-**With the skill**: once the preparation pull request is merged, it launches the workflow with the version and follows the run.
+**With the skill**: once the labels are checked, it asks for your confirmation, launches the workflow with the version and follows the run.
 
-Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch (the workflow refuses to run on another one), and enter the version without the `v` prefix, for instance `0.26.0`.
+Once the preparation pull request is merged and the labels are checked, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch (the workflow refuses to run on another one), and enter the version without the `v` prefix, for instance `0.26.0`.
 
 Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
 
