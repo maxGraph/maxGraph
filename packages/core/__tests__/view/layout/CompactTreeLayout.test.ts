@@ -84,27 +84,27 @@ describe('execute', () => {
 });
 
 describe('rank heights', () => {
-  test('keeps the maximum height of each rank, including 0', () => {
-    const layout = new CompactTreeLayout(createGraphWithoutContainer());
-
-    layout.findRankHeights(
+  test.each([
+    [
+      'the maximum of each rank, including 0',
       { height: 0, child: { height: 20, next: { height: 50, next: { height: 30 } } } },
-      0
-    );
-
-    expect(layout.maxRankHeight).toEqual([0, 50]);
-  });
-
-  // No vertex has a negative height in practice, but it is the only one that tells a rank of height 0 from a missing one
-  test('does not replace a rank height of 0 by a lower one', () => {
+      [0, 50],
+    ],
+    // No vertex has a negative height in practice, but only a negative one tells a rank of height 0 from a missing rank
+    [
+      'a height of 0 rather than a lower one',
+      { height: 10, child: { height: 0, next: { height: -5 } } },
+      [10, 0],
+    ],
+  ])('findRankHeights keeps %s', (_description, root, expectedHeights) => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
 
-    layout.findRankHeights({ height: 10, child: { height: 0, next: { height: -5 } } }, 0);
+    layout.findRankHeights(root, 0);
 
-    expect(layout.maxRankHeight).toEqual([10, 0]);
+    expect(layout.maxRankHeight).toEqual(expectedHeights);
   });
 
-  test('raises the nodes to the height of their rank, including 0', () => {
+  test('setCellHeights raises the nodes to the height of their rank, including 0', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
     const lowest = { height: -5 };
     const highest = { height: 0, next: lowest };
@@ -116,14 +116,14 @@ describe('rank heights', () => {
     expect([root.height, highest.height, lowest.height]).toEqual([10, 0, 0]);
   });
 
-  test('keeps the height of the nodes of a rank without height', () => {
+  test('setCellHeights keeps the height of the nodes of a missing rank', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
     layout.findRankHeights({ height: 40 }, 0);
-    const child = { height: 20 };
+    const child = { height: -5 };
     const root = { height: 10, child };
 
     layout.setCellHeights(root, 0);
 
-    expect([root.height, child.height]).toEqual([40, 20]);
+    expect([root.height, child.height]).toEqual([40, -5]);
   });
 });
