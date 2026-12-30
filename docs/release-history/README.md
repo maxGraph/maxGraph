@@ -89,6 +89,18 @@ Only the values that need an explanation are commented here. A version that is n
   ([maxgraph-integration-examples#322](https://github.com/maxGraph/maxgraph-integration-examples/pull/322)): Vite 8.2.1
   to 8.3.4, rsbuild 2.1.10 to 2.2.12 and rollup 4.62.4 to 4.64.5. Measured by the `build_projects (release)` job of the
   `check-typescript-projects.yml` workflow. Only `rsbuild-ts` changes noticeably, by -0.35 kB.
+- **0.25.3 (vite 8.4 / rsbuild 2.3 / ES2020)**: the sizes of 0.25.3 after the changes made in the integration
+  repository since its release. Measured by the `build_projects (release)` job of the `check-typescript-projects.yml`
+  workflow.
+  - The development dependencies upgrade
+    ([maxgraph-integration-examples#342](https://github.com/maxGraph/maxgraph-integration-examples/pull/342)): Vite 8.3.4
+    to 8.4.4, rsbuild 2.2.12 to 2.3.10 and rollup 4.64.5 to 4.71.0. `rsbuild-ts` shrinks by about 2 kB.
+  - The projects now target ES2020
+    ([maxgraph-integration-examples#343](https://github.com/maxGraph/maxgraph-integration-examples/pull/343)), which adds
+    about 0.3 kB to the shared code of the examples. `rsbuild-ts` does not show it, since its `index.*.js` file is
+    excluded from the measure.
+  - The `webpack-ts` project, built with webpack 5, is new
+    ([maxgraph-integration-examples#349](https://github.com/maxGraph/maxgraph-integration-examples/pull/349)).
 
 ## Tests and coverage of the core package
 
