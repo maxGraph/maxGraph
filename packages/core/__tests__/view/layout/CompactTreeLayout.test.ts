@@ -82,3 +82,48 @@ describe('execute', () => {
     }
   );
 });
+
+describe('rank heights', () => {
+  test('keeps the maximum height of each rank, including 0', () => {
+    const layout = new CompactTreeLayout(createGraphWithoutContainer());
+
+    layout.findRankHeights(
+      { height: 0, child: { height: 20, next: { height: 50, next: { height: 30 } } } },
+      0
+    );
+
+    expect(layout.maxRankHeight).toEqual([0, 50]);
+  });
+
+  // No vertex has a negative height in practice, but it is the only one that tells a rank of height 0 from a missing one
+  test('does not replace a rank height of 0 by a lower one', () => {
+    const layout = new CompactTreeLayout(createGraphWithoutContainer());
+
+    layout.findRankHeights({ height: 10, child: { height: 0, next: { height: -5 } } }, 0);
+
+    expect(layout.maxRankHeight).toEqual([10, 0]);
+  });
+
+  test('raises the nodes to the height of their rank, including 0', () => {
+    const layout = new CompactTreeLayout(createGraphWithoutContainer());
+    const lowest = { height: -5 };
+    const highest = { height: 0, next: lowest };
+    const root = { height: 10, child: highest };
+    layout.findRankHeights(root, 0);
+
+    layout.setCellHeights(root, 0);
+
+    expect([root.height, highest.height, lowest.height]).toEqual([10, 0, 0]);
+  });
+
+  test('keeps the height of the nodes of a rank without height', () => {
+    const layout = new CompactTreeLayout(createGraphWithoutContainer());
+    layout.findRankHeights({ height: 40 }, 0);
+    const child = { height: 20 };
+    const root = { height: 10, child };
+
+    layout.setCellHeights(root, 0);
+
+    expect([root.height, child.height]).toEqual([40, 20]);
+  });
+});
