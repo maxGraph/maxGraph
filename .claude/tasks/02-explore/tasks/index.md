@@ -38,10 +38,10 @@ Umbrella issue: #1342. Bugs: B1 #1343 `StylesheetCodec`, B2 #1344 `resizeWidth` 
 - [ ] **Task 25**: Folder PR: `view/animate` - `task-25.md` (depends on 1, 3, 19, 9)
 - [ ] **Task 26**: Folder PR: `editor` - `task-26.md` (depends on 1, 3, 20, 9)
 - [ ] **Task 27**: Folder PR: `gui` - `task-27.md` (depends on 1, 3, 21, 9)
-- [ ] **Task 28**: Fix B4: apply the default of anchorPointDirection - `task-28.md` (depends on 5; waits for open PRs)
-- [ ] **Task 29**: Fix B3: apply the default of pointerEvents - `task-29.md` (depends on 5; waits for open PRs)
-- [ ] **Task 30**: Investigate the B2 cases before fixing resizeWidth and resizeHeight - `task-30.md` (depends on 5)
-- [ ] **Task 31**: Fix B2: keep the scale of children without resizeWidth or resizeHeight - `task-31.md` (depends on 30; waits for open PRs)
+- [x] **Task 28**: Fix B4: apply the default of anchorPointDirection - `task-28.md` (depends on 5) - done: #1376
+- [x] **Task 29**: Fix B3: apply the default of pointerEvents - `task-29.md` (depends on 5) - done: #1372
+- [x] **Task 30**: Investigate the B2 cases before fixing resizeWidth and resizeHeight - `task-30.md` (depends on 5) - done with the fix, #1371
+- [x] **Task 31**: Fix B2: keep the scale of children without resizeWidth or resizeHeight - `task-31.md` (depends on 30) - done: #1371
 - [ ] **Task 32**: Folder PR: `view` root files - `task-32.md` (depends on 1, 3, 9; waits for open PRs)
 - [ ] **Task 33**: Folder PR: `view/mixin` - `task-33.md` (depends on 1, 3, 9, 28, 29, 31; waits for open PRs)
 - [ ] **Task 34**: Folder PR: `view/event`, `view/undoable-change` - `task-34.md` (depends on 1, 3, 9; waits for open PRs)
