@@ -22,20 +22,33 @@ these files on `origin/main`: written on another branch, they would start from t
 
 Read the `body:` block in `.github/workflows/create-github-release.yml`. Use its content **from the
 beginning up to (but NOT including) the `## Resources` section** as the structure to fill in: one-line
-summary, Breaking changes, Removal of deprecated API, Deprecated APIs, Highlights (including the Bundle size
-and Documentation paragraphs).
+summary, Breaking changes, Removal of deprecated API, Behavior changes, Other changes, Deprecated APIs, Highlights
+(including the Bundle size and Documentation paragraphs). Drop the Highlights section when it has no paragraph left.
 
 - **Breaking changes, Removal of deprecated API, Deprecated APIs**: from [step 2](preparation-collect.md#2-breaking-changes-and-deprecations),
   split by audience (see Core rules). Add a before/after migration snippet for any breaking change that alters call
   sites. Drop a section entirely if it has no content.
+- **Behavior changes, Other changes**: the `**Behavior Changes**:` and `**Other Changes**:` entries of `CHANGELOG.md`
+  are the reference. Read those of `## Unreleased`, or of the `## <target>` section when the release is prepared again,
+  and write one `###` paragraph per entry, in the section of the same name:
+  - Describe every entry in full: what changes, who is concerned, and how to adapt or to keep the previous behavior,
+    with a code example when it affects how users write code. Never replace the paragraphs with a link to
+    `CHANGELOG.md`: the duplication is accepted, so that users do not have to open another page.
+  - Start the title of an entry concerning TypeScript users only with `For TypeScript users:`, and put it last.
+  - End each paragraph with its PR (`For more details, see #<PR_NUMBER>.`), and check its content against that PR and
+    the current sources (see Core rules).
+  - These sections do not depend on the fixes chosen in
+    [step 4](preparation-collect.md#4-bug-fixes-excluded-by-default): write them even when the user documents no fix. A
+    chosen fix already described there gets no second paragraph in the Highlights.
+  - Drop a section that has no entry in `CHANGELOG.md`.
 - **Highlights**: from the pre-list validated in [step 3](preparation-collect.md#3-features-validate-with-the-user-first), and the fixes
   the user chose in [step 4](preparation-collect.md#4-bug-fixes-excluded-by-default). For API-facing highlights (new helper, new
   option), include a before/after code example (see Core rules).
   Include the media chosen in [step 4b](preparation-collect.md#4b-media-of-the-highlights-validate-with-the-user-first), with their caption,
   after the explanation and before the code example. Leave no placeholder when a highlight has none: the final report
   says it.
-- **One-line summary**: draft it from the breaking changes and highlights, in bold between two `⚡`, as in the
-  template (e.g. "⚡ **This new version improves modularity and fixes important memory leaks.** ⚡").
+- **One-line summary**: draft it from the breaking changes, behavior changes and highlights, in bold between two `⚡`,
+  as in the template (e.g. "⚡ **This new version improves modularity and fixes important memory leaks.** ⚡").
   Present it to the user for approval like the feature list. It is reused, without the emoji and the bold, in the
   `CHANGELOG.md` entry.
 
@@ -43,6 +56,23 @@ Write the result to `RELEASE_NOTES_DRAFT.md` at the repo root (ignored by `.giti
 already exists (see [Finalization](finalization.md#finalization-finalize-the-github-release)).
 
 ### 8. Bundle size paragraph
+
+**Ask first whether to keep it**, with a single-select menu, giving the largest changes in kB of each repository and
+their origin. The paragraph is often anecdotal, and the sizes are recorded in `docs/release-history/` in any case
+([step 11](#11-bundle-size-history)). Compute two differences for each example: `<previous>` to `<target>`, and, when
+there is a tooling row `<previous> (...)`, the part due to the tooling, `<previous>` to that row. The rest is the part
+due to `maxGraph`. Take the first case that matches to choose the `(Recommended)` option:
+
+1. **The tooling increases an example by more than 1 kB**: keep the paragraph. Warn the user, apart from the menu, that
+   this may reveal a problem in `maxGraph`, such as code that a bundler can no longer remove: Farm 2 made its example
+   grow by 43% because it kept the unused `maxGraph` classes having an `extends` clause. Offer to investigate it.
+2. **`maxGraph` changes an example by 1 kB or more**, in either direction: keep the paragraph.
+3. **Otherwise**, drop it: the variations are small, or come from the bundlers of the `maxgraph-integration-examples`
+   repository without a notable increase.
+
+When the user drops it, write neither the paragraph nor the tables, and check that the notes of
+`docs/release-history/README.md` hold the explanations worth keeping. The rest of this step only applies when it is
+kept.
 
 A single `### Bundle size` paragraph of the Highlights describes the examples of both repositories, followed by
 one table per repository. Do not split the description of the changes from the results, as v0.20.0 did with a
@@ -54,8 +84,8 @@ separate section.
   The reading rules of [`.claude/shared/bundle-sizes/README.md`](../../shared/bundle-sizes/README.md) apply to this
   explanation. For the toolchain rule, compare with the tooling row when there is one (see
   [step 5](preparation-collect.md#5-bundle-sizes-of-the-examples)).
-- Then copy **verbatim** the following block, replacing only `<target>`. It is mandatory in every release notes,
-  so that each one can be read on its own:
+- Then copy **verbatim** the following block, replacing only `<target>`. It is mandatory whenever the
+  paragraph is kept, so that each release notes can be read on its own:
 
   ```markdown
   > [!NOTE]
@@ -131,7 +161,8 @@ For more details, see the [<target> Changelog](https://github.com/maxGraph/maxGr
 - **No breaking change**: write it explicitly, `**Breaking Changes**: none.`, since the entry details nothing else
   than the summary and the breaking changes.
 - Keep an existing `**Behavior Changes**:` or `**Other Changes**:` section as is, except when prepared again, see
-  above.
+  above. It is the reference of the sections of the same name in the release notes, see
+  [step 7](#7-release-notes-body): when an entry changes, update its paragraph there too.
 - `CHANGELOG.md` is not a release notes body: keep its existing wrapping style.
 
 ### 11. Bundle size history

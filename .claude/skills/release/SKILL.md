@@ -164,7 +164,10 @@ Run `git fetch --tags origin main`, then take the first case that matches:
   highlight and selected fix, including those without any.
 - Every breaking change of the range has a `CHANGELOG.md` entry, split by audience, or the entry states
   `**Breaking Changes**: none.`
-- The bundle size paragraph contains the mandatory note block verbatim, and both tables match the CSV files.
+- Every `**Behavior Changes**:` and `**Other Changes**:` entry of the `CHANGELOG.md` section has its paragraph in the
+  section of the same name of the release notes, not a link to `CHANGELOG.md`.
+- The user chose whether to keep the bundle size paragraph. When kept, it contains the mandatory note block verbatim,
+  and both tables match the CSV files.
 - Both CSV files have a `<target>` row, and every value needing an explanation has a note in the README.
 - `core-tests.csv` has a `v<target>` row measured on the release snapshot, with all the tests passing.
 - No example budget is above its size rounded up to the next kB.

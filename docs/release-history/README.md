@@ -15,8 +15,8 @@ History of the bundle size of the examples, one file per repository:
   [maxgraph-integration-examples](https://github.com/maxGraph/maxgraph-integration-examples) repository, built with the
   same version of `@maxgraph/core`.
 
-They are the source of the bundle size section of the release notes. Check them to see how a change affects the size
-of an application compared to previous versions.
+They are the source of the bundle size section of the release notes, when a release has one. Check them to see how a
+change affects the size of an application compared to previous versions.
 
 ### Format
 
