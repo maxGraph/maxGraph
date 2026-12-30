@@ -76,8 +76,10 @@ Release notes are documented in two places: the `CHANGELOG.md` file in the repos
 
 The skill analyzes the commits since the previous release and their linked pull requests to:
 - draft the breaking changes, split between those concerning every user and those concerning TypeScript users only, the deprecation notices and the feature highlights,
+- describe in full each behavior change and other change listed in `CHANGELOG.md`, which is the reference for these two sections: the release notes repeat them, rather than only linking to the file,
 - select the significant documentation additions and changes to mention,
 - collect the bundle size of the examples of both repositories (`maxGraph` and `maxgraph-integration-examples`) from the CI logs, and compare them with the previous version recorded in the bundle size history of the `docs/release-history` directory,
+- ask you whether the release notes keep the bundle size paragraph. It proposes to drop it when the sizes barely change, or when the changes come from the bundlers of `maxgraph-integration-examples`, unless a bundler makes an example grow by more than 1 kB, which may reveal a problem in `maxGraph`,
 - write the release notes body and the one-line summary,
 - write the `CHANGELOG.md` entry of the new version, adding the breaking changes and behavior changes missing from the `## Unreleased` section (the `CHANGELOG.md` lists breaking changes and the behavior changes users may have to adapt to, not the other features and fixes, and the deprecation notices are in the release notes),
 - append the sizes of the new version to the bundle size history,
@@ -112,11 +114,27 @@ If another pull request is merged before the preparation one, or between its mer
 
 ## Phase 2: Publication
 
+### Check the labels of the pull requests
+
+**With the skill**: once the preparation pull request is merged, it lists the pull requests of the release without any label, proposes a label for each of them, and applies the ones you choose.
+
+Before launching the workflow, make sure that every pull request merged since the previous release, the preparation one included, has at least one label. The draft GitHub release contains a list of the changes generated from these labels (see [phase 3](#phase-3-finalization)): a pull request without any label is listed in "Other Changes" instead of its category.
+
+Go through the commits since the previous release, or start from the [merged pull requests without label](https://github.com/maxGraph/maxGraph/pulls?q=is%3Apr+is%3Amerged+no%3Alabel+sort%3Aupdated-desc), and add the missing labels:
+
+| Label | Pull requests |
+|---|---|
+| `enhancement` | new features |
+| `bug` | bug fixes |
+| `documentation` | documentation |
+| `refactor` | refactoring |
+| `chore` | build, CI, tests and repository tasks |
+
 ### Launch the workflow
 
-**With the skill**: once the preparation pull request is merged, it launches the workflow with the version and follows the run.
+**With the skill**: once the labels are checked, it asks for your confirmation, launches the workflow with the version and follows the run.
 
-Once the preparation pull request is merged, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch (the workflow refuses to run on another one), and enter the version without the `v` prefix, for instance `0.26.0`.
+Once the preparation pull request is merged and the labels are checked, launch the [Release workflow](https://github.com/maxGraph/maxGraph/actions/workflows/release.yml): in the GitHub Actions tab, select `Release`, click `Run workflow`, keep the `main` branch (the workflow refuses to run on another one), and enter the version without the `v` prefix, for instance `0.26.0`.
 
 Only maintainers can launch it. A run launched by another user ends immediately in `startup_failure`, with the message "This run likely failed because of a workflow file issue", which does not mean that the workflow file is wrong.
 
@@ -171,7 +189,7 @@ Pull Request and regenerate the list.
 The GitHub workflow automatically attaches the examples and website zip files to the release as assets, so check that they are present.
 
 The draft release already exists at this point, so it is time to update its content with what you prepared during the [Release notes preparation](#release-notes-preparation).
-Replace everything above the `Resources` section (summary, breaking changes, highlights, the bundle size tables and the documentation changes), and keep `Resources` and the automatically generated list below it. Remove the `TODO` line asking to validate the milestone URL once the link is right.
+Replace everything above the `Resources` section (summary, breaking changes, behavior changes and other changes, highlights, the bundle size tables if any, and the documentation changes), and keep `Resources` and the automatically generated list below it. Remove the `TODO` line asking to validate the milestone URL once the link is right.
 Also, keep the release date already present on the first line of the draft, which the workflow set to the actual release date.
 
 Before you publish the release, make sure that a discussion will be created in the `Announces` category when the release
