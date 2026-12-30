@@ -9,8 +9,9 @@ creating the draft GitHub release. See the "Phase 2: Publication" section of the
 2. **Check that every pull request of the release has at least one label**, the preparation one included. The
    `Create GitHub release` workflow sorts the pull requests by label to generate the list of changes
    (`.github/release.yml`), and one without any label ends up in "Other Changes". List them with their labels, where
-   `<previous>` is the release before `<target>`, and `<end>` is `origin/main`, or `v<target>` when a previous run
-   already created the tag, since `main` may then hold pull requests that are not in the release:
+   `<previous>` is the release before `<target>`, and `<end>` is `origin/main`, or the release commit of `main`,
+   `chore(release): <target>`, when a previous run already created it. The tag is always on that commit, whether it
+   exists yet or not, so the pull requests merged after it are not in the release:
 
    ```bash
    git log --format=%H v<previous>..<end> | xargs -P 8 -I{} gh api repos/maxGraph/maxGraph/commits/{}/pulls \
