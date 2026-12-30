@@ -216,7 +216,7 @@ export class CompactTreeLayout extends GraphLayout {
    * An array of the maximum height of cells (relative to the layout direction)
    * per rank
    */
-  maxRankHeight: Cell[] = [];
+  maxRankHeight: number[] = [];
 
   /**
    * The cell to use as the root of the tree
@@ -438,7 +438,6 @@ export class CompactTreeLayout extends GraphLayout {
    */
   findRankHeights(node: any, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
-    // Holds heights although declared Cell[]: test for nullish, a height can be 0
     if (isNullish(maxRankHeight[rank]) || maxRankHeight[rank] < node.height) {
       maxRankHeight[rank] = node.height;
     }
