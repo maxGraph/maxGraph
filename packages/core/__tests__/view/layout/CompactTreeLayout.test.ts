@@ -38,6 +38,42 @@ describe('execute', () => {
     });
   });
 
+  test('places a subtree deeper than the previous one', () => {
+    const graph = createGraphWithoutContainer();
+    insertCells(graph, 'rabcde', ['ra', 'rb', 'bc', 'cd', 'ce']);
+
+    graph.batchUpdate(() => {
+      new CompactTreeLayout(graph).execute(graph.getDefaultParent());
+    });
+
+    // prettier-ignore
+    expect(getPositions(graph)).toEqual({
+      r: [0, 30], a: [70, 0], b: [70, 60], c: [140, 60], d: [210, 30], e: [210, 90],
+      ra: [[40, 35], [44, 35], [44, 10]],
+      rb: [[40, 45], [48, 45], [48, 70]],
+      bc: [[110, 70], [114, 70], [114, 70]],
+      cd: [[180, 65], [184, 65], [184, 40]],
+      ce: [[180, 75], [188, 75], [188, 100]],
+    });
+  });
+
+  test('lays out the tree from top to bottom', () => {
+    const graph = createGraphWithoutContainer();
+    insertCells(graph, 'rabc', ['ra', 'rb', 'ac']);
+
+    graph.batchUpdate(() => {
+      new CompactTreeLayout(graph, false).execute(graph.getDefaultParent());
+    });
+
+    // prettier-ignore
+    expect(getPositions(graph)).toEqual({
+      r: [40, 0], a: [0, 50], b: [80, 50], c: [0, 100],
+      ra: [[52.5, 20], [52.5, 24], [20, 24]],
+      rb: [[67.5, 20], [67.5, 28], [100, 28]],
+      ac: [[20, 70], [20, 74], [20, 74]],
+    });
+  });
+
   test.each([
     // c and d are on the same rank: aligned, d starts where the wide vertex a ends, like c
     [true, [220, 100]],
