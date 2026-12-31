@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 import { describe, expect, test } from '@jest/globals';
-import { CompactTreeLayout } from '../../../src';
+import { Cell, CompactTreeLayout } from '../../../src';
 import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
 
@@ -136,17 +136,36 @@ describe('execute', () => {
   );
 });
 
+type TreeNode = ReturnType<CompactTreeLayout['createNode']>;
+
+const createNode = (
+  height: number,
+  links: Pick<TreeNode, 'child' | 'next'> = {}
+): TreeNode => ({
+  cell: new Cell(),
+  x: 0,
+  y: 0,
+  width: 0,
+  height,
+  offsetX: 0,
+  offsetY: 0,
+  contour: {},
+  ...links,
+});
+
 describe('rank heights', () => {
   test.each([
     [
       'the maximum of each rank, including 0',
-      { height: 0, child: { height: 20, next: { height: 50, next: { height: 30 } } } },
+      createNode(0, {
+        child: createNode(20, { next: createNode(50, { next: createNode(30) }) }),
+      }),
       [0, 50],
     ],
     // No vertex has a negative height in practice, but only a negative one tells a rank of height 0 from a missing rank
     [
       'a height of 0 rather than a lower one',
-      { height: 10, child: { height: 0, next: { height: -5 } } },
+      createNode(10, { child: createNode(0, { next: createNode(-5) }) }),
       [10, 0],
     ],
   ])('findRankHeights keeps %s', (_description, root, expectedHeights) => {
@@ -159,9 +178,9 @@ describe('rank heights', () => {
 
   test('setCellHeights raises the nodes to the height of their rank, including 0', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
-    const lowest = { height: -5 };
-    const highest = { height: 0, next: lowest };
-    const root = { height: 10, child: highest };
+    const lowest = createNode(-5);
+    const highest = createNode(0, { next: lowest });
+    const root = createNode(10, { child: highest });
     layout.findRankHeights(root, 0);
 
     layout.setCellHeights(root, 0);
@@ -171,9 +190,9 @@ describe('rank heights', () => {
 
   test('setCellHeights keeps the height of the nodes of a missing rank', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
-    layout.findRankHeights({ height: 40 }, 0);
-    const child = { height: -5 };
-    const root = { height: 10, child };
+    layout.findRankHeights(createNode(40), 0);
+    const child = createNode(-5);
+    const root = createNode(10, { child });
 
     layout.setCellHeights(root, 0);
 
