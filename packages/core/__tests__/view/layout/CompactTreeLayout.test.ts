@@ -15,27 +15,67 @@ limitations under the License.
 */
 
 import { describe, expect, test } from '@jest/globals';
-import { CompactTreeLayout } from '../../../src';
+import { Cell, CompactTreeLayout } from '../../../src';
 import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
 
 describe('execute', () => {
-  test('lays out every vertex of the tree, and routes every edge', () => {
-    const graph = createGraphWithoutContainer();
-    insertCells(graph, 'rabcd', ['ra', 'rb', 'ac', 'ad']);
-
-    graph.batchUpdate(() => {
-      new CompactTreeLayout(graph).execute(graph.getDefaultParent());
-    });
-
-    // prettier-ignore
-    expect(getPositions(graph)).toEqual({
+  // prettier-ignore
+  test.each<[string, string, string[], boolean, ReturnType<typeof getPositions>]>([
+    ['a tree', 'rabcd', ['ra', 'rb', 'ac', 'ad'], true, {
       r: [0, 75], a: [70, 30], b: [70, 120], c: [140, 0], d: [140, 60],
       ra: [[40, 80], [44, 80], [44, 40]],
       rb: [[40, 90], [48, 90], [48, 130]],
       ac: [[110, 35], [114, 35], [114, 10]],
       ad: [[110, 45], [118, 45], [118, 70]],
+    }],
+    ['a subtree deeper than the previous one', 'rabcde', ['ra', 'rb', 'bc', 'cd', 'ce'], true, {
+      r: [0, 30], a: [70, 0], b: [70, 60], c: [140, 60], d: [210, 30], e: [210, 90],
+      ra: [[40, 35], [44, 35], [44, 10]],
+      rb: [[40, 45], [48, 45], [48, 70]],
+      bc: [[110, 70], [114, 70], [114, 70]],
+      cd: [[180, 65], [184, 65], [184, 40]],
+      ce: [[180, 75], [188, 75], [188, 100]],
+    }],
+    ['a tree from top to bottom', 'rabc', ['ra', 'rb', 'ac'], false, {
+      r: [40, 0], a: [0, 50], b: [80, 50], c: [0, 100],
+      ra: [[52.5, 20], [52.5, 24], [20, 24]],
+      rb: [[67.5, 20], [67.5, 28], [100, 28]],
+      ac: [[20, 70], [20, 74], [20, 74]],
+    }],
+    ['more than two siblings', 'rabcd', ['ra', 'rb', 'rc', 'bd'], true, {
+      r: [0, 60], a: [70, 0], b: [70, 60], c: [70, 120], d: [140, 60],
+      ra: [[40, 63.33], [44, 63.33], [44, 10]],
+      rb: [[40, 70], [48, 70], [48, 70]],
+      rc: [[40, 76.67], [52, 76.67], [52, 130]],
+      bd: [[110, 70], [114, 70], [114, 70]],
+    }],
+    ['siblings after a subtree deeper than theirs', 'rabcde', ['ra', 'rb', 'ac', 'rd', 'ae'], true, {
+      r: [0, 105], a: [70, 30], b: [70, 120], c: [140, 0], d: [70, 180], e: [140, 60],
+      ra: [[40, 108.33], [44, 108.33], [44, 40]],
+      rb: [[40, 115], [48, 115], [48, 130]],
+      ac: [[110, 35], [114, 35], [114, 10]],
+      rd: [[40, 121.67], [52, 121.67], [52, 190]],
+      ae: [[110, 45], [118, 45], [118, 70]],
+    }],
+    ['more than two siblings from top to bottom', 'rabcd', ['ra', 'rb', 'rc', 'bd'], false, {
+      r: [80, 0], a: [0, 50], b: [80, 50], c: [160, 50], d: [80, 100],
+      ra: [[85, 20], [85, 24], [20, 24]],
+      rb: [[95, 20], [95, 28], [100, 28]],
+      rc: [[105, 20], [105, 32], [180, 32]],
+      bd: [[100, 70], [100, 74], [100, 74]],
+    }],
+  ])('places every vertex and routes every edge of %s', (
+    _description, vertices, edges, horizontal, expectedPositions
+  ) => {
+    const graph = createGraphWithoutContainer();
+    insertCells(graph, vertices, edges);
+
+    graph.batchUpdate(() => {
+      new CompactTreeLayout(graph, horizontal).execute(graph.getDefaultParent());
     });
+
+    expect(getPositions(graph)).toEqual(expectedPositions);
   });
 
   test.each([
@@ -100,17 +140,36 @@ describe('execute', () => {
   );
 });
 
+type TreeNode = ReturnType<CompactTreeLayout['createNode']>;
+
+const createNode = (
+  height: number,
+  links: Pick<TreeNode, 'child' | 'next'> = {}
+): TreeNode => ({
+  cell: new Cell(),
+  x: 0,
+  y: 0,
+  width: 0,
+  height,
+  offsetX: 0,
+  offsetY: 0,
+  contour: {},
+  ...links,
+});
+
 describe('rank heights', () => {
   test.each([
     [
       'the maximum of each rank, including 0',
-      { height: 0, child: { height: 20, next: { height: 50, next: { height: 30 } } } },
+      createNode(0, {
+        child: createNode(20, { next: createNode(50, { next: createNode(30) }) }),
+      }),
       [0, 50],
     ],
     // No vertex has a negative height in practice, but only a negative one tells a rank of height 0 from a missing rank
     [
       'a height of 0 rather than a lower one',
-      { height: 10, child: { height: 0, next: { height: -5 } } },
+      createNode(10, { child: createNode(0, { next: createNode(-5) }) }),
       [10, 0],
     ],
   ])('findRankHeights keeps %s', (_description, root, expectedHeights) => {
@@ -123,9 +182,9 @@ describe('rank heights', () => {
 
   test('setCellHeights raises the nodes to the height of their rank, including 0', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
-    const lowest = { height: -5 };
-    const highest = { height: 0, next: lowest };
-    const root = { height: 10, child: highest };
+    const lowest = createNode(-5);
+    const highest = createNode(0, { next: lowest });
+    const root = createNode(10, { child: highest });
     layout.findRankHeights(root, 0);
 
     layout.setCellHeights(root, 0);
@@ -135,9 +194,9 @@ describe('rank heights', () => {
 
   test('setCellHeights keeps the height of the nodes of a missing rank', () => {
     const layout = new CompactTreeLayout(createGraphWithoutContainer());
-    layout.findRankHeights({ height: 40 }, 0);
-    const child = { height: -5 };
-    const root = { height: 10, child };
+    layout.findRankHeights(createNode(40), 0);
+    const child = createNode(-5);
+    const root = createNode(10, { child });
 
     layout.setCellHeights(root, 0);
 
