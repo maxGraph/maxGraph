@@ -317,13 +317,13 @@ export class CompactTreeLayout extends GraphLayout {
         this.visited = {};
         this.node = this.dfs(this.root, parent);
 
-        if (this.alignRanks) {
-          this.maxRankHeight = [];
-          this.findRankHeights(this.node, 0);
-          this.setCellHeights(this.node, 0);
-        }
-
         if (this.node) {
+          if (this.alignRanks) {
+            this.maxRankHeight = [];
+            this.findRankHeights(this.node, 0);
+            this.setCellHeights(this.node, 0);
+          }
+
           this.layout(this.node);
           let x0 = this.graph.gridSize;
           let y0 = x0;
