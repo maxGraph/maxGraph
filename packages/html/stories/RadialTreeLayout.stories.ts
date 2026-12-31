@@ -89,6 +89,22 @@ const Template = ({ label, ...args }: Record<string, any>) => {
     })
   );
   buttons.appendChild(
+    DomHelpers.button('Restore levels 3 and 4', () => {
+      const removedCells = [...initialGeometries.keys()].filter(
+        (cell) => !cell.getParent()
+      );
+      if (removedCells.length === 0) return;
+
+      graph.batchUpdate(() => {
+        graph.addCells(removedCells, parent);
+        // The layout may have moved the remaining vertices since the removal
+        initialGeometries.forEach((geometry, cell) => {
+          graph.getDataModel().setGeometry(cell, geometry);
+        });
+      });
+    })
+  );
+  buttons.appendChild(
     DomHelpers.button('Run the same instance', () => {
       layout.execute(parent);
     })
@@ -139,6 +155,10 @@ const Template = ({ label, ...args }: Record<string, any>) => {
     // Executes the layout
     layout.execute(parent);
   });
+
+  const initialGeometries = new Map(
+    parent.getChildren().map((cell) => [cell, cell.getGeometry()!])
+  );
 
   return div;
 };
