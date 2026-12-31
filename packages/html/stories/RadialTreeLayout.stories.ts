@@ -77,6 +77,8 @@ const Template = ({ label, ...args }: Record<string, any>) => {
 
   // Adds buttons to execute the layout again
   const buttons = document.createElement('div');
+  buttons.style.display = 'flex';
+  buttons.style.gap = '.5rem';
   buttons.style.marginBottom = '1rem';
   div.appendChild(buttons);
   div.appendChild(container);
