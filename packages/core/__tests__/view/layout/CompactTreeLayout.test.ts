@@ -20,58 +20,54 @@ import { createGraphWithoutContainer } from '../../utils';
 import { getPositions, insertCells } from './utils';
 
 describe('execute', () => {
-  test('lays out every vertex of the tree, and routes every edge', () => {
-    const graph = createGraphWithoutContainer();
-    insertCells(graph, 'rabcd', ['ra', 'rb', 'ac', 'ad']);
-
-    graph.batchUpdate(() => {
-      new CompactTreeLayout(graph).execute(graph.getDefaultParent());
-    });
-
-    // prettier-ignore
-    expect(getPositions(graph)).toEqual({
+  // prettier-ignore
+  test.each<[string, string, string[], boolean, ReturnType<typeof getPositions>]>([
+    ['a tree', 'rabcd', ['ra', 'rb', 'ac', 'ad'], true, {
       r: [0, 75], a: [70, 30], b: [70, 120], c: [140, 0], d: [140, 60],
       ra: [[40, 80], [44, 80], [44, 40]],
       rb: [[40, 90], [48, 90], [48, 130]],
       ac: [[110, 35], [114, 35], [114, 10]],
       ad: [[110, 45], [118, 45], [118, 70]],
-    });
-  });
-
-  test('places a subtree deeper than the previous one', () => {
-    const graph = createGraphWithoutContainer();
-    insertCells(graph, 'rabcde', ['ra', 'rb', 'bc', 'cd', 'ce']);
-
-    graph.batchUpdate(() => {
-      new CompactTreeLayout(graph).execute(graph.getDefaultParent());
-    });
-
-    // prettier-ignore
-    expect(getPositions(graph)).toEqual({
+    }],
+    ['a subtree deeper than the previous one', 'rabcde', ['ra', 'rb', 'bc', 'cd', 'ce'], true, {
       r: [0, 30], a: [70, 0], b: [70, 60], c: [140, 60], d: [210, 30], e: [210, 90],
       ra: [[40, 35], [44, 35], [44, 10]],
       rb: [[40, 45], [48, 45], [48, 70]],
       bc: [[110, 70], [114, 70], [114, 70]],
       cd: [[180, 65], [184, 65], [184, 40]],
       ce: [[180, 75], [188, 75], [188, 100]],
-    });
-  });
-
-  test('lays out the tree from top to bottom', () => {
-    const graph = createGraphWithoutContainer();
-    insertCells(graph, 'rabc', ['ra', 'rb', 'ac']);
-
-    graph.batchUpdate(() => {
-      new CompactTreeLayout(graph, false).execute(graph.getDefaultParent());
-    });
-
-    // prettier-ignore
-    expect(getPositions(graph)).toEqual({
+    }],
+    ['a tree from top to bottom', 'rabc', ['ra', 'rb', 'ac'], false, {
       r: [40, 0], a: [0, 50], b: [80, 50], c: [0, 100],
       ra: [[52.5, 20], [52.5, 24], [20, 24]],
       rb: [[67.5, 20], [67.5, 28], [100, 28]],
       ac: [[20, 70], [20, 74], [20, 74]],
+    }],
+    ['more than two siblings', 'rabcd', ['ra', 'rb', 'rc', 'bd'], true, {
+      r: [0, 60], a: [70, 0], b: [70, 60], c: [70, 120], d: [140, 60],
+      ra: [[40, 63.33], [44, 63.33], [44, 10]],
+      rb: [[40, 70], [48, 70], [48, 70]],
+      rc: [[40, 76.67], [52, 76.67], [52, 130]],
+      bd: [[110, 70], [114, 70], [114, 70]],
+    }],
+    ['more than two siblings from top to bottom', 'rabcd', ['ra', 'rb', 'rc', 'bd'], false, {
+      r: [80, 0], a: [0, 50], b: [80, 50], c: [160, 50], d: [80, 100],
+      ra: [[85, 20], [85, 24], [20, 24]],
+      rb: [[95, 20], [95, 28], [100, 28]],
+      rc: [[105, 20], [105, 32], [180, 32]],
+      bd: [[100, 70], [100, 74], [100, 74]],
+    }],
+  ])('places every vertex and routes every edge of %s', (
+    _description, vertices, edges, horizontal, expectedPositions
+  ) => {
+    const graph = createGraphWithoutContainer();
+    insertCells(graph, vertices, edges);
+
+    graph.batchUpdate(() => {
+      new CompactTreeLayout(graph, horizontal).execute(graph.getDefaultParent());
     });
+
+    expect(getPositions(graph)).toEqual(expectedPositions);
   });
 
   test.each([
