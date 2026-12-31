@@ -81,6 +81,23 @@ describe('execute', () => {
       expect([x, y, width, height]).toEqual(expectedParentGeometry);
     }
   );
+
+  test.each([true, false])(
+    'ignores a root without connection, alignRanks: %s',
+    (alignRanks) => {
+      const graph = createGraphWithoutContainer();
+      const isolatedVertex = graph.insertVertex({ position: [10, 20], size: [40, 20] });
+      insertCells(graph, 'ra', ['ra']);
+      const layout = new CompactTreeLayout(graph);
+      layout.alignRanks = alignRanks;
+      const positionsBefore = getPositions(graph);
+
+      layout.execute(graph.getDefaultParent(), isolatedVertex);
+
+      expect(layout.node).toBeNull();
+      expect(getPositions(graph)).toEqual(positionsBefore);
+    }
+  );
 });
 
 describe('rank heights', () => {
