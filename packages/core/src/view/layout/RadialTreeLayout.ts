@@ -16,11 +16,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import {
-  CompactTreeLayout,
-  _mxCompactTreeLayoutLine,
-  _mxCompactTreeLayoutNode,
-} from './CompactTreeLayout.js';
+import { CompactTreeLayout, _mxCompactTreeLayoutNode } from './CompactTreeLayout.js';
 import type Cell from '../cell/Cell.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 
@@ -160,7 +156,7 @@ class RadialTreeLayout extends CompactTreeLayout {
       bounds.add(vertexBounds);
     }
 
-    this.calcRowDims([<_mxCompactTreeLayoutLine>this.node], 0);
+    this.calcRowDims([<_mxCompactTreeLayoutNode>this.node], 0);
 
     let maxLeftGrad = 0;
     let maxRightGrad = 0;
@@ -186,7 +182,7 @@ class RadialTreeLayout extends CompactTreeLayout {
       for (let j = 0; j < this.row[i].length; j++) {
         const row = this.row[i];
         const node = row[j];
-        const vertexBounds = this.getVertexBounds(<Cell>node.cell);
+        const vertexBounds = this.getVertexBounds(node.cell);
         const xProportion =
           (vertexBounds.x + vertexBounds.width / 2 - xLeftLimit) / fullWidth;
         const theta = 2 * Math.PI * xProportion;
@@ -229,9 +225,9 @@ class RadialTreeLayout extends CompactTreeLayout {
       for (let j = 0; j < this.row[i].length; j++) {
         const row = this.row[i];
         const node = row[j];
-        const vertexBounds = this.getVertexBounds(<Cell>node.cell);
+        const vertexBounds = this.getVertexBounds(node.cell);
         this.setVertexLocation(
-          <Cell>node.cell,
+          node.cell,
           this.centerX -
             vertexBounds.width / 2 +
             this.rowRadi[i] * Math.cos(<number>node.theta),
@@ -268,7 +264,7 @@ class RadialTreeLayout extends CompactTreeLayout {
 
       while (child) {
         const { cell } = child;
-        const vertexBounds = this.getVertexBounds(<Cell>cell);
+        const vertexBounds = this.getVertexBounds(cell);
 
         this.rowMinX[rowNum] = Math.min(vertexBounds.x, this.rowMinX[rowNum]);
         this.rowMaxX[rowNum] = Math.max(

@@ -31,19 +31,18 @@ import { isNullish } from '../../internal/utils.js';
  * @category Layout
  */
 export interface _mxCompactTreeLayoutNode {
-  cell?: Cell;
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  offsetX?: number;
-  offsetY?: number;
-  contour?: {
+  cell: Cell;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+  contour: {
     upperTail?: _mxCompactTreeLayoutLine;
     upperHead?: _mxCompactTreeLayoutLine;
     lowerTail?: _mxCompactTreeLayoutLine;
     lowerHead?: _mxCompactTreeLayoutLine;
-    [key: string]: any;
   };
   next?: _mxCompactTreeLayoutNode;
   child?: _mxCompactTreeLayoutNode;
@@ -56,7 +55,7 @@ export interface _mxCompactTreeLayoutNode {
 export interface _mxCompactTreeLayoutLine {
   dx: number;
   dy: number;
-  next: _mxCompactTreeLayoutLine;
+  next: _mxCompactTreeLayoutLine | null;
   child?: _mxCompactTreeLayoutLine;
 }
 
@@ -392,14 +391,14 @@ export class CompactTreeLayout extends GraphLayout {
   /**
    * Moves the specified node and all of its children by the given amount.
    */
-  moveNode(node: any, dx: number, dy: number): void {
+  moveNode(node: _mxCompactTreeLayoutNode, dx: number, dy: number): void {
     node.x += dx;
     node.y += dy;
     this.apply(node);
 
     let { child } = node;
 
-    while (!isNullish(child)) {
+    while (child) {
       this.moveNode(child, dx, dy);
       child = child.next;
     }
@@ -436,14 +435,14 @@ export class CompactTreeLayout extends GraphLayout {
    * Stores the maximum height (relative to the layout
    * direction) of cells in each rank
    */
-  findRankHeights(node: any, rank: number): void {
+  findRankHeights(node: _mxCompactTreeLayoutNode, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
     if (isNullish(maxRankHeight[rank]) || maxRankHeight[rank] < node.height) {
       maxRankHeight[rank] = node.height;
     }
 
     let { child } = node;
-    while (!isNullish(child)) {
+    while (child) {
       this.findRankHeights(child, rank + 1);
       child = child.next;
     }
@@ -453,14 +452,14 @@ export class CompactTreeLayout extends GraphLayout {
    * Set the cells heights (relative to the layout
    * direction) when the tops of each rank are to be aligned
    */
-  setCellHeights(node: any, rank: number): void {
+  setCellHeights(node: _mxCompactTreeLayoutNode, rank: number): void {
     const maxRankHeight = this.maxRankHeight;
     if (!isNullish(maxRankHeight[rank]) && maxRankHeight[rank] > node.height) {
       node.height = maxRankHeight[rank];
     }
 
     let { child } = node;
-    while (!isNullish(child)) {
+    while (child) {
       this.setCellHeights(child, rank + 1);
       child = child.next;
     }
@@ -471,7 +470,7 @@ export class CompactTreeLayout extends GraphLayout {
    * Makes sure the specified parent is never left by the
    * algorithm.
    */
-  dfs(cell: Cell, parent: Cell) {
+  dfs(cell: Cell, parent: Cell): _mxCompactTreeLayoutNode | null {
     const id = CellPath.create(cell);
     let node = null;
 
@@ -533,15 +532,15 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  layout(node: any): void {
+  layout(node: _mxCompactTreeLayoutNode): void {
     let { child } = node;
 
-    while (!isNullish(child)) {
+    while (child) {
       this.layout(child);
       child = child.next;
     }
 
-    if (!isNullish(node.child)) {
+    if (node.child) {
       this.attachParent(node, this.join(node));
     } else {
       this.layoutLeaf(node);
@@ -553,7 +552,7 @@ export class CompactTreeLayout extends GraphLayout {
    * at the given node.
    */
   horizontalLayout(
-    node: any,
+    node: _mxCompactTreeLayoutNode,
     x0: number,
     y0: number,
     bounds: Rectangle | null = null
@@ -563,12 +562,12 @@ export class CompactTreeLayout extends GraphLayout {
     bounds = this.apply(node, bounds);
     const { child } = node;
 
-    if (!isNullish(child)) {
+    if (child) {
       bounds = this.horizontalLayout(child, node.x, node.y, bounds);
       let siblingOffset = node.y + child.offsetY;
       let s = child.next;
 
-      while (!isNullish(s)) {
+      while (s) {
         bounds = this.horizontalLayout(s, node.x + child.offsetX, siblingOffset, bounds);
         siblingOffset += s.offsetY;
         s = s.next;
@@ -588,14 +587,14 @@ export class CompactTreeLayout extends GraphLayout {
     y0: number,
     bounds: Rectangle | null = null
   ): Rectangle | null {
-    node.x = <number>node.x + x0 + <number>node.offsetY;
-    node.y = <number>node.y + y0 + <number>node.offsetX;
+    node.x = node.x + x0 + node.offsetY;
+    node.y = node.y + y0 + node.offsetX;
     bounds = this.apply(node, bounds);
     const { child } = node;
 
     if (child) {
-      bounds = this.verticalLayout(child, node, <number>node.x, <number>node.y, bounds);
-      let siblingOffset = <number>node.x + <number>child.offsetY;
+      bounds = this.verticalLayout(child, node, node.x, node.y, bounds);
+      let siblingOffset = node.x + child.offsetY;
       let s = child.next;
 
       while (s) {
@@ -603,10 +602,10 @@ export class CompactTreeLayout extends GraphLayout {
           s,
           node,
           siblingOffset,
-          <number>node.y + <number>child.offsetX,
+          node.y + child.offsetX,
           bounds
         );
-        siblingOffset += <number>s.offsetY;
+        siblingOffset += s.offsetY;
         s = s.next;
       }
     }
@@ -617,13 +616,15 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  attachParent(node: any, height: number): void {
+  attachParent(node: _mxCompactTreeLayoutNode, height: number): void {
     const x = this.nodeDistance + this.levelDistance;
     const y2 = (height - node.width) / 2 - this.nodeDistance;
     const y1 = y2 + node.width + 2 * this.nodeDistance - height;
 
-    node.child.offsetX = x + node.height;
-    node.child.offsetY = y1;
+    // Only called for a node with children
+    const child = <_mxCompactTreeLayoutNode>node.child;
+    child.offsetX = x + node.height;
+    child.offsetY = y1;
 
     node.contour.upperHead = this.createLine(
       node.height,
@@ -641,8 +642,7 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  // layoutLeaf(node: any): void;
-  layoutLeaf(node: any): void {
+  layoutLeaf(node: _mxCompactTreeLayoutNode): void {
     const dist = 2 * this.nodeDistance;
 
     node.contour.upperTail = this.createLine(node.height + dist, 0);
@@ -659,16 +659,17 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  join(node: any): number {
+  join(node: _mxCompactTreeLayoutNode): number {
     const dist = 2 * this.nodeDistance;
 
-    let { child } = node;
-    node.contour = child.contour;
-    let h = child.width + dist;
+    // Only called for a node with children
+    const firstChild = <_mxCompactTreeLayoutNode>node.child;
+    node.contour = firstChild.contour;
+    let h = firstChild.width + dist;
     let sum = h;
-    child = child.next;
+    let child = firstChild.next;
 
-    while (!isNullish(child)) {
+    while (child) {
       const d = this.merge(node.contour, child.contour);
       child.offsetY = d + h;
       child.offsetX = 0;
@@ -684,15 +685,18 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  merge(p1: any, p2: any): number {
+  merge(
+    p1: _mxCompactTreeLayoutNode['contour'],
+    p2: _mxCompactTreeLayoutNode['contour']
+  ): number {
     let x = 0;
     let y = 0;
     let total = 0;
 
-    let upper = p1.lowerHead;
-    let lower = p2.upperHead;
+    let upper: _mxCompactTreeLayoutLine | null | undefined = p1.lowerHead;
+    let lower: _mxCompactTreeLayoutLine | null | undefined = p2.upperHead;
 
-    while (!isNullish(lower) && !isNullish(upper)) {
+    while (lower && upper) {
       const d = this.offset(x, y, lower.dx, lower.dy, upper.dx, upper.dy);
       y += d;
       total += d;
@@ -708,12 +712,20 @@ export class CompactTreeLayout extends GraphLayout {
       }
     }
 
-    if (!isNullish(lower)) {
-      const b = this.bridge(p1.upperTail, 0, 0, lower, x, y);
+    if (lower) {
+      const b = this.bridge(<_mxCompactTreeLayoutLine>p1.upperTail, 0, 0, lower, x, y);
       p1.upperTail = b.next ? p2.upperTail : b;
       p1.lowerTail = p2.lowerTail;
     } else {
-      const b = this.bridge(p2.lowerTail, x, y, upper, 0, 0);
+      // The loop stops as soon as one of the two lines ends, so the other one remains
+      const b = this.bridge(
+        <_mxCompactTreeLayoutLine>p2.lowerTail,
+        x,
+        y,
+        <_mxCompactTreeLayoutLine>upper,
+        0,
+        0
+      );
 
       if (!b.next) {
         p1.lowerTail = b;
@@ -772,7 +784,7 @@ export class CompactTreeLayout extends GraphLayout {
     line2: _mxCompactTreeLayoutLine,
     x2: number,
     y2: number
-  ) {
+  ): _mxCompactTreeLayoutLine {
     const dx = x2 + line2.dx - x1;
     let dy: number;
 
@@ -794,12 +806,16 @@ export class CompactTreeLayout extends GraphLayout {
    * at the given node.
    */
   createNode(cell: Cell): _mxCompactTreeLayoutNode {
-    const node: _mxCompactTreeLayoutNode = {};
-    node.cell = cell;
-    node.x = 0;
-    node.y = 0;
-    node.width = 0;
-    node.height = 0;
+    const node: _mxCompactTreeLayoutNode = {
+      cell,
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      offsetX: 0,
+      offsetY: 0,
+      contour: {},
+    };
 
     const geo = this.getVertexBounds(cell);
 
@@ -813,9 +829,6 @@ export class CompactTreeLayout extends GraphLayout {
       }
     }
 
-    node.offsetX = 0;
-    node.offsetY = 0;
-    node.contour = {};
     return node;
   }
 
@@ -828,12 +841,12 @@ export class CompactTreeLayout extends GraphLayout {
     bounds: Rectangle | null = null
   ): Rectangle | null {
     const model = this.graph.getDataModel();
-    const cell = <Cell>node.cell;
+    const cell = node.cell;
     let g: Rectangle = <Rectangle>cell.getGeometry();
 
     if (cell && g) {
       if (this.isVertexMovable(cell)) {
-        g = <Rectangle>this.setVertexLocation(cell, <number>node.x, <number>node.y);
+        g = <Rectangle>this.setVertexLocation(cell, node.x, node.y);
 
         if (this.resizeParent) {
           const parent = <Cell>cell.getParent();
@@ -863,7 +876,11 @@ export class CompactTreeLayout extends GraphLayout {
    * Starts the actual compact tree layout algorithm
    * at the given node.
    */
-  createLine(dx: number, dy: number, next: any = null): _mxCompactTreeLayoutLine {
+  createLine(
+    dx: number,
+    dy: number,
+    next: _mxCompactTreeLayoutLine | null = null
+  ): _mxCompactTreeLayoutLine {
     const line: _mxCompactTreeLayoutLine = {
       dx,
       dy,
@@ -912,7 +929,7 @@ export class CompactTreeLayout extends GraphLayout {
    */
   processNodeOutgoing(node: _mxCompactTreeLayoutNode): void {
     let { child } = node;
-    const parentCell = <Cell>node.cell;
+    const parentCell = node.cell;
 
     let childCount = 0;
     const sortedCells: WeightedCellSorter[] = [];
@@ -922,9 +939,9 @@ export class CompactTreeLayout extends GraphLayout {
 
       let sortingCriterion;
       if (this.horizontal) {
-        sortingCriterion = <number>child.y;
+        sortingCriterion = child.y;
       } else {
-        sortingCriterion = <number>child.x;
+        sortingCriterion = child.x;
       }
 
       sortedCells.push(new WeightedCellSorter(child, sortingCriterion));
@@ -933,7 +950,7 @@ export class CompactTreeLayout extends GraphLayout {
 
     sortedCells.sort(WeightedCellSorter.compare);
 
-    let availableWidth = <number>node.width;
+    let availableWidth = node.width;
 
     const requiredWidth = (childCount + 1) * this.prefHozEdgeSep;
 
@@ -956,7 +973,7 @@ export class CompactTreeLayout extends GraphLayout {
     const parentBounds = this.getVertexBounds(parentCell);
 
     for (let j = 0; j < sortedCells.length; j++) {
-      const childCell = <Cell>(<_mxCompactTreeLayoutNode>sortedCells[j].cell).cell;
+      const childCell = (<_mxCompactTreeLayoutNode>sortedCells[j].cell).cell;
       const childBounds = this.getVertexBounds(childCell);
       const edges = this.graph.getEdgesBetween(parentCell, childCell, false);
 
