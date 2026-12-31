@@ -16,6 +16,7 @@ limitations under the License.
 */
 
 import {
+  DomHelpers,
   getDefaultPlugins,
   Graph,
   RubberBandHandler,
@@ -27,7 +28,7 @@ import {
   rubberBandTypes,
   rubberBandValues,
 } from './shared/args.js';
-import { createGraphContainer } from './shared/configure.js';
+import { createGraphContainer, createMainDiv } from './shared/configure.js';
 // style required by RubberBand
 import '@maxgraph/core/css/common.css';
 
@@ -44,6 +45,8 @@ export default {
 };
 
 const Template = ({ label, ...args }: Record<string, any>) => {
+  const div = createMainDiv(`Remove levels 3 and 4, then run the layout again.
+  <br>The instance that laid out the whole tree and a new one are expected to give the same positions.`);
   const container = createGraphContainer(args);
 
   // Enables rubberband selection
@@ -52,6 +55,9 @@ const Template = ({ label, ...args }: Record<string, any>) => {
 
   // Creates the graph inside the given container
   const graph = new Graph(container, undefined, plugins);
+
+  // Shows the whole tree, which is higher than the container
+  graph.getView().setScale(0.7);
 
   // Changes the default vertex style in-place
   let style = graph.getStylesheet().getDefaultVertexStyle();
@@ -68,6 +74,48 @@ const Template = ({ label, ...args }: Record<string, any>) => {
   const layout = new RadialTreeLayout(graph);
 
   const parent = graph.getDefaultParent();
+
+  // Adds buttons to execute the layout again
+  const buttons = document.createElement('div');
+  buttons.style.display = 'flex';
+  buttons.style.gap = '.5rem';
+  buttons.style.marginBottom = '1rem';
+  div.appendChild(buttons);
+  div.appendChild(container);
+
+  buttons.appendChild(
+    DomHelpers.button('Remove levels 3 and 4', () => {
+      graph.removeCells(
+        graph.getChildVertices(parent).filter((vertex) => /^[34]\./.test(vertex.value))
+      );
+    })
+  );
+  buttons.appendChild(
+    DomHelpers.button('Restore levels 3 and 4', () => {
+      const removedCells = [...initialGeometries.keys()].filter(
+        (cell) => !cell.getParent()
+      );
+      if (removedCells.length === 0) return;
+
+      graph.batchUpdate(() => {
+        graph.addCells(removedCells, parent);
+        // The layout may have moved the remaining vertices since the removal
+        initialGeometries.forEach((geometry, cell) => {
+          graph.getDataModel().setGeometry(cell, geometry);
+        });
+      });
+    })
+  );
+  buttons.appendChild(
+    DomHelpers.button('Run the same instance', () => {
+      layout.execute(parent);
+    })
+  );
+  buttons.appendChild(
+    DomHelpers.button('Run a new instance', () => {
+      new RadialTreeLayout(graph).execute(parent);
+    })
+  );
 
   // Load cells and layouts the graph
   graph.batchUpdate(() => {
@@ -110,7 +158,11 @@ const Template = ({ label, ...args }: Record<string, any>) => {
     layout.execute(parent);
   });
 
-  return container;
+  const initialGeometries = new Map(
+    parent.getChildren().map((cell) => [cell, cell.getGeometry()!])
+  );
+
+  return div;
 };
 
 export const Default = Template.bind({});
