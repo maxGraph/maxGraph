@@ -16,7 +16,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { CompactTreeLayout, _mxCompactTreeLayoutNode } from './CompactTreeLayout.js';
+import { CompactTreeLayout } from './CompactTreeLayout.js';
+import type { _mxCompactTreeLayoutNode } from './CompactTreeLayout.js';
 import type Cell from '../cell/Cell.js';
 import type { AbstractGraph } from '../AbstractGraph.js';
 
@@ -156,7 +157,7 @@ class RadialTreeLayout extends CompactTreeLayout {
       bounds.add(vertexBounds);
     }
 
-    this.calcRowDims([<_mxCompactTreeLayoutNode>this.node], 0);
+    this.calcRowDims([this.node], 0);
 
     let maxLeftGrad = 0;
     let maxRightGrad = 0;
@@ -245,7 +246,7 @@ class RadialTreeLayout extends CompactTreeLayout {
    * @param row      Array of internal nodes, the children of which are to be processed.
    * @param rowNum   Integer indicating which row is being processed.
    */
-  calcRowDims(row: _mxCompactTreeLayoutNode[], rowNum: number): void {
+  calcRowDims(row: (_mxCompactTreeLayoutNode | null)[], rowNum: number): void {
     if (!row || row.length === 0) {
       return;
     }
